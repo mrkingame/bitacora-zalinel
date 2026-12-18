@@ -49,11 +49,14 @@ body{
 .brand img{width:44px;height:44px;border-radius:10px;box-shadow:0 0 0 1px rgba(240,165,0,.35),0 12px 28px rgba(0,0,0,.28);}
 .brand-title{font-family:var(--cond);font-size:25px;font-weight:800;letter-spacing:.12em;color:var(--accent);line-height:.95;}
 .brand-sub{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-top:3px;}
-.status{
-  font-family:var(--mono);font-size:10px;color:var(--ok);
-  border:1px solid rgba(59,191,122,.32);background:rgba(59,191,122,.09);
-  border-radius:999px;padding:5px 10px;white-space:nowrap;
-}
+#dbx{margin-left:auto;text-align:right;min-width:0;}
+#dbx button{cursor:pointer;background:var(--surface);border:1px solid var(--border);color:var(--accent);border-radius:8px;min-height:44px;padding:6px 10px;font:600 14px var(--sans);}
+#dbx button:disabled{color:var(--dim);}
+#dbx .verified{color:var(--ok);border-color:var(--ok);}
+#feedback{color:var(--text);font-size:14px;line-height:1.4;margin-top:10px;}
+#actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:8px;}
+#actions[hidden],#feedback:empty{display:none;}
+.topbar{flex-wrap:wrap;}
 .main{align-self:center;display:grid;gap:16px;}
 .hero{display:grid;gap:8px;padding:8px 2px 2px;}
 .kicker{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;}
@@ -91,7 +94,6 @@ h1{
   body{padding-left:12px;padding-right:12px;}
   h1{font-size:36px;}
   .brand-title{font-size:22px;}
-  .status{display:none;}
   .module-card{grid-template-columns:52px 1fr auto;}
   .module-icon{width:52px;height:52px;}
 }
@@ -99,7 +101,8 @@ h1{
 </head>
 <body>
 <div class="app">
-  <header class="topbar">
+  <header>
+   <div class="topbar">
     <div class="brand">
       <img src="icon-192.png" alt="ZALINEL">
       <div>
@@ -107,7 +110,16 @@ h1{
         <div class="brand-sub">Terreno</div>
       </div>
     </div>
-    <div class="status">Suite conectada</div>
+    <div id="dbx">
+      <button id="connect" disabled>Dropbox</button>
+    </div>
+   </div>
+   <div id="feedback" role="status"></div>
+   <div id="actions" hidden>
+     <button id="retry">Verificar</button>
+     <button id="renew">Volver a enlazar</button>
+     <button id="disconnect">Desconectar</button>
+   </div>
   </header>
 
   <main class="main">
@@ -135,5 +147,54 @@ h1{
 
   <footer class="footer">ZALINEL SpA · Mobile Suite</footer>
 </div>
+<script src="dropbox-core.js"></script>
+<script>
+const dbx = window.ZalinelDropbox;
+const connect = document.getElementById('connect');
+const feedback = document.getElementById('feedback');
+const actions = document.getElementById('actions');
+async function verify(callback = false) {
+  actions.hidden = true;
+  connect.disabled = true;
+  connect.classList.remove('verified');
+  connect.textContent = 'Verificando…';
+  feedback.textContent = '';
+  try {
+    if (!dbx) throw new Error('No se cargó Dropbox. Recarga la portada.');
+    if (callback) await dbx.finishLink();
+    if (dbx.hasSession()) {
+      await dbx.checkFolder();
+      connect.classList.add('verified');
+    }
+  } catch (error) {
+    feedback.textContent = error.name === 'Error' ? error.message : 'No se pudo verificar Dropbox. Revisa tu conexión.';
+  }
+  connect.disabled = !dbx;
+  connect.textContent = connect.classList.contains('verified') ? 'Dropbox conectado'
+    : dbx?.hasSession() ? 'Revisar Dropbox' : 'Enlazar Dropbox';
+}
+async function link() {
+  connect.disabled = true;
+  actions.hidden = true;
+  try { await dbx.link(); }
+  catch (error) {
+    connect.disabled = false;
+    feedback.textContent = error.name === 'Error' ? error.message : 'Revisa el almacenamiento del navegador.';
+  }
+}
+connect.onclick = () => {
+  if (!dbx.hasSession()) return link();
+  actions.hidden = !actions.hidden;
+};
+document.getElementById('retry').onclick = () => verify();
+document.getElementById('renew').onclick = link;
+document.getElementById('disconnect').onclick = () => {
+  if (!confirm('¿Desconectar Dropbox para todos los módulos de este navegador?')) return;
+  dbx.unlink();
+  verify();
+};
+window.addEventListener('pageshow', e => { if (e.persisted) verify(); });
+verify(true);
+</script>
 </body>
 </html>

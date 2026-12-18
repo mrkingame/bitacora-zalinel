@@ -66,13 +66,6 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15
 }
 .hdr-home:active{border-color:var(--accent);color:var(--accent);}
 .hdr-count{font-family:var(--mono);font-size:10px;color:var(--accent);background:var(--accent-lo);border:1px solid rgba(240,165,0,.3);border-radius:20px;padding:2px 10px;white-space:nowrap;}
-.hdr-dbx{
-  font-family:var(--mono);font-size:10px;color:var(--text-dim);background:var(--surface2);
-  border:1px solid var(--border);border-radius:20px;padding:4px 10px;white-space:nowrap;
-  cursor:pointer;transition:all .15s;
-}
-.hdr-dbx.linked{color:var(--ok);border-color:rgba(59,191,122,.35);background:var(--ok-lo);}
-.hdr-dbx:hover{border-color:var(--accent);color:var(--accent);}
 
 /* ── JORNADA BANNER ── */
 #jornada-banner{
@@ -467,7 +460,6 @@ select.j-input{appearance:none;background-image:linear-gradient(45deg,transparen
   </div>
   <div class="hdr-right">
     <a class="hdr-home" href="index.html" title="Inicio" aria-label="Volver al inicio">⌂</a>
-    <button class="hdr-dbx" id="hdr-dbx-btn" type="button" onclick="toggleDropboxLink()">DBX sin enlazar</button>
     <div class="hdr-count" id="hdr-count">0 notas</div>
   </div>
 </header>
@@ -639,6 +631,7 @@ select.j-input{appearance:none;background-image:linear-gradient(45deg,transparen
 
 <div id="toast"></div>
 
+<script src="dropbox-core.js"></script>
 <script>
 // ── PROTECCIÓN CONTRA SALIDA ACCIDENTAL ──
 window.addEventListener('beforeunload', (e) => {
@@ -687,7 +680,6 @@ document.addEventListener('DOMContentLoaded', () => {
   loadNotas();
   renderFeed();
   updateHdrFecha();
-  updateDropboxUi();
   syncJornadaAuto();
   fillJornadaForm();
   updateJornadaDisplay();
@@ -704,7 +696,6 @@ document.addEventListener('DOMContentLoaded', () => {
   resetCriticidad();
   initVoiceInput();
   setTimeout(() => document.getElementById('nota-texto').focus(), 300);
-  handleDropboxOAuthRedirect();
 });
 
 // ════════════════════════════════════════
@@ -1551,8 +1542,9 @@ async function exportHTML() {
   const partes = [];
   if (notasExportadas) partes.push(`${notasExportadas} nota${notasExportadas > 1 ? 's' : ''} nueva${notasExportadas > 1 ? 's' : ''}`);
   if (archivosReescritos) partes.push(`${archivosReescritos} archivo${archivosReescritos > 1 ? 's' : ''} actualizado${archivosReescritos > 1 ? 's' : ''}`);
-  if (partes.length) toast('✓ Dropbox confirmó · ' + partes.join(' · '));
-  else toast('No confirmado en Dropbox · reintentar exportación');
+  if (archivosReescritos < archivosActualizados.size || notasExportadas < nuevas.length)
+    toast('Hay notas pendientes · Revisa Dropbox en Inicio');
+  else toast('✓ Dropbox confirmó · ' + partes.join(' · '));
 }
 
 function exportJSON() {
@@ -1688,245 +1680,15 @@ function getNotesForExportFile(filename, index) {
   return notas.filter(n => ids.includes(String(n.id)));
 }
 
-// ── Configuración Dropbox ─────────────────────────────────────
-// App pública con PKCE + refresh token. El App Key no es secreto.
-const DROPBOX_APP_KEY = 'orn7tf5m78w9p6p';
-const DROPBOX_REDIRECT_URI = 'https://mrkingame.github.io/bitacora-zalinel/';
-const DROPBOX_SCOPE = 'files.content.write files.content.read files.metadata.read';
-const DROPBOX_PATH  = '/ZALINEL SUITE/data/bitacora';
-const DBX_REFRESH_KEY = 'zalinel_dropbox_refresh_token';
-const DBX_ACCESS_KEY = 'zalinel_dropbox_access_token';
-const DBX_EXPIRES_KEY = 'zalinel_dropbox_access_expires_at';
-const DBX_CODE_VERIFIER_KEY = 'zalinel_dropbox_code_verifier';
-const DBX_OAUTH_STATE_KEY = 'zalinel_dropbox_oauth_state';
-
-function isDropboxConfigured() {
-  return !!(DROPBOX_APP_KEY && DROPBOX_APP_KEY !== 'PEGAR_APP_KEY_AQUI');
-}
-function getDropboxRefreshToken() {
-  try { return localStorage.getItem(DBX_REFRESH_KEY) || ''; } catch(e) { return ''; }
-}
-function getDropboxAccessTokenStored() {
-  try { return localStorage.getItem(DBX_ACCESS_KEY) || ''; } catch(e) { return ''; }
-}
-function getDropboxAccessExpiry() {
-  try { return Number(localStorage.getItem(DBX_EXPIRES_KEY) || '0') || 0; } catch(e) { return 0; }
-}
-function isDropboxLinked() {
-  return !!getDropboxRefreshToken();
-}
-function clearDropboxTokens() {
-  try {
-    localStorage.removeItem(DBX_REFRESH_KEY);
-    localStorage.removeItem(DBX_ACCESS_KEY);
-    localStorage.removeItem(DBX_EXPIRES_KEY);
-    localStorage.removeItem(DBX_CODE_VERIFIER_KEY);
-    localStorage.removeItem(DBX_OAUTH_STATE_KEY);
-  } catch(e) {}
-}
-function updateDropboxUi() {
-  const btn = document.getElementById('hdr-dbx-btn');
-  if (!btn) return;
-  if (!isDropboxConfigured()) {
-    btn.textContent = 'DBX sin config';
-    btn.classList.remove('linked');
-    return;
-  }
-  if (isDropboxLinked()) {
-    btn.textContent = 'DBX enlazado';
-    btn.classList.add('linked');
-  } else {
-    btn.textContent = 'Enlazar DBX';
-    btn.classList.remove('linked');
-  }
-}
-function randomPkceString(length) {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
-  const bytes = new Uint8Array(length);
-  crypto.getRandomValues(bytes);
-  let out = '';
-  for (let i = 0; i < bytes.length; i++) out += chars[bytes[i] % chars.length];
-  return out;
-}
-function bytesToBase64Url(bytes) {
-  const raw = String.fromCharCode(...bytes);
-  return btoa(raw).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/,'');
-}
-async function sha256Base64Url(input) {
-  const enc = new TextEncoder().encode(input);
-  const digest = await crypto.subtle.digest('SHA-256', enc);
-  return bytesToBase64Url(new Uint8Array(digest));
-}
-async function startDropboxAuth() {
-  if (!isDropboxConfigured()) {
-    toast('Configura primero el App Key de Dropbox');
-    return;
-  }
-  const verifier = randomPkceString(64);
-  const state = randomPkceString(24);
-  const challenge = await sha256Base64Url(verifier);
-  try {
-    localStorage.setItem(DBX_CODE_VERIFIER_KEY, verifier);
-    localStorage.setItem(DBX_OAUTH_STATE_KEY, state);
-  } catch(e) {
-    toast('No se pudo preparar la autorizacion Dropbox');
-    return;
-  }
-  const url = new URL('https://www.dropbox.com/oauth2/authorize');
-  url.searchParams.set('client_id', DROPBOX_APP_KEY);
-  url.searchParams.set('redirect_uri', DROPBOX_REDIRECT_URI);
-  url.searchParams.set('response_type', 'code');
-  url.searchParams.set('token_access_type', 'offline');
-  url.searchParams.set('code_challenge_method', 'S256');
-  url.searchParams.set('code_challenge', challenge);
-  url.searchParams.set('state', state);
-  url.searchParams.set('scope', DROPBOX_SCOPE);
-  window.location.href = url.toString();
-}
-async function exchangeDropboxCode(code, verifier) {
-  const body = new URLSearchParams({
-    code,
-    grant_type: 'authorization_code',
-    client_id: DROPBOX_APP_KEY,
-    code_verifier: verifier,
-    redirect_uri: DROPBOX_REDIRECT_URI
-  });
-  const resp = await fetch('https://api.dropboxapi.com/oauth2/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body
-  });
-  if (!resp.ok) {
-    const err = await resp.json().catch(() => ({}));
-    throw new Error(err.error_description || err.error || 'No se pudo autorizar Dropbox');
-  }
-  return resp.json();
-}
-async function refreshDropboxAccessToken() {
-  const refreshToken = getDropboxRefreshToken();
-  if (!refreshToken || !isDropboxConfigured()) return '';
-  const body = new URLSearchParams({
-    refresh_token: refreshToken,
-    grant_type: 'refresh_token',
-    client_id: DROPBOX_APP_KEY
-  });
-  const resp = await fetch('https://api.dropboxapi.com/oauth2/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body
-  });
-  if (!resp.ok) {
-    const err = await resp.json().catch(() => ({}));
-    console.warn('[Bitácora] Dropbox refresh error:', err);
-    throw new Error(err.error_description || err.error || 'Refresh token invalido');
-  }
-  const data = await resp.json();
-  try {
-    localStorage.setItem(DBX_ACCESS_KEY, data.access_token || '');
-    localStorage.setItem(DBX_EXPIRES_KEY, String(Date.now() + ((Number(data.expires_in) || 14400) * 1000)));
-  } catch(e) {}
-  return data.access_token || '';
-}
-async function getDropboxAccessToken() {
-  const token = getDropboxAccessTokenStored();
-  const expiry = getDropboxAccessExpiry();
-  if (token && expiry > (Date.now() + 60000)) return token;
-  return refreshDropboxAccessToken();
-}
-async function handleDropboxOAuthRedirect() {
-  const params = new URLSearchParams(window.location.search);
-  const code = params.get('code');
-  const error = params.get('error');
-  const state = params.get('state');
-  if (!code && !error) return;
-  const cleanUrl = window.location.origin + window.location.pathname + window.location.hash;
-  if (error) {
-    history.replaceState({}, document.title, cleanUrl);
-    toast('Dropbox no autorizo el acceso');
-    updateDropboxUi();
-    return;
-  }
-  const savedState = localStorage.getItem(DBX_OAUTH_STATE_KEY) || '';
-  const verifier = localStorage.getItem(DBX_CODE_VERIFIER_KEY) || '';
-  if (!verifier || !savedState || savedState !== state) {
-    history.replaceState({}, document.title, cleanUrl);
-    toast('Estado OAuth invalido en Dropbox');
-    return;
-  }
-  try {
-    const data = await exchangeDropboxCode(code, verifier);
-    if (data.refresh_token) localStorage.setItem(DBX_REFRESH_KEY, data.refresh_token);
-    localStorage.setItem(DBX_ACCESS_KEY, data.access_token || '');
-    localStorage.setItem(DBX_EXPIRES_KEY, String(Date.now() + ((Number(data.expires_in) || 14400) * 1000)));
-    localStorage.removeItem(DBX_CODE_VERIFIER_KEY);
-    localStorage.removeItem(DBX_OAUTH_STATE_KEY);
-    history.replaceState({}, document.title, cleanUrl);
-    updateDropboxUi();
-    toast('Dropbox enlazado');
-  } catch(e) {
-    history.replaceState({}, document.title, cleanUrl);
-    console.warn('[Bitácora] Dropbox auth error:', e);
-    toast('No se pudo enlazar Dropbox');
-  }
-}
-function toggleDropboxLink() {
-  if (isDropboxLinked()) {
-    if (!confirm('¿Desenlazar Dropbox de esta app?')) return;
-    clearDropboxTokens();
-    updateDropboxUi();
-    toast('Dropbox desenlazado');
-    return;
-  }
-  startDropboxAuth();
-}
-
-async function subirADropbox(filename, content, options = {}) {
-  const token = await getDropboxAccessToken().catch(() => '');
-  if (!token) return { ok:false, method:'dropbox', reason:'token' };
-  const destino = DROPBOX_PATH + '/' + filename;
-  const overwrite = !!options.overwrite;
-  try {
-    const resp = await fetch('https://content.dropboxapi.com/2/files/upload', {
-      method: 'POST',
-      headers: {
-        'Authorization':    'Bearer ' + token,
-        'Content-Type':     'application/octet-stream',
-        'Dropbox-API-Arg':  JSON.stringify({
-          path:       destino,
-          mode:       overwrite ? 'overwrite' : 'add',
-          autorename: !overwrite,
-          mute:       false,
-        }),
-      },
-      body: content,
-    });
-    if (resp.ok) {
-      const data = await resp.json();
-      const confirmedPath = data.path_display || data.path_lower || '';
-      const confirmedName = data.name || filename;
-      const expectedPath = destino.toLowerCase();
-      const pathOk = confirmedPath ? confirmedPath.toLowerCase() === expectedPath : confirmedName === filename;
-      if (!pathOk && !overwrite) {
-        console.warn('[Bitácora] Dropbox guardó con ruta inesperada:', data);
-      }
-      toast('✓ Guardado en Dropbox · ' + confirmedName);
-      return { ok:true, method:'dropbox', path:confirmedPath, name:confirmedName, metadata:data };
-    } else {
-      const err = await resp.json().catch(() => ({}));
-      console.warn('[Bitácora] Dropbox error:', err);
-      return { ok:false, method:'dropbox', reason:'upload', error:err };
-    }
-  } catch(e) {
-    console.warn('[Bitácora] Dropbox sin conexión:', e);
-    return { ok:false, method:'dropbox', reason:'network', error:e };
-  }
-}
-
 async function download(filename, content, type, options = {}) {
   // Intentar subir a Dropbox primero
   let dropboxResult = null;
-  if (isDropboxLinked()) {
-    dropboxResult = await subirADropbox(filename, content, options);
+  if (window.ZalinelDropbox?.hasSession()) {
+    try {
+      dropboxResult = await ZalinelDropbox.uploadNote(filename, content, options);
+    } catch (error) {
+      dropboxResult = {ok:false, method:'dropbox', reason:error.message};
+    }
     if (dropboxResult && dropboxResult.ok) return dropboxResult; // subido correctamente — no descargar
   }
 

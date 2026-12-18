@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0e1117">
 <link rel="manifest" href="manifest.json">
-<title>Turnos | Operation Suite</title>
+<style>html.verificando body{display:none!important}html.verificando:before{content:"Verificando acceso…";display:block;padding:32px;background:#111722;color:white;font:16px system-ui}</style>
+<script>document.documentElement.classList.add('verificando')</script><title>Turnos | Operation Suite</title>
 <style>
 *{box-sizing:border-box}
 body{margin:auto;max-width:720px;background:#0e1117;color:#edf2fa;font:16px/1.45 system-ui,sans-serif;padding:16px 14px 48px;color-scheme:dark;overflow-wrap:anywhere}
@@ -50,7 +51,7 @@ details,.item{border-top:1px solid #2a3347}
 <article id="report" aria-live="polite"></article>
 </div>
 </main>
-<script src="dropbox-core.js"></script>
+<script src="accesos.js?v=39"></script><script src="dropbox-core.js?v=39"></script><script src="entrada.js?v=39"></script>
 <script>
 const byId = id => document.getElementById(id);
 const db = window.ZalinelDropbox;
@@ -183,7 +184,7 @@ byId('retry').onclick=()=>openTurn(selected);
 byId('reload').onclick=load;
 month.onchange=showList;
 if (location.hash) history.replaceState(null,'',location.pathname);
-load();
+entrarTerreno('turnos',()=>{load()});
 </script>
 </body>
 </html>

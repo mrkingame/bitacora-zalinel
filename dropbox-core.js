@@ -2,7 +2,7 @@
 window.ZalinelDropbox = (() => {
 const DROPBOX_APP_KEY = 'orn7tf5m78w9p6p';
 const DROPBOX_REDIRECT_URI = 'https://mrkingame.github.io/bitacora-zalinel/';
-const DROPBOX_SCOPE = 'files.content.write files.content.read files.metadata.read';
+const DROPBOX_SCOPE = 'account_info.read files.content.write files.content.read files.metadata.read';
 const DROPBOX_PATH  = '/ZALINEL SUITE/data/bitacora';
 const DBX_REFRESH_KEY = 'zalinel_dropbox_refresh_token';
 const DBX_ACCESS_KEY = 'zalinel_dropbox_access_token';
@@ -115,6 +115,7 @@ async function request(url, options) {
     if (refresh_token !== getDropboxRefreshToken()) throw new Error('Cambió la sesión. Reintenta.');
     const resp = await fetch(url, {...options,method:'POST',
       headers:{...options.headers, Authorization:'Bearer '+token}});
+    if(refresh_token!==getDropboxRefreshToken())throw Error('Cambió la cuenta de Dropbox.');
     if (resp.status !== 401) return resp;
     token = '';
   }
@@ -133,6 +134,7 @@ async function checkFolder() {
 }
 
 async function uploadNote(filename, content, {overwrite=false}={}) {
+  await writeAccess('bitacora',overwrite);
   if (!filename || /[\\/]/.test(filename)) throw new Error('Nombre de archivo inválido.');
   const resp = await request('https://content.dropboxapi.com/2/files/upload', {
     headers:{'Content-Type':'application/octet-stream',
@@ -192,6 +194,7 @@ const folder='/ZALINEL SUITE/data/programa';
 const program=/^programa__activo__zh780l-40__\d{4}-\d\d__pedidos\.json$/i;
 const listPrograms=()=>listFiles(folder,/^programa__activo__zh780l-40__\d{4}-\d\d__pedidos[^/\\]*\.json$/i);
 async function saveProgram(name,text,rev){
+  await writeAccess('programa');
   if(!program.test(name)) throw Error('Archivo de programa inválido.');
   const path=folder+'/'+name;
   const mode=rev?{'.tag':'update',update:rev}:'add';
@@ -207,7 +210,25 @@ async function saveProgram(name,text,rev){
   if(await verified.text()!==text)throw Error('El programa cambió tras guardar.');
   return result.rev;
 }
+let active, session, moduleKey;
+async function checkAccess(key) {
+  const token=getDropboxRefreshToken();
+  const {usuario}=await AccesosTerreno.consultar(request);
+  const level=AccesosTerreno.nivel(usuario,key);
+  if(!token||token!==getDropboxRefreshToken()||level==='Sin acceso'||
+    (active&&(active.id!==usuario.id||session!==token||level!==AccesosTerreno.nivel(active,key))))
+    throw Error('Acceso no disponible. Verifica tus permisos en Inicio.');
+  active=usuario;session=token;moduleKey=key;
+  return {level,usuario};
+}
+async function writeAccess(key,overwrite){
+  if(!active||moduleKey!==key)throw Error('Verifica tu acceso en Inicio.');
+  const {level}=await checkAccess(key);
+  if(key==='programa'?level!=='Edición':!(level==='Total'||(level==='Registro'&&!overwrite)))
+    throw Error('Tu perfil no permite esta acción.');
+}
 return Object.freeze({
+  checkAccess, ingreso:()=>AccesosTerreno.solicitar(request),
   listPrograms,saveProgram,readProgram:async name=>(await readFile(folder,program,name)).text(),
   listTurns:()=>listFiles(production,turnFile),
   readTurn:async name=>(await readFile(production,turnFile,name)).json(),

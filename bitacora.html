@@ -9,7 +9,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e1117">
 <link rel="manifest" href="manifest.json">
-<title>Bitacora de Terreno V6.0</title>
+<style>html.verificando body{display:none!important}html.verificando:before{content:"Verificando acceso…";display:block;padding:32px;background:#111722;color:white;font:16px system-ui}</style>
+<script>document.documentElement.classList.add('verificando')</script><title>Bitacora de Terreno V6.0</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap');
 
@@ -669,11 +670,12 @@ body:has(#reader[open]){overflow:hidden}
   </div>
 </dialog>
 <dialog id="reader-photo" aria-label="Foto ampliada"><button>Cerrar foto</button><img alt="Evidencia de Bitácora"></dialog>
-<script src="dropbox-core.js"></script>
+<script src="accesos.js?v=39"></script><script src="dropbox-core.js?v=39"></script><script src="entrada.js?v=39"></script>
 <script src="lector.js" defer></script>
 <script>
 // ── PROTECCIÓN CONTRA SALIDA ACCIDENTAL ──
 window.addEventListener('beforeunload', (e) => {
+  if (!noteOwner) return;
   saveNotas();
   if (notas.length > 0) {
     e.preventDefault();
@@ -714,7 +716,23 @@ const IMPACTOS = ['PRODUCCIÓN','CALIDAD','MANTENIMIENTO'];
 // ════════════════════════════════════════
 // INIT
 // ════════════════════════════════════════
-document.addEventListener('DOMContentLoaded', () => {
+let noteOwner=null;
+function noteKey(key){
+  if(!noteOwner)throw Error('Acceso no verificado.');
+  return noteOwner.administrador?key:key+'_'+noteOwner.id;
+}
+document.addEventListener('DOMContentLoaded', () => entrarTerreno('bitacora',({usuario,level})=>{
+  if(level==='Lectura'){
+    document.querySelectorAll('#capture,#feed,#jornada-banner,#jornada-panel,#export-panel,#hdr-count').forEach(el=>el.style.display='none');
+    document.getElementById('history-open').click();
+    return;
+  }
+  noteOwner=usuario;
+  if(level==='Registro'){
+    const rules=document.createElement('style');
+    rules.textContent='.note-action-btn,.exp-clear{display:none!important}';
+    document.head.append(rules);
+  }
   loadJornada();
   loadNotas();
   renderFeed();
@@ -735,7 +753,7 @@ document.addEventListener('DOMContentLoaded', () => {
   resetCriticidad();
   initVoiceInput();
   setTimeout(() => document.getElementById('nota-texto').focus(), 300);
-});
+}));
 
 // ════════════════════════════════════════
 // JORNADA
@@ -778,8 +796,8 @@ function saveJornada() {
   jornada.equipo   = document.getElementById('j-equipo').value || DEFAULT_EQUIPO;
   jornada.responsable = document.getElementById('j-responsable').value.trim();
   delete jornada.operador;
-  localStorage.setItem(JORNADA_KEY, JSON.stringify(jornada));
-  localStorage.setItem(RESPONSABLE_KEY, jornada.responsable);
+  localStorage.setItem(noteKey(JORNADA_KEY), JSON.stringify(jornada));
+  localStorage.setItem(noteKey(RESPONSABLE_KEY), jornada.responsable);
   fillJornadaForm();
   updateJornadaDisplay();
   toggleJornada();
@@ -1413,28 +1431,28 @@ function borrarNota(id) {
 // ════════════════════════════════════════
 function saveNotas() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(notas));
+    localStorage.setItem(noteKey(STORAGE_KEY), JSON.stringify(notas));
   } catch(e) {
     toast('⚠ Almacenamiento lleno — exporta y limpia');
   }
 }
 function loadNotas() {
   // Try v2 key first, then fall back to v1 to preserve existing data
-  let raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) raw = localStorage.getItem('zalinel_bitacora_v38');
-  if (!raw) raw = localStorage.getItem('zalinel_bitacora_v37');
-  if (!raw) raw = localStorage.getItem('zalinel_bitacora_v30');
-  if (!raw) raw = localStorage.getItem('zalinel_bitacora_v1');
+  let raw = localStorage.getItem(noteKey(STORAGE_KEY));
+  if (!raw) raw = localStorage.getItem(noteKey('zalinel_bitacora_v38'));
+  if (!raw) raw = localStorage.getItem(noteKey('zalinel_bitacora_v37'));
+  if (!raw) raw = localStorage.getItem(noteKey('zalinel_bitacora_v30'));
+  if (!raw) raw = localStorage.getItem(noteKey('zalinel_bitacora_v1'));
   if (raw) { try { notas = JSON.parse(raw); } catch(e) { notas = []; } }
 }
 function loadJornada() {
   jornada = { nombre:'', equipo:DEFAULT_EQUIPO, responsable:'', turno:'' };
   try {
-    const raw = localStorage.getItem(JORNADA_KEY);
+    const raw = localStorage.getItem(noteKey(JORNADA_KEY));
     if (raw) jornada = { ...jornada, ...JSON.parse(raw) };
   } catch(e) {}
   try {
-    const responsable = localStorage.getItem(RESPONSABLE_KEY);
+    const responsable = localStorage.getItem(noteKey(RESPONSABLE_KEY));
     if (responsable !== null) jornada.responsable = responsable;
   } catch(e) {}
   syncJornadaAuto();
@@ -1683,22 +1701,22 @@ const EXPORTED_KEY = 'zalinel_bitacora_exported';
 const EXPORT_INDEX_KEY = 'zalinel_bitacora_export_index_v1';
 
 function getExportedIds() {
-  try { return new Set(JSON.parse(localStorage.getItem(EXPORTED_KEY) || '[]')); } catch(e) { return new Set(); }
+  try { return new Set(JSON.parse(localStorage.getItem(noteKey(EXPORTED_KEY)) || '[]')); } catch(e) { return new Set(); }
 }
 function markAsExported(ids) {
   const all = getExportedIds();
   ids.forEach(id => all.add(id));
-  try { localStorage.setItem(EXPORTED_KEY, JSON.stringify([...all])); } catch(e) {}
+  try { localStorage.setItem(noteKey(EXPORTED_KEY), JSON.stringify([...all])); } catch(e) {}
 }
 function loadExportIndex() {
   try {
-    const data = JSON.parse(localStorage.getItem(EXPORT_INDEX_KEY) || 'null');
+    const data = JSON.parse(localStorage.getItem(noteKey(EXPORT_INDEX_KEY)) || 'null');
     if (data && data.notes) return data;
   } catch(e) {}
   return { version: 1, notes: {} };
 }
 function saveExportIndex(index) {
-  try { localStorage.setItem(EXPORT_INDEX_KEY, JSON.stringify(index)); } catch(e) {}
+  try { localStorage.setItem(noteKey(EXPORT_INDEX_KEY), JSON.stringify(index)); } catch(e) {}
 }
 function noteExportSignature(n) {
   return JSON.stringify({

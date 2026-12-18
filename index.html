@@ -97,6 +97,7 @@ h1{
   .module-card{grid-template-columns:52px 1fr auto;}
   .module-icon{width:52px;height:52px;}
 }
+[hidden]{display:none!important}#feedback{white-space:pre-line;overflow-wrap:anywhere}#copyRequest{margin-top:10px;background:var(--accent);padding:12px;border-radius:8px;border:0;font-weight:bold}
 </style>
 </head>
 <body>
@@ -115,6 +116,7 @@ h1{
     </div>
    </div>
    <div id="feedback" role="status"></div>
+   <button id="copyRequest" hidden>Copiar solicitud</button>
    <div id="actions" hidden>
      <button id="retry">Verificar</button>
      <button id="renew">Volver a enlazar</button>
@@ -128,7 +130,7 @@ h1{
       <h1>Operación en terreno</h1>
     </section>
 
-    <section class="module-grid" aria-label="Módulos">
+    <section hidden class="module-grid" aria-label="Módulos">
       <a class="module-card" href="bitacora.html">
         <div class="module-icon" aria-hidden="true">▤</div>
         <div>
@@ -164,13 +166,18 @@ h1{
 </div>
 <script src="lucide.js"></script>
 <script>window.lucide?.createIcons()</script>
-<script src="dropbox-core.js?v=programa1"></script>
+<script src="accesos.js?v=39"></script><script src="dropbox-core.js?v=39"></script>
 <script>
 const dbx = window.ZalinelDropbox;
 const connect = document.getElementById('connect');
 const feedback = document.getElementById('feedback');
 const actions = document.getElementById('actions');
+const grid=document.querySelector('.module-grid'), copyRequest=document.getElementById('copyRequest');
+let generation=0;
 async function verify(callback = false) {
+  const run=++generation;
+  grid.hidden=copyRequest.hidden=true;
+  copyRequest.onclick=null;
   actions.hidden = true;
   connect.disabled = true;
   connect.classList.remove('verified');
@@ -180,15 +187,40 @@ async function verify(callback = false) {
     if (!dbx) throw new Error('No se cargó Dropbox. Recarga la portada.');
     if (callback) await dbx.finishLink();
     if (dbx.hasSession()) {
-      await dbx.checkFolder();
+      const {estado,usuario,persona}=await dbx.ingreso();
+      if(run!==generation)return;
+      feedback.textContent=persona.nombre+' · '+persona.correo+'\n';
+      if(estado==='Activo'){
+        const keys=['bitacora','turnos','pulse','programa'];
+        [...grid.children].forEach((card,i)=>{
+          const level=AccesosTerreno.nivel(usuario,keys[i]);
+          card.hidden=level==='Sin acceso';
+          card.querySelector('.module-copy').textContent=level;
+        });
+        grid.hidden=false;
+        feedback.textContent+=usuario.administrador?'Administrador principal':'Acceso activo';
+      }else if(estado==='Suspendido'){
+        feedback.textContent+='Acceso suspendido. Contacta al administrador.';
+      }else if(estado==='Sin enviar'){
+        const code=JSON.stringify(persona);
+        feedback.textContent+='Dropbox no guardó tu solicitud. Copia el código y envíalo al administrador.';
+        copyRequest.hidden=false;
+        copyRequest.onclick=async()=>{
+          try{await navigator.clipboard.writeText(code);feedback.textContent='Código copiado. Envíalo al administrador.'}
+          catch{feedback.textContent='Copia y envía este código al administrador.\n'+code}
+        };
+      }else feedback.textContent+='Solicitud pendiente de aprobación. Pulsa Verificar después de la aprobación.';
+      actions.hidden=estado==='Activo';
       connect.classList.add('verified');
     }
   } catch (error) {
+    if(run!==generation)return;
+    actions.hidden=!dbx?.hasSession();
     feedback.textContent = error.name === 'Error' ? error.message : 'No se pudo verificar Dropbox. Revisa tu conexión.';
   }
   connect.disabled = !dbx;
   connect.textContent = connect.classList.contains('verified') ? 'Dropbox conectado'
-    : dbx?.hasSession() ? 'Revisar Dropbox' : 'Enlazar Dropbox';
+    : dbx?.hasSession() ? 'Revisar Dropbox' : 'Ingresar con Dropbox';
 }
 async function link() {
   connect.disabled = true;
@@ -211,6 +243,7 @@ document.getElementById('disconnect').onclick = () => {
   verify();
 };
 window.addEventListener('pageshow', e => { if (e.persisted) verify(); });
+window.addEventListener('storage',e=>{if(!e.key||e.key==='zalinel_dropbox_refresh_token')verify()});
 verify(true);
 </script>
 </body>

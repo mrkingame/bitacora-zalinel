@@ -171,7 +171,7 @@ async function listFiles(path, pattern) {
     const page = await resp.json();
     for (const entry of page.entries) {
       if (entry['.tag']==='file' && pattern.test(entry.name))
-        files.set(entry.name, {name:entry.name, modified:entry.server_modified, size:entry.size});
+        files.set(entry.name, {name:entry.name, modified:entry.server_modified, size:entry.size,rev:entry.rev});
     }
     cursor = page.has_more ? page.cursor : null;
   } while (cursor);
@@ -188,7 +188,27 @@ async function readFile(folder,pattern,name,signal) {
   return resp;
 }
 
+const folder='/ZALINEL SUITE/data/programa';
+const program=/^programa__activo__zh780l-40__\d{4}-\d\d__pedidos\.json$/i;
+const listPrograms=()=>listFiles(folder,/^programa__activo__zh780l-40__\d{4}-\d\d__pedidos[^/\\]*\.json$/i);
+async function saveProgram(name,text,rev){
+  if(!program.test(name)) throw Error('Archivo de programa inválido.');
+  const path=folder+'/'+name;
+  const mode=rev?{'.tag':'update',update:rev}:'add';
+  const resp=await request('https://content.dropboxapi.com/2/files/upload',{
+    headers:{'Content-Type':'application/octet-stream','Dropbox-API-Arg':JSON.stringify({path,mode,autorename:false,strict_conflict:true})},
+    body:text,signal:AbortSignal.timeout(30000)
+  });
+  if(resp.status===409) throw Error('El programa cambió. Actualiza antes de volver a editar.');
+  checkRead(resp);
+  const result=await resp.json();
+  if(!result.rev||result.path_lower!==path.toLowerCase())throw Error('Guardado sin confirmar.');
+  const verified=await readFile(folder,program,name);
+  if(await verified.text()!==text)throw Error('El programa cambió tras guardar.');
+  return result.rev;
+}
 return Object.freeze({
+  listPrograms,saveProgram,readProgram:async name=>(await readFile(folder,program,name)).text(),
   listTurns:()=>listFiles(production,turnFile),
   readTurn:async name=>(await readFile(production,turnFile,name)).json(),
   listNotes:()=>listFiles(DROPBOX_PATH,noteFile),

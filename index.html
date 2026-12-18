@@ -126,7 +126,6 @@ h1{
     <section class="hero">
       <div class="kicker">Quipasur · ZH780L-40</div>
       <h1>Operación en terreno</h1>
-      <p>Accesos móviles para registrar realidad operacional, evidencia y continuidad de trabajo.</p>
     </section>
 
     <section class="module-grid" aria-label="Módulos">
@@ -148,16 +147,24 @@ h1{
         </div>
         <div class="module-arrow" aria-hidden="true">›</div>
       </a>
-      <div class="slots" aria-label="Próximos accesos">
-        <div class="slot"><strong>QR</strong><span>Próximo</span></div>
-        <div class="slot"><strong>Checklist</strong><span>Próximo</span></div>
-      </div>
+      <a class="module-card" href="pulse.html" style="border-left-color:#39e3ad">
+        <div class="module-icon" style="color:#39e3ad;background:#163330;border-color:#29625b"><i data-lucide="activity"></i></div>
+        <div><div class="module-label">ZALINEL Pulse</div><div class="module-copy">Indicadores y tendencias por turno</div></div>
+        <div class="module-arrow">›</div>
+      </a>
+      <a class="module-card" href="programa.html" style="border-left-color:#ff9666">
+        <div class="module-icon" style="color:#ff9666;background:#342621;border-color:#734631"><i data-lucide="calendar-days"></i></div>
+        <div><div class="module-label">Programa de mangas</div><div class="module-copy">Pedidos del día y de la semana</div></div>
+        <div class="module-arrow">›</div>
+      </a>
     </section>
   </main>
 
   <footer class="footer">ZALINEL SpA · Mobile Suite</footer>
 </div>
-<script src="dropbox-core.js"></script>
+<script src="lucide.js"></script>
+<script>window.lucide?.createIcons()</script>
+<script src="dropbox-core.js?v=programa1"></script>
 <script>
 const dbx = window.ZalinelDropbox;
 const connect = document.getElementById('connect');

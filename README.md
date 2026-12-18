@@ -39,6 +39,19 @@ se descartan en la lista y se recuperan al abrir el detalle. Solo lectura.
 Bitacora exporta HTML hacia Dropbox en `/ZALINEL SUITE/data/bitacora` cuando DBX esta enlazado.
 Si Dropbox no confirma la subida, la nota queda pendiente para reintentar.
 
+## Pulse y Programa
+
+Pulse consulta turnos ZH780L-40 por tandas, con fechas de los JSON y periodos
+de calendario terminados en el ultimo turno cargado. El cumplimiento usa el
+programa diario por formato. Los meses con conflicto no aportan metas.
+
+Programa lee y guarda en data/programa, usando el contrato mensual de
+Operation Suite. Una tanda debe corresponder a un solo mes. Valida la
+revision de Dropbox y verifica el contenido tras guardar. No hay bloqueo
+frente a ediciones offline sin sincronizar en otro equipo.
+Un mes con copias en conflicto queda en consulta del archivo principal.
+El acceso depende de los permisos de la cuenta Dropbox vinculada.
+
 ## Criterio de versionado
 
 - este repositorio debe guardar la app vigente y su documentacion minima

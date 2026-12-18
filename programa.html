@@ -1,0 +1,179 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Programa de mangas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090c10;color:#f7f9fc;font:16px system-ui;color-scheme:dark}main,dialog{background:#0e1117;color:inherit;width:min(100%,480px);margin:auto;padding:16px}main{min-height:100dvh}header,.line,nav,.day,.order{display:flex;align-items:center;justify-content:space-between;gap:8px}header{border-bottom:1px solid #323a48;padding-bottom:12px}header strong{color:#ffba29;margin-right:auto}small,footer{color:#adbbce;font-size:13px}h1{font-size:24px;margin:17px 0 2px}button,input,textarea{font:inherit;border:1px solid #354053;border-radius:8px;background:#1a212c;color:inherit;padding:9px;min-height:44px;min-width:0}button{cursor:pointer;font-weight:600}button:active{opacity:.7}button svg{vertical-align:middle;width:21px}nav{margin:14px 0}nav button{flex:1;background:none;border:none;font-size:15px}.active,button[aria-pressed=true]{background:#332919;color:#ffc346;border-color:#efa91b}.primary{width:100%;background:#ffb724;border:none;color:#14110b;padding:13px;font-weight:750;margin:12px 0}#calendar{margin:12px 0}.day{align-items:flex-start;border-top:1px solid #2c3442;padding:9px 0}.day>button:first-child{width:52px;font-size:13px;padding:4px;background:transparent;border:none;color:#bec9d7}.day strong{display:block;font-size:19px;color:white}.day.today strong,.day.today>button:first-child{color:#ffbd37}.items{flex:1;min-width:0;display:grid;gap:6px}.order{width:100%;min-height:54px;font-size:15px;text-align:left;border-left:3px solid #3ccaaa}.order.changed{border-left-color:#ffb724}.order small{display:block;color:#ffc553;font-size:11px}.order b{margin-left:auto}.add{color:#ffc553;margin-top:4px}.empty{background:none;border:none;color:#9baabf;text-align:left;min-height:53px;font-weight:400;font-size:14px}footer{text-align:center;padding:14px 0}dialog{max-width:100%;max-height:96dvh;border:1px solid #394457;border-radius:8px;overscroll-behavior:contain}dialog::backdrop{background:#000a}h2{font-size:21px;margin:0}label,legend{font-weight:600;display:block;margin:15px 0 8px}.grid{display:grid;gap:6px;grid-template-columns:repeat(4,1fr)}#days{grid-template-columns:repeat(7,1fr);gap:3px}#days button{font-size:12px;padding:5px 0}#days b{display:block;font-size:16px}#qty{width:100%;text-align:center;font-size:22px}textarea,input{width:100%}#causes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}#causes button{font-size:14px;min-height:38px}p{font-size:14px;line-height:1.5;color:#c7d2df;overflow-wrap:anywhere}#error{color:#ff9a92}#summary{color:#64e1c2}#notice{color:#64e1c2;margin:0}details{padding:12px 0}summary{color:#ffc553;cursor:pointer}.entry{border-left:2px solid #efb743;padding-left:10px}.week{text-align:center;font-size:16px}#log{width:100%}.bar{display:flex;margin-top:14px;background:#171e27;padding:4px;border-radius:8px}.bar button{flex:1;border:none;font-size:14px}body:has(dialog[open]){overflow:hidden}
+.order:disabled{cursor:default;color:inherit;opacity:1}
+#refresh{margin:6px 0 12px}
+#notice{overflow-wrap:anywhere}
+@media(max-width:360px){.order{font-size:14px;gap:4px}.order small{font-size:10px}}
+</style>
+<main><header><img width="38" src="icon-192.png" alt=""><strong>ZALINEL Terreno</strong><small><a href="./" style="color:#ffc553">Inicio</a></small></header>
+<h1>Programa de mangas</h1><small>Quipasur · ZH780L-40</small>
+<div class="bar"><button id="weekly">Semana</button><button id="daily">Día</button><button id="today">Hoy</button></div>
+<div class="line" style="margin-top:14px"><button id="prev" aria-label="Anterior"><i data-lucide="chevron-left"></i></button><b class="week" id="date"></b><button id="next" aria-label="Siguiente"><i data-lucide="chevron-right"></i></button></div>
+<button class="primary" id="new" disabled><i data-lucide="plus"></i> Programar mangas</button>
+<p id="warning" style="color:#ffc553"></p><button id="refresh">Actualizar</button><p role="status" id="notice"></p><div class="line"><strong id="total"></strong><small id="count"></small></div>
+<div id="calendar"></div><button id="log">Historial semanal</button>
+<footer>Dropbox · Programa de Operation Suite</footer></main>
+<dialog id="editor"><form id="form"><div class="line"><h2 id="title"></h2><button type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()"><i data-lucide="x"></i></button></div>
+<p id="before"></p><section id="multi"><label id="which"></label><div class="grid" id="days"></div></section>
+<section id="single"><label for="when">Fecha</label><input type="date" id="when"></section>
+<label>Formato QTP</label><div class="grid" id="formats"></div>
+<label for="qty">Mangas por día</label><div class="line"><button type="button" id="less">−10</button><input type="number" min="1" step="1" required inputmode="numeric" id="qty" placeholder="Cantidad"><button type="button" id="plus">+10</button></div>
+<section id="reason"><label for="why">¿Por qué cambia?</label><div id="causes"></div><textarea id="why" rows="2" maxlength="500" placeholder="Otra causa o detalle breve"></textarea></section>
+<p id="summary"></p><p role="alert" id="error"></p><button id="save" class="primary"></button></form></dialog>
+<dialog id="history"><div class="line"><h2>Historial de cambios</h2><button aria-label="Cerrar" onclick="this.closest('dialog').close()"><i data-lucide="x"></i></button></div><div id="changes"></div></dialog>
+<script src="lucide.js"></script><script src="gateway-core.js"></script><script src="operation-programa.js"></script><script src="dropbox-core.js?v=programa1"></script><script src="program-data.js"></script><script>
+const $=id=>document.getElementById(id);
+let memory=new Map(),busy=false,loaded=false,anchor=today,weekly=true,base,chosen,fmt;
+const date=d=>new Date(d+'T12:00'),short=d=>date(d).toLocaleDateString('es-CL',{day:'numeric',month:'short'}),desc=r=>short(r.fecha)+' · '+r.formato+' · '+r.cantidad+' mangas';
+const rows=()=>[...memory.values()].flatMap(v=>JSON.parse(v).payload.pedidos);
+function button(parent,text,fn){
+ const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;parent.append(b);return b
+}
+const snapshots=new Map();
+function lock(value){
+ busy=value;
+ document.querySelectorAll('button').forEach(b=>b.disabled=value||!!b.dataset.locked);
+ $('new').disabled=value||!loaded;
+}
+async function loadWeek(){
+ if(busy)return;
+ lock(true);loaded=false;memory.clear();snapshots.clear();
+ $('calendar').replaceChildren();$('warning').textContent='';
+ $('notice').textContent='Consultando Dropbox…';
+ $('total').textContent=$('count').textContent='';
+ try{
+  const files=await db.listPrograms();
+  for(const month of new Set(G.dates(anchor).map(d=>d.slice(0,7)))){
+    const snap=await getProgram(files,month);
+    snapshots.set(month,snap);
+    memory.set(snap.name,JSON.stringify(snap.doc));
+    if(snap.blocked)$('warning').textContent+=month+' · Copias en conflicto. Archivo principal en solo lectura. ';
+  }
+  loaded=true;$('notice').textContent='';render();
+ }catch(e){$('notice').textContent=e.message;}
+ finally{lock(false)}
+}
+$('refresh').onclick=loadWeek;
+async function saveBatch(commands){
+ const month=commands[0].month,snap=snapshots.get(month);
+ if(commands.some(c=>c.month!==month))throw Error('Guarda cada mes por separado.');
+ if(!snap||snap.blocked)throw Error('Mes en conflicto. Solo lectura.');
+ const files=await db.listPrograms();
+ if(conflict(files,snap.name)||files.find(f=>f.name===snap.name)?.rev!==snap.rev)throw Error('El programa cambió. Actualiza antes de guardar.');
+ const temp=new Map(memory);
+ const dir={async getFileHandle(key,{create}){
+ if(!temp.has(key)){if(!create)throw new DOMException('','NotFoundError');temp.set(key,'')}
+ return {getFile:async()=>({text:async()=>temp.get(key)}),createWritable:async()=>({write:async text=>temp.set(key,text),close:async()=>{}})}
+ }};
+ for(const c of commands)await G.change(dir,ctx,c.month,c);
+ const text=temp.get(snap.name);
+ try{
+   snap.rev=await db.saveProgram(snap.name,text,snap.rev);
+   memory=temp;
+ }catch(e){
+   snap.blocked=true;
+   $('warning').textContent='Resultado sin confirmar. Actualiza y revisa los pedidos antes de repetir.';
+   throw e;
+ }
+}
+function command(input,old,motivo){
+ return {input,motivo,formats,month:(old||input).fecha.slice(0,7),id:old?.pedido_id||crypto.randomUUID(),base:old?JSON.stringify(old):null,action:old?'reprogramar':'guardar'}
+}
+function render(){
+ const days=weekly?G.dates(anchor,'semana'):[anchor],all=rows().filter(r=>days.includes(r.fecha)&&r.estado!=="cancelado");
+ $('weekly').className=weekly?'active':'';$('daily').className=weekly?'':'active';
+ $('date').textContent=(weekly?short(days[0])+' al '+short(days[6]):short(anchor))+' '+days.at(-1).slice(0,4);
+ $('total').textContent=all.reduce((n,r)=>n+r.cantidad,0)+' mangas';
+ $('count').textContent=all.length+' pedidos';
+ $('calendar').replaceChildren();
+ $('new').hidden=days.every(d=>snapshots.get(d.slice(0,7))?.blocked);
+ for(const d of days){
+ const blocked=snapshots.get(d.slice(0,7))?.blocked;
+ const div=document.createElement('div');div.className='day'+(d===today?' today':'');
+ div.innerHTML='<button>'+date(d).toLocaleDateString('es-CL',{weekday:'short'})+'<strong>'+Number(d.slice(-2))+'</strong></button><div class="items"></div><button class="add" aria-label="Agregar '+d+'"><i data-lucide="plus"></i></button>';
+ div.firstChild.onclick=()=>navigate(d,false);div.lastChild.onclick=()=>edit(d);
+ const container=div.children[1],list=all.filter(r=>r.fecha===d);
+ if(!list.length)button(container,'Sin pedidos',()=>edit(d)).className='empty';
+ for(const r of list){
+ const b=button(container,'',()=>edit(d,r));b.className='order'+(r.reprogramaciones?' changed':'');
+ b.innerHTML='<span>'+r.formato+'<small>'+(r.reprogramaciones?'Reprogramado':'')+'</small></span><b>'+r.cantidad+' un.</b><i data-lucide="pencil"></i>';
+ b.setAttribute('aria-label','Reprogramar '+desc(r))
+ }
+ if(blocked){
+   div.lastChild.hidden=true;
+   container.querySelectorAll('button').forEach(b=>{
+     b.disabled=true;b.dataset.locked='true';b.removeAttribute('aria-label');
+     b.querySelector('i')?.remove();
+   });
+ }
+ $('calendar').append(div)
+ }
+ lucide.createIcons()
+}
+function navigate(d,w){anchor=d;weekly=w;loadWeek()}
+$('weekly').onclick=()=>navigate(anchor,true);$('daily').onclick=()=>navigate(anchor,false);$('today').onclick=()=>navigate(today,false);
+$('prev').onclick=()=>navigate(G.shift(anchor,weekly?-7:-1),weekly);$('next').onclick=()=>navigate(G.shift(anchor,weekly?7:1),weekly);
+$('new').onclick=()=>edit(weekly&&snapshots.get(anchor.slice(0,7))?.blocked?
+ G.dates(anchor).find(d=>!snapshots.get(d.slice(0,7))?.blocked):anchor);
+function update(){
+ $('error').textContent='';
+ const qty=Number($('qty').value);
+ $('summary').textContent=base?($('when').value?short($('when').value)+' · '+fmt+' · '+qty+' mangas':'') : chosen.size+' días × '+qty+' = '+chosen.size*qty+' mangas';
+ for(const b of document.querySelectorAll('#days button'))b.setAttribute('aria-pressed',chosen.has(b.dataset.date));
+ for(const b of document.querySelectorAll('#formats button'))b.setAttribute('aria-pressed',fmt===b.dataset.format);
+}
+function edit(day,r){
+ if(busy||!loaded)return;
+ if(snapshots.get(day.slice(0,7))?.blocked){
+   $('notice').textContent='Mes en conflicto. Solo lectura.';window.scrollTo(0,0);return
+ }
+ base=r;chosen=new Set([day]);fmt=r?.formato||'';
+ $('title').textContent=r?'Reprogramar':'Programar mangas';
+ $('before').textContent=r?'Actual · '+desc(r):'Semana del '+short(G.dates(day)[0]);
+ $('which').textContent='Elige uno o varios días';
+ $('reason').hidden=$('single').hidden=!r;$('multi').hidden=!!r;
+ $('why').required=!!r;$('why').value='';$('when').value=day;$('when').required=!!r;
+ $('when').min=day.slice(0,7)+'-01';$('when').max=G.iso(new Date(date(day).getFullYear(),date(day).getMonth()+1,0));
+ $('days').replaceChildren();
+ for(const d of G.dates(day)){
+ const b=button($('days'),'',()=>{chosen.has(d)?chosen.delete(d):chosen.add(d);update()});
+ b.dataset.date=d;b.innerHTML=date(d).toLocaleDateString('es-CL',{weekday:'short'})+'<b>'+Number(d.slice(-2))+'</b>';
+ }
+ $('formats').replaceChildren();
+ for(const f of formats)button($('formats'),f.slice(3),()=>{fmt=f;update()}).dataset.format=f;
+ $('qty').value=r?.cantidad||'';
+ $('save').textContent=r?'Guardar cambio':'Guardar programa';
+ update();$('editor').showModal();$('editor').scrollTop=0
+}
+for(const cause of ['Cambio de prioridad','Solicitud del cliente','Falta de material','Mantención']){
+ button($('causes'),cause,()=>{$('why').value=cause;update()})
+}
+$('qty').oninput=$('when').onchange=update;
+$('less').onclick=()=>{$('qty').value=Math.max(1,+$('qty').value-10);update()};
+$('plus').onclick=()=>{$('qty').value=+$('qty').value+10;update()};
+$('form').onsubmit=async e=>{
+ e.preventDefault();
+ const days=base?[$('when').value]:[...chosen].sort();
+ if(!days.length||!fmt){$('error').textContent='Elige día y formato.';return}
+ lock(true);
+ try{
+ await saveBatch(days.map(fecha=>command({fecha,formato:fmt,cantidad:Number($('qty').value),nota:base?.nota||''},base,$('why').value)));
+ $('editor').close();anchor=days[0];weekly=weekly||days.length>1;render();
+ $('notice').textContent=base?'Cambio registrado · '+$('why').value:'Dropbox confirmó · '+days.length+' pedido(s)';
+ }catch(err){$('error').textContent=err.message}finally{lock(false)}
+};
+$('log').onclick=()=>{
+ const entries=rows().filter(r=>G.dates(anchor).includes(r.fecha)).flatMap(r=>r.reprogramaciones||[]).sort((a,b)=>b.fecha_registro.localeCompare(a.fecha_registro));
+ $('changes').textContent=entries.length?'':'Sin reprogramaciones.';
+ for(const e of entries){
+ const p=document.createElement('p');p.className='entry';
+ p.textContent=desc(e.antes)+' → '+desc(e.despues)+' · '+e.motivo+' · '+new Date(e.fecha_registro).toLocaleString('es-CL');
+ $('changes').append(p)
+ }
+ $('history').showModal()
+};
+$('editor').oncancel=e=>{if(busy)e.preventDefault()};
+lucide.createIcons();
+loadWeek()
+</script></html>

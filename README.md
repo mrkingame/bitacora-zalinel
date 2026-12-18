@@ -49,7 +49,8 @@ Programa lee y guarda en data/programa, usando el contrato mensual de
 Operation Suite. Una tanda debe corresponder a un solo mes. Valida la
 revision de Dropbox y verifica el contenido tras guardar. No hay bloqueo
 frente a ediciones offline sin sincronizar en otro equipo.
-Un mes con copias en conflicto queda en consulta del archivo principal.
+Programa y Pulse usan el archivo mensual principal aunque existan copias
+en conflicto. Si solo quedan copias, no se crea un reemplazo automatico.
 El acceso depende de los permisos de la cuenta Dropbox vinculada.
 
 ## Criterio de versionado

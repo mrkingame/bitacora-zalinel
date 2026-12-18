@@ -15,5 +15,6 @@ async function getProgram(files,month){
    ids.add(r.pedido_id);
  }
  if(file&&!file.rev)throw Error('Falta la revisión de Dropbox.');
- return {name,rev:file?.rev,text,doc,blocked:conflict(files,name)};
+ const hasCopies=conflict(files,name);
+ return {name,rev:file?.rev,text,doc,hasCopies,blocked:hasCopies&&!file};
 }

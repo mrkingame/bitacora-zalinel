@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html.verificando body{display:none!important}html.verificando:before{content:"Verificando acceso…";display:block;padding:32px;background:#111722;color:white;font:16px system-ui}</style>
-<script>document.documentElement.classList.add('verificando')</script><title>Programa de mangas</title>
+<script>document.documentElement.classList.add('verificando')</script><title>Programa</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090c10;color:#f7f9fc;font:16px system-ui;color-scheme:dark}main,dialog{background:#0e1117;color:inherit;width:min(100%,480px);margin:auto;padding:16px}main{min-height:100dvh}header,.line,nav,.day,.order{display:flex;align-items:center;justify-content:space-between;gap:8px}header{border-bottom:1px solid #323a48;padding-bottom:12px}header strong{color:#ffba29;margin-right:auto}small,footer{color:#adbbce;font-size:13px}h1{font-size:24px;margin:17px 0 2px}button,input,textarea{font:inherit;border:1px solid #354053;border-radius:8px;background:#1a212c;color:inherit;padding:9px;min-height:44px;min-width:0}button{cursor:pointer;font-weight:600}button:active{opacity:.7}button svg{vertical-align:middle;width:21px}nav{margin:14px 0}nav button{flex:1;background:none;border:none;font-size:15px}.active,button[aria-pressed=true]{background:#332919;color:#ffc346;border-color:#efa91b}.primary{width:100%;background:#ffb724;border:none;color:#14110b;padding:13px;font-weight:750;margin:12px 0}#calendar{margin:12px 0}.day{align-items:flex-start;border-top:1px solid #2c3442;padding:9px 0}.day>button:first-child{width:52px;font-size:13px;padding:4px;background:transparent;border:none;color:#bec9d7}.day strong{display:block;font-size:19px;color:white}.day.today strong,.day.today>button:first-child{color:#ffbd37}.items{flex:1;min-width:0;display:grid;gap:6px}.order{width:100%;min-height:54px;font-size:15px;text-align:left;border-left:3px solid #3ccaaa}.order.changed{border-left-color:#ffb724}.order small{display:block;color:#ffc553;font-size:11px}.order b{margin-left:auto}.add{color:#ffc553;margin-top:4px}.empty{background:none;border:none;color:#9baabf;text-align:left;min-height:53px;font-weight:400;font-size:14px}footer{text-align:center;padding:14px 0}dialog{max-width:100%;max-height:96dvh;border:1px solid #394457;border-radius:8px;overscroll-behavior:contain}dialog::backdrop{background:#000a}h2{font-size:21px;margin:0}label,legend{font-weight:600;display:block;margin:15px 0 8px}.grid{display:grid;gap:6px;grid-template-columns:repeat(4,1fr)}#days{grid-template-columns:repeat(7,1fr);gap:3px}#days button{font-size:12px;padding:5px 0}#days b{display:block;font-size:16px}#qty{width:100%;text-align:center;font-size:22px}textarea,input{width:100%}#causes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}#causes button{font-size:14px;min-height:38px}p{font-size:14px;line-height:1.5;color:#c7d2df;overflow-wrap:anywhere}#error{color:#ff9a92}#summary{color:#64e1c2}#notice{color:#64e1c2;margin:0}details{padding:12px 0}summary{color:#ffc553;cursor:pointer}.entry{border-left:2px solid #efb743;padding-left:10px}.week{text-align:center;font-size:16px}#log{width:100%}.bar{display:flex;margin-top:14px;background:#171e27;padding:4px;border-radius:8px}.bar button{flex:1;border:none;font-size:14px}body:has(dialog[open]){overflow:hidden}
 .order:disabled{cursor:default;color:inherit;opacity:1}
@@ -8,7 +8,7 @@
 @media(max-width:360px){.order{font-size:14px;gap:4px}.order small{font-size:10px}}
 </style>
 <main><header><img width="38" src="icon-192.png" alt=""><strong>ZALINEL Terreno</strong><small><a href="./" style="color:#ffc553">Inicio</a></small></header>
-<h1>Programa de mangas</h1><small>Quipasur · ZH780L-40</small>
+<h1>Programa</h1><small>Quipasur · ZH780L-40</small>
 <div class="bar"><button id="weekly">Semana</button><button id="daily">Día</button><button id="today">Hoy</button></div>
 <div class="line" style="margin-top:14px"><button id="prev" aria-label="Anterior"><i data-lucide="chevron-left"></i></button><b class="week" id="date"></b><button id="next" aria-label="Siguiente"><i data-lucide="chevron-right"></i></button></div>
 <button class="primary" id="new" disabled><i data-lucide="plus"></i> Programar mangas</button>
@@ -49,7 +49,7 @@ async function loadWeek(){
     const snap=await getProgram(files,month);
     snapshots.set(month,snap);
     memory.set(snap.name,JSON.stringify(snap.doc));
-    if(!canProgram)$('warning').textContent='Solo lectura · Programa de mangas';
+    if(!canProgram)$('warning').textContent='Solo lectura · Programa';
     if(canProgram&&snap.hasCopies)$('warning').textContent+=month+(snap.blocked?
       ' · Falta el programa principal. Revisa Dropbox. ':
       ' · Se edita el programa principal. Hay otra copia en Dropbox. ');

@@ -97,7 +97,7 @@ h1{
   .module-card{grid-template-columns:52px 1fr auto;}
   .module-icon{width:52px;height:52px;}
 }
-[hidden]{display:none!important}#feedback{white-space:pre-line;overflow-wrap:anywhere}#copyRequest{margin-top:10px;background:var(--accent);padding:12px;border-radius:8px;border:0;font-weight:bold}
+[hidden]{display:none!important}#feedback{white-space:pre-line;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -116,7 +116,6 @@ h1{
     </div>
    </div>
    <div id="feedback" role="status"></div>
-   <button id="copyRequest" hidden>Copiar solicitud</button>
    <div id="actions" hidden>
      <button id="retry">Verificar</button>
      <button id="renew">Volver a enlazar</button>
@@ -156,7 +155,7 @@ h1{
       </a>
       <a class="module-card" href="programa.html" style="border-left-color:#ff9666">
         <div class="module-icon" style="color:#ff9666;background:#342621;border-color:#734631"><i data-lucide="calendar-days"></i></div>
-        <div><div class="module-label">Programa de mangas</div><div class="module-copy">Pedidos del día y de la semana</div></div>
+        <div><div class="module-label">Programa</div><div class="module-copy">Pedidos del día y de la semana</div></div>
         <div class="module-arrow">›</div>
       </a>
     </section>
@@ -172,12 +171,11 @@ const dbx = window.ZalinelDropbox;
 const connect = document.getElementById('connect');
 const feedback = document.getElementById('feedback');
 const actions = document.getElementById('actions');
-const grid=document.querySelector('.module-grid'), copyRequest=document.getElementById('copyRequest');
+const grid=document.querySelector('.module-grid');
 let generation=0;
 async function verify(callback = false) {
   const run=++generation;
-  grid.hidden=copyRequest.hidden=true;
-  copyRequest.onclick=null;
+  grid.hidden=true;
   actions.hidden = true;
   connect.disabled = true;
   connect.classList.remove('verified');
@@ -202,13 +200,7 @@ async function verify(callback = false) {
       }else if(estado==='Suspendido'){
         feedback.textContent+='Acceso suspendido. Contacta al administrador.';
       }else if(estado==='Sin enviar'){
-        const code=JSON.stringify(persona);
-        feedback.textContent+='Dropbox no guardó tu solicitud. Copia el código y envíalo al administrador.';
-        copyRequest.hidden=false;
-        copyRequest.onclick=async()=>{
-          try{await navigator.clipboard.writeText(code);feedback.textContent='Código copiado. Envíalo al administrador.'}
-          catch{feedback.textContent='Copia y envía este código al administrador.\n'+code}
-        };
+        feedback.textContent+='Solicitud sin enviar. Pide al administrador que revise el permiso de edición en data/usuarios/solicitudes y pulsa Verificar para reintentar.';
       }else feedback.textContent+='Solicitud pendiente de aprobación. Pulsa Verificar después de la aprobación.';
       actions.hidden=estado==='Activo';
       connect.classList.add('verified');

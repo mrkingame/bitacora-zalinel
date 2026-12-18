@@ -21,7 +21,7 @@ Enlazar desde la portada publicada en https://mrkingame.github.io/bitacora-zalin
 La portada recibe el retorno PKCE. Activar account_info.read en Dropbox y volver a enlazar.
 El correo verificado del titular y los perfiles por ID + correo viven en /ZALINEL SUITE/data/usuarios/usuarios.json.
 Restringir la escritura del padrón al administrador. La lista es visible para quienes pueden leer la carpeta.
-Las solicitudes se crean en data/usuarios/solicitudes o se copian para revisión manual. No contienen tokens.
+Las solicitudes se envían automáticamente a data/usuarios/solicitudes. Dar edición en esa subcarpeta a los invitados y mantener el padrón en lectura. No contienen tokens.
 Los perfiles controlan la interfaz. Cada módulo necesita conexión al ingresar. Dropbox controla los archivos.
 Las notas antiguas de este navegador quedan para el titular. Los demás usuarios tienen claves locales por ID.
 El boton de estado permite verificar, volver a enlazar o desconectar en este navegador.

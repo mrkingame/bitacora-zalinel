@@ -152,41 +152,47 @@ async function uploadNote(filename, content, {overwrite=false}={}) {
 
 const production = '/ZALINEL SUITE/data/produccion';
 const turnFile = /^produccion_turno_[^/\\]+\.json$/i;
+const noteFile = /^BIT_[^/\\]+\.html$/i;
 function checkRead(resp) {
-  if (resp.status === 409) throw new Error('No se encontró la carpeta o el turno. Actualiza el listado.');
+  if (resp.status === 409) throw new Error('No se encontró la carpeta o el archivo. Actualiza el listado.');
   if (resp.status === 403) throw new Error('Sin permiso de lectura. Revisa Dropbox en Inicio.');
-  if (!resp.ok) throw new Error('Dropbox no pudo leer los turnos ('+resp.status+').');
+  if (!resp.ok) throw new Error('Error de lectura en Dropbox ('+resp.status+').');
 }
-async function listTurns() {
+async function listFiles(path, pattern) {
   const files = new Map();
   let cursor;
   do {
     const resp = await request('https://api.dropboxapi.com/2/files/list_folder'+(cursor?'/continue':''), {
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(cursor ? {cursor} : {path:production}),
+      body:JSON.stringify(cursor ? {cursor} : {path}),
       signal:AbortSignal.timeout(30000)
     });
     checkRead(resp);
     const page = await resp.json();
     for (const entry of page.entries) {
-      if (entry['.tag']==='file' && turnFile.test(entry.name))
-        files.set(entry.name, {name:entry.name, modified:entry.server_modified});
+      if (entry['.tag']==='file' && pattern.test(entry.name))
+        files.set(entry.name, {name:entry.name, modified:entry.server_modified, size:entry.size});
     }
     cursor = page.has_more ? page.cursor : null;
   } while (cursor);
   return [...files.values()];
 }
-async function readTurn(name) {
-  if (!turnFile.test(name)) throw new Error('Nombre de turno inválido.');
-  const arg = JSON.stringify({path:production+'/'+name})
+async function readFile(folder,pattern,name,signal) {
+  if (typeof name!=='string' || !pattern.test(name)) throw new Error('Nombre de archivo inválido.');
+  const arg = JSON.stringify({path:folder+'/'+name})
     .replace(/[^\x20-\x7e]/g, c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
   const resp = await request('https://content.dropboxapi.com/2/files/download', {
-    headers:{'Dropbox-API-Arg':arg}, signal:AbortSignal.timeout(30000)
+    headers:{'Dropbox-API-Arg':arg}, signal:signal || AbortSignal.timeout(30000)
   });
   checkRead(resp);
-  return resp.json();
+  return resp;
 }
 
-return Object.freeze({listTurns, readTurn, hasSession:isDropboxLinked, link:startDropboxAuth, finishLink,
+return Object.freeze({
+  listTurns:()=>listFiles(production,turnFile),
+  readTurn:async name=>(await readFile(production,turnFile,name)).json(),
+  listNotes:()=>listFiles(DROPBOX_PATH,noteFile),
+  readNote:async (name,signal)=>(await readFile(DROPBOX_PATH,noteFile,name,signal)).text(),
+  hasSession:isDropboxLinked, link:startDropboxAuth, finishLink,
   unlink:clearDropboxTokens, checkFolder, uploadNote});
 })();

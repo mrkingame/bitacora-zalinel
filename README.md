@@ -32,6 +32,10 @@ No se incluyen datos de produccion ni credenciales en el repositorio.
 
 ## Bitacora
 
+El Buzon consulta archivos BIT_*.html de Dropbox en tandas de hasta seis archivos.
+La busqueda filtra los mensajes cargados. Las fotos vienen dentro del HTML,
+se descartan en la lista y se recuperan al abrir el detalle. Solo lectura.
+
 Bitacora exporta HTML hacia Dropbox en `/ZALINEL SUITE/data/bitacora` cuando DBX esta enlazado.
 Si Dropbox no confirma la subida, la nota queda pendiente para reintentar.
 

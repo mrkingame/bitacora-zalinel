@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e1117">
+<link rel="manifest" href="manifest.json">
+<title>Turnos | Operation Suite</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:720px;background:#0e1117;color:#edf2fa;font:16px/1.45 system-ui,sans-serif;padding:16px 14px 48px;color-scheme:dark;overflow-wrap:anywhere}
+header,nav,.row{display:flex;align-items:center;gap:10px}
+header{padding-bottom:14px;border-bottom:2px solid #f0a500}
+header a{margin-left:auto}
+a,summary{color:#ffc34b}
+h1,h2,p{margin:0}
+h1{font-size:19px}
+h2{font-size:22px;margin:16px 0 4px}
+small,.muted,footer{display:block;color:#a6b5c9;font-size:13px}
+nav,section,footer,details{margin-top:16px}
+nav{flex-wrap:wrap}
+button,select{cursor:pointer;font:inherit;color:inherit;background:#1d2535;border:1px solid #37455b;border-radius:7px;padding:9px;min-height:44px}
+select{flex:1;min-width:0}
+button:disabled{opacity:.55}
+button:active,button:hover{border-color:#f0a500}
+.row{width:100%;text-align:left;margin:8px 0;background:#161b24;padding:12px;justify-content:space-between}
+.row:after{content:'›';color:#f0a500;font-size:24px}
+#status{margin:12px 0;color:#b6c7dd}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.grid div{padding:10px;border-radius:6px;background:#1d2535;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.grid div:first-child,.grid div:nth-child(2){color:#ffbf38}
+summary{cursor:pointer;padding:10px 0;font-weight:600}
+details,.item{border-top:1px solid #2a3347}
+.item{padding:10px 0;white-space:pre-wrap}
+@media(min-width:540px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><img width="42" height="42" src="icon-192.png" alt="ZALINEL">
+<div><h1>Operation Suite</h1><small>Turnos · Solo lectura</small></div><a href="./">Inicio</a></header>
+<main>
+<div id="browser">
+<nav><select id="month" aria-label="Mes del turno"><option value="">Todos los meses</option></select>
+<button id="reload">Actualizar</button></nav>
+<p id="status" role="status"></p>
+<div id="list"></div>
+</div>
+<div id="viewer" hidden>
+<nav><button id="back">‹ Turnos</button><button id="retry">Volver a leer</button></nav>
+<article id="report" aria-live="polite"></article>
+</div>
+</main>
+<script src="dropbox-core.js"></script>
+<script>
+const byId = id => document.getElementById(id);
+const db = window.ZalinelDropbox;
+const month = byId('month'), list = byId('list'), report = byId('report');
+let rows = [], selected, sequence = 0, scrollPosition = 0;
+function add(parent,tag,text,cls) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text != null) el.textContent = text;
+  parent.append(el);
+  return el;
+}
+function errorMessage(e) {
+  if (e.name==='SyntaxError') return 'El archivo contiene datos inválidos.';
+  return e.name==='Error' ? e.message : 'No se pudo leer el turno. Revisa tu conexión y reintenta.';
+}
+function dateLabel(date) { return date.split('-').reverse().join('/'); }
+function describe(file) {
+  // Los históricos migrados comienzan con la fecha de exportación.
+  const match = file.name.match(/_(\d{4})_(\d\d)_(\d\d)_t(\d+)(?:_(.*))?\.json$/i);
+  if (!match) return {...file,date:'',label:file.name,sub:'Fecha por verificar'};
+  const [,year,m,d,shift,extra=''] = match;
+  const date = [year,m,d].join('-');
+  return {...file,date,label:dateLabel(date)+' · Turno '+shift,sub:extra.replaceAll('_',' ').replace('sin-produccion','Sin producción')};
+}
+function showList() {
+  list.replaceChildren();
+  const visible = rows.filter(row=>row.date.startsWith(month.value));
+  byId('status').textContent = visible.length ? visible.length+' archivos de turno en Dropbox' : 'Sin turnos disponibles.';
+  for (const row of visible) {
+    const button = add(list,'button',null,'row');
+    const label = add(button,'span',row.label);
+    add(label,'small',row.sub);
+    if (row.duplicate) add(label,'small',row.name);
+    button.onclick = ()=>{
+      scrollPosition = window.scrollY;
+      history.pushState({detail:true},'','#turno');
+      openTurn(row);
+    };
+  }
+}
+async function load() {
+  const previous = month.value;
+  month.disabled = byId('reload').disabled = true;
+  list.replaceChildren();
+  byId('status').textContent = 'Consultando Dropbox…';
+  try {
+    if (!db?.hasSession()) throw new Error('Enlaza Dropbox desde Inicio para consultar los turnos.');
+    rows = (await db.listTurns()).map(describe).sort((a,b)=>
+      b.date.localeCompare(a.date) || b.modified.localeCompare(a.modified));
+    const counts = new Map();
+    for (const row of rows) counts.set(row.label,(counts.get(row.label)||0)+1);
+    for (const row of rows) row.duplicate = counts.get(row.label)>1;
+    month.length = 1;
+    const months = new Set(rows.filter(r=>r.date).map(r=>r.date.slice(0,7)));
+    for (const key of months) month.add(new Option(new Date(key+'-01T12:00').toLocaleDateString('es-CL',{month:'long',year:'numeric'}),key));
+    month.value = months.has(previous) ? previous : '';
+    showList();
+    month.disabled = false;
+  } catch(e) { byId('status').textContent = errorMessage(e); }
+  finally { byId('reload').disabled = false; }
+}
+function number(value,unit='') {
+  if (value==null || value==='' || !Number.isFinite(Number(value))) return '–';
+  return Number(value).toLocaleString('es-CL',{maximumFractionDigits:3})+unit;
+}
+function render(doc,row) {
+  const p=doc?.payload;
+  if (doc?.record_type!=='produccion_turno' || !p?.resumen || !/^\d{4}-\d\d-\d\d$/.test(p.fecha))
+    throw new Error('El archivo no contiene un turno válido.');
+  const ctx=doc.contexto;
+  const asset=ctx ? ctx.activo_id || ctx.proceso_id || ctx.area_id || ctx.planta_id || ctx.cliente_id : 'ZH780L-40';
+  const r=p.resumen, t=p.ventana_operativa || {}, c=p.captura || {};
+  report.replaceChildren();
+  add(report,'h2',dateLabel(p.fecha)+' · Turno '+(p.turno??'–'));
+  add(report,'p',[ctx?.cliente_id || (!ctx && 'Quipasur'),asset,p.tipo_turno,doc.estado].filter(Boolean).join(' · '),'muted');
+  if (row.date && row.date!==p.fecha) add(report,'p','La fecha del registro difiere del nombre del archivo.');
+  if (p.sin_produccion_mangas) add(report,'strong','Sin producción de mangas');
+  const grid=add(report,'div',null,'grid');
+  for (const [label,value] of [
+    ['Mangas',number(r.total_mangas)],['Fabricado',number(r.kg_fabricado,' kg')],
+    ['Mezcla',number(r.kg_mezcla,' kg')],['Scrap',number(r.kg_scrap,' kg')],
+    ['Peso promedio',number(r.peso_promedio,' kg')],['Eficiencia',number(r.eficiencia_pct,' %')],
+    ['Horario',(t.inicio||c.inicio||'–')+' a '+(t.termino||c.termino||'–')],
+    ['Tiempo neto',number(t.neto_min,' min')],['Detenciones',number(t.detenciones_min,' min')],
+    ['Pausas',number(t.pausas_min,' min')]
+  ]) {
+    const cell=add(grid,'div');
+    add(cell,'small',label);
+    add(cell,'span',value);
+  }
+  function group(title,items,describe,open=false) {
+    if (!Array.isArray(items)||!items.length) return;
+    const panel=add(report,'details');
+    panel.open=open;
+    add(panel,'summary',title+' ('+items.length+')');
+    for(const item of items) add(panel,'div',describe(item),'item');
+  }
+  if (p.nota_turno) group('Nota del turno',[p.nota_turno],String,true);
+  group('Formatos',p.segmentos,s=>[s.tipo,number(s.resumen?.total_mangas,' mangas'),number(s.resumen?.kg_fabricado,' kg')].join(' · '),true);
+  group('Eventos',p.eventos,e=>[[e.inicio_str,e.fin_str,e.tipo,number(e.duracion_min,' min')].filter(Boolean).join(' · '),e.obs,e.obs_cierre].filter(Boolean).join('\n'));
+  group('Lotes',p.lotes,l=>['Lote '+l.lote_id,l.tipo,number(l.kg_real,' kg'),l.observacion].filter(Boolean).join(' · '));
+  group('Pallets',p.pallets,a=>['Pallet '+a.pallet_id,number(a.mangas,' mangas'),number(a.kg,' kg'),a.estado].filter(Boolean).join(' · '));
+  add(report,'footer',row.name);
+}
+async function openTurn(row) {
+  const id=++sequence;
+  selected=row;
+  byId('browser').hidden=true;
+  byId('viewer').hidden=false;
+  byId('retry').disabled=true;
+  report.textContent='Leyendo turno…';
+  window.scrollTo(0,0);
+  try {
+    const doc=await db.readTurn(row.name);
+    if (sequence===id) render(doc,row);
+  } catch(e) { if(sequence===id) report.textContent=errorMessage(e); }
+  finally { if(sequence===id) byId('retry').disabled=false; }
+}
+window.onpopstate=()=>{
+  if (location.hash==='#turno' && selected) return openTurn(selected);
+  sequence++;
+  report.replaceChildren();
+  byId('viewer').hidden=true;
+  byId('browser').hidden=false;
+  window.scrollTo(0,scrollPosition);
+};
+byId('back').onclick=()=>history.back();
+byId('retry').onclick=()=>openTurn(selected);
+byId('reload').onclick=load;
+month.onchange=showList;
+if (location.hash) history.replaceState(null,'',location.pathname);
+load();
+</script>
+</body>
+</html>

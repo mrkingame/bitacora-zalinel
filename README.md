@@ -23,6 +23,13 @@ El boton de estado permite verificar, volver a enlazar o desconectar en este nav
 Los modulos cargan dropbox-core.js y usan ZalinelDropbox con operaciones por carpeta.
 La comprobacion de lectura no garantiza que una subida haya finalizado.
 
+## Operation Suite
+
+turnos.html consulta en modo lectura /ZALINEL SUITE/data/produccion.
+Lista metadatos de produccion_turno_*.json y descarga el registro elegido bajo demanda.
+La fecha del listado es orientativa. El detalle usa payload.fecha y el contexto del JSON.
+No se incluyen datos de produccion ni credenciales en el repositorio.
+
 ## Bitacora
 
 Bitacora exporta HTML hacia Dropbox en `/ZALINEL SUITE/data/bitacora` cuando DBX esta enlazado.

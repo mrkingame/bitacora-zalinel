@@ -485,12 +485,12 @@ body:has(#reader[open]){overflow:hidden}
       <text x="100" y="165" text-anchor="middle" font-family="'Barlow Condensed','Arial Narrow',sans-serif" font-size="13" fill="#7a8ba0" letter-spacing="4">S P A</text>
     </svg>
     <div class="hdr-info">
-      <div class="hdr-title">Bitácora · Terreno</div>
+      <div class="hdr-title">Bitácora · <span data-active-asset></span></div>
       <div class="hdr-sub" id="hdr-fecha-display">—</div>
     </div>
   </div>
   <div class="hdr-right">
-    <a class="hdr-home" href="index.html" title="Inicio" aria-label="Volver al inicio">⌂</a>
+    <a class="hdr-home" href="index.html?v=100" title="Inicio" aria-label="Volver al inicio">⌂</a>
     <div class="hdr-count" id="hdr-count">0 notas</div>
   </div>
 </header>
@@ -663,7 +663,7 @@ body:has(#reader[open]){overflow:hidden}
 <div id="toast"></div>
 
 <dialog id="reader" aria-label="Historial de Bitácora">
-  <header><strong>Buzón · Dropbox</strong><button id="reader-close">Cerrar</button></header>
+  <header><strong>Buzón · <span data-active-asset></span></strong><button id="reader-close">Cerrar</button></header>
   <div id="reader-files">
     <nav><select id="reader-month" aria-label="Mes"><option value="">Todos los meses</option></select><button id="reader-refresh">Actualizar</button></nav>
     <input type="search" id="reader-search" placeholder="Buscar en mensajes cargados" aria-label="Buscar en mensajes cargados">
@@ -683,8 +683,8 @@ body:has(#reader[open]){overflow:hidden}
   </div>
 </dialog>
 <dialog id="reader-photo" aria-label="Foto ampliada"><button>Cerrar foto</button><img alt="Evidencia de Bitácora"></dialog>
-<script src="accesos.js?v=43"></script><script src="dropbox-core.js?v=43"></script><script src="entrada.js?v=43"></script>
-<script src="lector.js?v=filtros1" defer></script>
+<script src="accesos.js?v=100"></script><script src="dropbox-core.js?v=100"></script><script src="entrada.js?v=100"></script>
+<script src="lector.js?v=100" defer></script>
 <script>
 // ── PROTECCIÓN CONTRA SALIDA ACCIDENTAL ──
 function hasDraft(){
@@ -707,7 +707,7 @@ const STORAGE_KEY = 'zalinel_bitacora_v39';
 const JORNADA_KEY = 'zalinel_jornada_v1';
 const RESPONSABLE_KEY = 'zalinel_bitacora_responsable_v1';
 let responsableAnterior = '';
-const DEFAULT_EQUIPO = 'Taller productivo ZH780L-40';
+let DEFAULT_EQUIPO = '';
 let notas         = [];
 let capturaFotos  = [];
 let tipoActivo    = null;
@@ -737,6 +737,8 @@ const IMPACTOS = ['PRODUCCIÓN','CALIDAD','MANTENIMIENTO'];
 let noteOwner=null;
 function noteKey(key){
   if(!noteOwner)throw Error('Acceso no verificado.');
+  if(!AccesosTerreno.same(noteOwner.asset.scope,AccesosTerreno.legacy))
+    return 'zalinel_terreno_prod_notas_v1_'+JSON.stringify([noteOwner.id,noteOwner.asset.id,key]);
   return noteOwner.notasAnteriores?key:key+'_'+noteOwner.id;
 }
 // El enlace antiguo y las recargas vuelven al selector. La elección se consume una sola vez.
@@ -744,7 +746,7 @@ const noteParams=new URLSearchParams(location.search);
 const inboxMode=noteParams.get('abrir')==='buzon';
 function returnToMenu(){
   document.documentElement.classList.add('verificando');
-  location.replace('./?v=selector1#bitacora');
+  location.replace('./?v=100#bitacora');
 }
 function selectedCreate(){
   const key='zalinel_terreno_prod_crear_nota_v1';
@@ -752,12 +754,12 @@ function selectedCreate(){
     const ticket=JSON.parse(sessionStorage.getItem(key));
     sessionStorage.removeItem(key);
     return ticket?.pass && ticket.pass===noteParams.get('crear') &&
-      ticket.expires>Date.now() && ticket.user===AccesosTerreno.sesion()?.id;
+      ticket.expires>Date.now() && ticket.user===AccesosTerreno.sesion()?.id && ticket.asset===AccesosTerreno.sesion()?.asset?.id;
   }catch{return false}
 }
 document.addEventListener('DOMContentLoaded',()=>{
   if(!inboxMode&&!selectedCreate()){returnToMenu();return}
-  if(!inboxMode)history.replaceState(null,'',location.pathname+'?v=selector1');
+  if(!inboxMode)history.replaceState(null,'',location.pathname+'?v=100');
   entrarTerreno('bitacora',initBitacora);
 });
 function initBitacora({usuario,level}){
@@ -777,6 +779,9 @@ function initBitacora({usuario,level}){
     }
   });
   noteOwner=usuario;
+  DEFAULT_EQUIPO='Taller productivo '+usuario.asset.name.split(' · ')[0];
+  document.getElementById('j-equipo').options[0].text=DEFAULT_EQUIPO;
+  document.getElementById('j-equipo').options[0].value=DEFAULT_EQUIPO;
   if(level==='Registro'){
     const rules=document.createElement('style');
     rules.textContent='.note-action-btn,.exp-clear{display:none!important}';
@@ -1568,6 +1573,7 @@ function buildExportHTMLDocument(exportNotes, filename, now) {
   return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="application/json" id="zalinel-bit-contexto">${JSON.stringify(noteOwner.asset.scope).replace(/</g,'\\u003c')}<\/script>
 <title>Bitácora — ${esc(jornada.nombre || 'Terreno')}</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f6f8;padding:16px;color:#111;}
 .wrap{max-width:860px;margin:0 auto;}
@@ -1747,7 +1753,8 @@ function buildFilename() {
   const hhmmss = pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
   const slug = s => (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
     .replace(/[^a-zA-Z0-9]/g,'').substring(0,8).toUpperCase() || 'BIT';
-  return `BIT_${slug(jornada.nombre)}_${slug(jornada.turno)}_${dd}${mm}${yy}_${hhmmss}.html`;
+  const suffix=AccesosTerreno.same(noteOwner.asset.scope,AccesosTerreno.legacy)?'':'__'+noteOwner.asset.id.replace(/[^a-z0-9-]/gi,'-');
+  return `BIT_${slug(jornada.nombre)}_${slug(jornada.turno)}_${dd}${mm}${yy}_${hhmmss}${suffix}.html`;
 }
 // ── Tracking de notas exportadas ──────────────────────────────
 const EXPORTED_KEY = 'zalinel_bitacora_exported';

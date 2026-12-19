@@ -18,11 +18,17 @@ La version operativa vigente se toma desde:
 ## Dropbox
 
 Enlazar desde la portada publicada en https://mrkingame.github.io/bitacora-zalinel/.
-Dropbox OAuth PKCE vincula el almacenamiento del dispositivo. En Configuración > Usuarios y permisos se crean usuarios personales de Terreno en data/usuarios/usuarios.json. La versión 2 del padrón admite perfiles anteriores sin acceso hasta asignar usuario y clave.
+Dropbox OAuth PKCE vincula el almacenamiento del dispositivo. En Configuración > Usuarios y permisos se crean usuarios personales de Terreno en data/usuarios/usuarios.json. El padrón v3 admite perfiles v1 y v2. Publicar Terreno v1.0.0 antes de guardar usuarios desde Configuración.
 Crear usuario en la pantalla de ingreso requiere el verificador alta_admin del padrón. El alta usa la revisión de Dropbox y confirma la escritura. El PIN es un control local.
 La contraseña de Terreno se verifica en el cliente. No reutilizar contraseñas corporativas.
 La sesión persiste en localStorage. La portada actualiza el perfil al volver tras 15 minutos o con Actualizar acceso. Sin conexión se conserva el perfil anterior. Cerrar sesión mantiene Dropbox enlazado. Desconectar Dropbox elimina ambas sesiones locales.
 Los permisos de la interfaz no limitan el token de Dropbox. Para retirar un dispositivo, revocar la autorización en Dropbox.
+
+## Activo de trabajo
+
+La portada combina config/activos.json y config/contextos.json de Dropbox con los permisos por activo de usuarios.json. Al guardar un perfil se usa permisos_por_activo, con permisos como proyección de ZH780L-40. Sin mapa se conserva el acceso previo únicamente en ZH780L-40. Cada usuario recuerda su última selección. Un único activo se abre automáticamente. Para cambiar permisos en este dispositivo usar Dropbox enlazado → Actualizar acceso.
+El alta y Configuración admiten perfiles rápidos y copia de permisos compatibles. Las restricciones son de interfaz y no limitan la cuenta de almacenamiento.
+Programa y Visor turno se limitan al contexto productivo ZH780L-40. Cronograma utiliza el activo elegido en Inicio. Bitácora exporta el contexto en zalinel-bit-contexto, conserva el formato BIT_ y las claves antiguas de ZH780L-40. El buzón clasifica los HTML sin contexto como ZH780L-40. Los archivos se leen en tandas.
 
 ## Operation Suite
 
@@ -70,6 +76,8 @@ Cada activo usa el contexto completo, la modificación más reciente y, en empat
 Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas las canceladas, con los filtros aplicados. Vencidas sigue la próxima fecha pendiente de la Suite. Sin programar muestra tareas abiertas sin fecha ni próxima intervención fechada.
 
 ## Historial de Terreno
+
+- 1.0.0 · 19/12/2026 09:48 (Santiago de Chile). Selector general de activo, permisos por equipo, aislamiento de notas y módulos dinámicos.
 
 - 0.2.0 · 19/12/2026 00:18 (Santiago de Chile). Visor de Cronograma por activo con calendario, filtros, detalle e historial. Permiso de lectura independiente.
 

@@ -25,7 +25,7 @@ const date=iso=>new Date(iso+'T12:00:00');
 const format=(d,opts)=>d.toLocaleDateString('es-CL',opts);
 const short=iso=>iso?format(date(iso),{day:'numeric',month:'short',year:'numeric'}):'Sin fecha';
 const offset=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
-let selected=new Date(),view='day',sources,cal,tasks,logs,renderDay;
+let selected=new Date(),view='day',scope,cal,tasks,logs,renderDay;
 const fields=['cliente_id','planta_id','area_id','proceso_id','activo_id'];
 const legacy=['quipasur','san_bernardo','galpon_zh780l','fabricacion_mangas','zh780l-40'];
 function parseBundle(doc,file){
@@ -46,7 +46,7 @@ async function refresh(){
   $('reload').disabled=true;
   $('status').textContent='Leyendo cronogramas de Dropbox…';
   main.hidden=true;
-  const previous=$('asset').value;
+  const previous=!!cal;
   try{
     const files=await ZalinelDropbox.listSchedules();
     if(!files.length)throw Error('No hay cronogramas en Dropbox.');
@@ -55,24 +55,15 @@ async function refresh(){
       catch{throw Error('No se pudo verificar '+file.name+'. Reintenta con ↻.')}
     }));
     candidates.sort((a,b)=>Number(a.legacy)-Number(b.legacy)||b.modified-a.modified||Number(b.canonical)-Number(a.canonical));
-    sources=new Map();
-    for(const c of candidates)if(!sources.has(c.key))sources.set(c.key,c);
-    $('asset').replaceChildren();
-    for(const c of sources.values()){
-      const repeat=[...sources.values()].some(other=>other!==c&&other.ids[4]===c.ids[4]);
-      const label=c.ids[4].toUpperCase()+(repeat?' · '+c.ids.slice(0,4).join(' / '):'');
-      $('asset').add(new Option(label,c.key));
-    }
-    if(sources.has(previous))$('asset').value=previous;
-    else if(sources.has(JSON.stringify(legacy)))$('asset').value=JSON.stringify(legacy);
-    activate(previous===$('asset').value);
+    const source=candidates.find(c=>fields.every((k,i)=>c.ids[i]===scope[k]));
+    if(!source)throw Error('Sin cronograma para el activo seleccionado.');
+    activate(source,previous);
     $('status').textContent='';
     main.hidden=false;
   }catch(e){$('status').textContent=e.message||'No se pudo cargar el cronograma.'}
   finally{$('reload').disabled=false}
 }
-function activate(keep){
-  const src=sources.get($('asset').value);
+function activate(src,keep){
   tasks=src.tasks;logs=src.logs;
   cal=calendarioTerreno({ejecuciones:logs});
   $('source').textContent=(src.legacy?'Archivo antiguo sin contexto · ':'')+'Dropbox · '+(src.modified?new Date(src.modified).toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'}):'Sin fecha de modificación');
@@ -204,12 +195,13 @@ function move(n){
   selected=new Date(selected.getFullYear(),selected.getMonth()+n,1,12);
   view='day';render();
 }
-entrarTerreno('cronograma',()=>{
+entrarTerreno('cronograma',({usuario})=>{
+  scope=usuario.asset.scope;
   for(const [label,color] of Object.entries(colors)){
     const el=add($('legend'),'span');tone(add(el,'i'),color);el.append(' '+label);
   }
   $('reload').onclick=refresh;
-  $('asset').onchange=()=>activate(false);
+
   $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
   $('now').onclick=()=>{selected=new Date();view='day';render()};
   $('unscheduled').onclick=()=>show('free');

@@ -46,10 +46,10 @@ dialog h2{font-size:21px;margin-bottom:6px}dialog p{white-space:pre-line;margin:
 dl{display:grid;grid-template-columns:40% 1fr;gap:7px}dd{margin:0}
 article{border-top:1px solid var(--edge);padding:10px 0;font-size:14px}
 </style>
-<header><a href="./" aria-label="Volver al inicio">‹</a><div><small>ZALINEL · TERRENO</small><h1>Cronograma</h1></div><button id="reload" aria-label="Actualizar desde Dropbox">↻</button></header>
+<header><a href="./?v=100" aria-label="Volver al inicio">‹</a><div><small>ZALINEL · TERRENO</small><h1>Cronograma</h1></div><button id="reload" aria-label="Actualizar desde Dropbox">↻</button></header>
 <p id="status" role="status"></p>
 <main hidden>
-  <div class="row"><select id="asset" aria-label="Activo"></select><button id="now">Hoy</button></div>
+  <div class="row"><strong data-active-asset></strong><button id="now">Hoy</button></div>
   <p class="hint" id="source"></p>
   <section id="stats" aria-label="Resumen"></section>
   <details id="filters"><summary>Filtros</summary>
@@ -69,6 +69,6 @@ article{border-top:1px solid var(--edge);padding:10px 0;font-size:14px}
   <details><summary>Fuente de datos</summary><p class="hint" id="filename"></p></details>
 </main>
 <dialog id="detail" aria-labelledby="taskTitle"><header><small>FICHA DE MANTENCIÓN</small><button id="close" aria-label="Cerrar">×</button></header><div id="info"></div></dialog>
-<script src="accesos.js?v=45"></script><script src="dropbox-core.js?v=45"></script><script src="entrada.js"></script>
-<script src="cronograma-fechas.js?v=020"></script><script src="cronograma.js?v=020"></script>
+<script src="accesos.js?v=100"></script><script src="dropbox-core.js?v=100"></script><script src="entrada.js?v=100"></script>
+<script src="cronograma-fechas.js?v=020"></script><script src="cronograma.js?v=100"></script>
 </html>

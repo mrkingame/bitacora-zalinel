@@ -122,6 +122,11 @@ h1{
 #alta #legacy{width:20px;height:20px;flex:none}
 #adminStatus{font-size:14px;color:#ffd18a;margin:12px 0}
 @media(max-width:360px){#permissions{grid-template-columns:1fr}}
+#assetBox{display:grid;gap:4px;padding:10px 14px;background:#171f2c;border:1px solid #364358;border-left:3px solid var(--accent);border-radius:10px;margin-bottom:12px;min-width:0}
+#activeAsset{width:100%;min-width:0;min-height:36px;background:#171f2c;color:#fff;border:none;font:700 20px var(--cond)}
+#assetBox .kicker{margin:0;color:#aebed3}
+#permissions{display:block}#permissions button{padding:8px;width:auto;font-size:14px}
+.main,.hero{min-width:0}
 </style>
 </head>
 <body>
@@ -149,7 +154,10 @@ h1{
 
   <main class="main">
     <section class="hero">
-      <div class="kicker">Quipasur · ZH780L-40</div>
+      <label id="assetBox" hidden>
+        <span class="kicker" id="site">Activo de trabajo</span>
+        <select id="activeAsset" aria-label="Activo de trabajo"></select>
+      </label>
       <h1 id="headline">Terreno</h1>
     </section>
 
@@ -172,7 +180,7 @@ h1{
         </div>
         <div class="module-arrow" aria-hidden="true">›</div>
       </a>
-      <a class="module-card" href="turnos.html" style="border-left-color:#39e3ad">
+      <a class="module-card" href="turnos.html?v=100" style="border-left-color:#39e3ad">
         <div class="module-icon" style="color:#39e3ad;background:#163330;border-color:#29625b"><i data-lucide="activity"></i></div>
         <div>
           <div class="module-label">Visor turno</div>
@@ -180,24 +188,24 @@ h1{
         </div>
         <div class="module-arrow" aria-hidden="true">›</div>
       </a>
-      <a class="module-card" href="programa.html" style="border-left-color:#ff9666">
+      <a class="module-card" href="programa.html?v=100" style="border-left-color:#ff9666">
         <div class="module-icon" style="color:#ff9666;background:#342621;border-color:#734631"><i data-lucide="calendar-days"></i></div>
         <div><div class="module-label">Programa</div><div class="module-copy">Pedidos del día y de la semana</div></div>
         <div class="module-arrow">›</div>
       </a>
-      <a class="module-card" href="cronograma.html?v=020" style="border-left-color:#ba9aff">
+      <a class="module-card" href="cronograma.html?v=100" style="border-left-color:#ba9aff">
         <div class="module-icon" style="color:#ba9aff;background:#28213b;border-color:#554078"><i data-lucide="calendar-check"></i></div>
         <div><div class="module-label">Cronograma</div><div class="module-copy">Agenda de mantención</div></div>
         <div class="module-arrow">›</div>
       </a>
     </section>
     <section id="noteMenu" class="module-grid" aria-label="Opciones de Bitácora" hidden>
-      <a class="module-card" id="noteCreate" href="bitacora.html?v=selector1">
+      <a class="module-card" id="noteCreate" href="bitacora.html?v=100">
         <span class="module-icon"><i data-lucide="square-pen"></i></span>
         <span class="module-label">Crear nota en bitácora</span>
         <span class="module-arrow" aria-hidden="true">›</span>
       </a>
-      <a class="module-card" href="bitacora.html?abrir=buzon&v=selector1" style="border-left-color:var(--accent)">
+      <a class="module-card" href="bitacora.html?abrir=buzon&v=100" style="border-left-color:var(--accent)">
         <span class="module-icon" style="color:var(--accent);background:#30291c;border-color:#665029"><i data-lucide="inbox"></i></span>
         <span class="module-label">Leer notas en buzón</span>
         <span class="module-arrow" aria-hidden="true">›</span>
@@ -208,8 +216,8 @@ h1{
   </main>
 
   <footer class="footer">
-    <div class="footer-brand">ZALINEL SpA · Mobile Suite · <strong>v0.2.0</strong></div>
-    Último cambio · <time datetime="2026-12-19T00:18-03:00">19/12/2026 · 00:18 (Chile)</time>
+    <div class="footer-brand">ZALINEL SpA · Mobile Suite · <strong>v1.0.0</strong></div>
+    Último cambio · <time datetime="2026-12-19T09:48-03:00">19/12/2026 · 09:48 (Chile)</time>
   </footer>
 </div>
 <dialog id="alta" aria-labelledby="altaTitle">
@@ -224,9 +232,9 @@ h1{
     <label>Usuario<input id="newUser" autocapitalize="none" maxlength="64" placeholder="Ej. ricardo" required></label>
     <label>Contraseña de Terreno<input id="newPass" type="password" autocomplete="new-password" required></label>
     <label>Confirmar contraseña<input id="repeatPass" type="password" autocomplete="new-password" required></label>
-    <strong>Permisos por módulo</strong>
+    <strong>Activos y permisos</strong>
     <div id="permissions"></div>
-    <button type="button" class="secondary" id="planner">Aplicar perfil de programación</button>
+
     <label id="oldNotes"><input id="legacy" type="checkbox"> Usar las notas anteriores de Operaciones (solo Ignacio)</label>
     <button>Guardar usuario</button>
   </form>
@@ -235,26 +243,16 @@ h1{
 </dialog>
 <script src="lucide.js"></script>
 <script>window.lucide?.createIcons()</script>
-<script src="accesos.js?v=45"></script><script src="dropbox-core.js?v=45"></script>
+<script src="accesos.js?v=100"></script><script src="dropbox-core.js?v=100"></script>
 <script>
 const dbx=window.ZalinelDropbox,A=window.AccesosTerreno,el=id=>document.getElementById(id);
 const grid=document.querySelector('.module-grid'),form=el('login'),feedback=el('feedback');
 const alta=el('alta'),gate=el('adminGate'),create=el('userForm'),statusAlta=el('adminStatus');
 let saveUser=null,working=false;
-const selectors=Object.entries(A.modulos).map(([key,levels],i)=>{
-  const label=document.createElement('label'),select=document.createElement('select');
-  label.textContent=['Bitácora','Visor turno · Ficha','Visor turno · Indicadores','Programa','Cronograma'][i];
-  select.name=key;
-  for(const level of levels)select.add(new Option(level,level));
-  label.append(select);el('permissions').append(label);
-  return select;
-});
-el('planner').onclick=()=>{
-  selectors.forEach(s=>s.value=s.name==='programa'?'Edición':s.name==='cronograma'?s.value:'Lectura');
-  statusAlta.textContent='Perfil de programación aplicado.';
-};
+let readPermissions;
 function resetAlta(){
-  saveUser=null;
+  readPermissions=saveUser=null;
+  el('permissions').replaceChildren();
   gate.reset();create.reset();
   gate.hidden=false;create.hidden=true;
   statusAlta.textContent='';
@@ -283,9 +281,10 @@ gate.onsubmit=e=>{
     const grant=await dbx.abrirAlta(pin);
     if(!alta.open)return;
     saveUser=grant;
+    readPermissions=A.editor(el('permissions'),grant.catalogo,{permisos_por_activo:{}});
     gate.hidden=true;create.hidden=false;
     el('oldNotes').hidden=grant.hasOwner;
-    statusAlta.textContent='Selecciona los módulos que podrá usar.';
+    statusAlta.textContent='Marca los activos y elige los permisos para cada uno.';
     alta.scrollTop=0;
   });
 };
@@ -296,7 +295,7 @@ create.onsubmit=e=>{
     statusAlta.textContent='Guardando en Dropbox…';
     const usuario=await saveUser({nombre:el('fullName').value,usuario:el('newUser').value,
       password:el('newPass').value,legacy:el('legacy').checked,
-      permisos:Object.fromEntries(selectors.map(s=>[s.name,s.value]))});
+      permisos:readPermissions()});
     if(!alta.open)return;
     alta.close();el('username').value=usuario;
     feedback.textContent='Usuario creado. Ingresa con tu contraseña de Terreno.';
@@ -310,7 +309,10 @@ function showNoteMenu(){
   const open=location.hash==='#bitacora'&&level!=='Sin acceso';
   el('noteMenu').hidden=!open;
   el('noteCreate').hidden=!['Total','Registro'].includes(level);
-  grid.hidden=el('exit').hidden=!currentUser||open;
+  grid.hidden=!currentUser?.asset||open;
+  el('exit').hidden=!currentUser||open;
+  el('assetBox').hidden=!currentUser?.assets?.length;
+  el('activeAsset').disabled=open||currentUser?.assets?.length===1;
   if(currentUser)el('headline').textContent=open?'Bitácora':'Operación en terreno';
 }
 window.addEventListener('hashchange',showNoteMenu);
@@ -320,7 +322,7 @@ el('noteCreate').onclick=event=>{
   try{
     const pass=crypto.randomUUID();
     sessionStorage.setItem('zalinel_terreno_prod_crear_nota_v1',JSON.stringify({
-      pass,user:currentUser.id,expires:Date.now()+60000
+      pass,user:currentUser.id,asset:currentUser.asset.id,expires:Date.now()+60000
     }));
     location.assign(el('noteCreate').href+'&crear='+pass);
   }catch{
@@ -343,6 +345,17 @@ function display(user,message=''){
   el('link').hidden=linked;
   feedback.textContent=message||(user?user.nombre+' · '+user.usuario:'');
   currentUser=user;
+  const select=el('activeAsset');
+  select.replaceChildren();
+  if(user){
+    const sites=new Set(user.assets.map(a=>a.site));
+    if(!user.asset){select.add(new Option('Selecciona un activo','',true,true));select.options[0].disabled=true}
+    for(const a of user.assets)select.add(new Option((sites.size>1?a.site+' · ':'')+a.name,a.id));
+    select.value=user.asset?.id||'';
+    select.disabled=user.assets.length===1;
+    el('site').textContent=user.asset?.site||'Activo de trabajo';
+    if(!user.assets.length)feedback.textContent='Sin activos disponibles. Revisa Usuarios y permisos.';
+  }
   showNoteMenu();
   if(!user)return;
   for(const card of grid.children){
@@ -353,19 +366,25 @@ function display(user,message=''){
       (A.nivel(user,'pulse')==='Lectura'?'Turnos · Indicadores · Tendencias':'Visor de turnos'):key==='cronograma'?'Mantención · Solo lectura':level;
   }
 }
+el('activeAsset').onchange=e=>{
+  if(!currentUser||!e.target.value)return;
+  const saved=A.sesion();
+  if(!saved||saved.id!==currentUser.id||saved.revision!==currentUser.revision)return start();
+  display(A.choose(saved,e.target.value));
+};
 async function start(callback=false,force=false){
   if(alta.open)alta.close();
   const run=++generation;
   form.reset();
   currentUser=null;
-  el('noteMenu').hidden=grid.hidden=form.hidden=true;
+  el('assetBox').hidden=el('noteMenu').hidden=grid.hidden=form.hidden=true;
   try{
     if(callback)await dbx.finishLink();
     if(run!==generation)return;
     if(!dbx.hasSession()){A.salir();display(null);return}
-    const saved=A.sesion();
+    const saved=A.sesion()||A.previous();
     if(!saved){display(null);return}
-    if(!force&&Date.now()-saved.verificado<900000){display(saved);return}
+    if(saved.assets&&!force&&Date.now()-saved.verificado<900000){display(saved);return}
     feedback.textContent='Actualizando acceso…';
     const doc=await dbx.registro();
     if(run!==generation)return;

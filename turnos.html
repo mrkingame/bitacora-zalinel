@@ -64,10 +64,10 @@ summary span{flex:1}
 #modal .pickDay small{display:block;margin-top:4px}
 @media(max-width:365px){#calendar{padding:7px}.week,#dates{gap:2px}#dates button{min-height:44px}}
 </style>
-<main><header><img src="icon-192.png" alt=""><h1>Visor <span>turno</span></h1><a href="./" style="color:#ffb622">Inicio</a></header>
+<main><header><img src="icon-192.png" alt=""><h1>Visor <span>turno</span></h1><a href="./?v=100" style="color:#ffb622">Inicio</a></header>
 <section id="catalog">
 <div class="line"><h2>Turnos</h2><button id="refresh"><i data-lucide="refresh-cw"></i>Actualizar</button></div>
-<small>Quipasur · ZH780L-40</small>
+<small data-active-asset></small>
 <div class="period" id="modes"></div>
 <section id="calendar" hidden aria-label="Calendario de turnos">
 <div class="line">
@@ -92,7 +92,7 @@ summary span{flex:1}
 <div id="list"></div>
 <section id="viewer" hidden><strong id="picked"></strong><p id="info"></p><div id="screen"></div>
 <footer>Dropbox · Solo lectura</footer><nav id="tabs"></nav></section></main>
-<dialog id="modal"></dialog><script src="lucide.js"></script><script src="gateway-core.js"></script><script src="operation-programa.js"></script><script src="program-compliance.js"></script><script src="accesos.js?v=43"></script><script src="dropbox-core.js?v=fusion"></script><script src="entrada.js?v=43"></script><script src="program-data.js?v=principal1"></script><script>
+<dialog id="modal"></dialog><script src="lucide.js"></script><script src="gateway-core.js"></script><script src="operation-programa.js"></script><script src="program-compliance.js"></script><script src="accesos.js?v=100"></script><script src="dropbox-core.js?v=100"></script><script src="entrada.js?v=100"></script><script src="program-data.js?v=100"></script><script>
 const $=id=>document.getElementById(id), modal=$('modal'), panel=$('screen');
 const views=['Resumen','Producción','Eficiencia','Tiempo','Tendencia'],icons=['activity','factory','gauge','timer','chart-no-axes-combined'];
 const amber='#ffb622',mint='#39e3ad',blue='#50caff',red='#ff8177';
@@ -411,6 +411,7 @@ $('refresh').onclick=load;
 async function readRow(file,signal){
  if(cache.has(file.name))return cache.get(file.name);
  const doc=await db.readTurn(file.name,AbortSignal.any([signal,AbortSignal.timeout(30000)]));
+ if(!AccesosTerreno.same(doc.contexto??AccesosTerreno.legacy,ctx))throw Error('El registro no corresponde al activo.');
  if(!pulse){
    if(doc.record_type!=='produccion_turno'||!doc.payload?.resumen)throw Error('El archivo no contiene un turno válido.');
    const p=doc.payload;

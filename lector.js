@@ -64,6 +64,9 @@ function parse(file,html,photos=false) {
   const template=document.createElement('template');
   template.innerHTML=html.replace('<\\/script>','</script>');
   const doc=template.content;
+  const node=doc.querySelector('#zalinel-bit-contexto,[data-zalinel-contexto]');
+  const scope=node?JSON.parse(node.textContent.trim()||node.getAttribute('data-zalinel-contexto')||'null'):AccesosTerreno.legacy;
+  if(!AccesosTerreno.same(scope,AccesosTerreno.sesion()?.asset?.scope))return null;
   const meta=doc.querySelector('.hdr-meta')?.textContent||'';
   const author=meta.match(/Responsable:\s*([^·\n]+)/i)?.[1].trim();
   const equipment=meta.match(/Equipo:\s*([^·\n]+)/i)?.[1].trim();
@@ -122,7 +125,7 @@ function render() {
     append(button,'span',n.text||'Registro fotográfico','preview');
     button.onclick=()=>detail(n);
   }
-  if(!messages.length&&!failed.length&&month.value){
+  if(!messages.length&&!failed.length&&!queue.length&&month.value){
     el('status').textContent='Sin mensajes este mes. Puedes elegir otro mes.';
     return;
   }
@@ -176,6 +179,7 @@ async function batch() {
     try {
       const notes=await read(file,signal,false);
       if(signal.aborted) return;
+      if(notes===null)continue;
       if(!notes.length) throw Error();
       messages.push(...notes);
     } catch {

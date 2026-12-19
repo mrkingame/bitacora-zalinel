@@ -198,6 +198,7 @@ const program=/^programa__activo__zh780l-40__\d{4}-\d\d__pedidos\.json$/i;
 const listPrograms=()=>listFiles(folder,/^programa__activo__zh780l-40__\d{4}-\d\d__pedidos[^/\\]*\.json$/i);
 async function saveProgram(name,text,rev){
   await writeAccess('programa');
+  if(!AccesosTerreno.same(JSON.parse(text).contexto,active.asset.scope))throw Error('Programa de otro activo.');
   if(!program.test(name)) throw Error('Archivo de programa inválido.');
   const path=folder+'/'+name;
   const mode=rev?{'.tag':'update',update:rev}:'add';
@@ -218,9 +219,11 @@ async function checkAccess(key) {
   const token=getDropboxRefreshToken();
   const usuario=AccesosTerreno.sesion();
   const level=AccesosTerreno.nivel(usuario,key);
-  if(!token||token!==getDropboxRefreshToken()||level==='Sin acceso'||
-    (active&&(active.id!==usuario.id||session!==token||level!==AccesosTerreno.nivel(active,key))))
+  if(!usuario?.asset||!token||token!==getDropboxRefreshToken()||level==='Sin acceso'||
+    (active&&(active.id!==usuario.id||active.revision!==usuario.revision||!AccesosTerreno.same(active.asset.scope,usuario.asset.scope)||session!==token||level!==AccesosTerreno.nivel(active,key))))
     throw Error('Acceso no disponible. Verifica tus permisos en Inicio.');
+  if(['programa','turnos','pulse'].includes(key)&&!AccesosTerreno.same(usuario.asset.scope,AccesosTerreno.legacy))
+    throw Error('Este módulo requiere ZH780L-40.');
   active=usuario;session=token;moduleKey=key;
   return {level,usuario};
 }
@@ -229,6 +232,11 @@ async function writeAccess(key,overwrite){
   const {level}=await checkAccess(key);
   if(key==='programa'?level!=='Edición':!(level==='Total'||(level==='Registro'&&!overwrite)))
     throw Error('Tu perfil no permite esta acción.');
+}
+async function catalogo(){
+  const read=async name=>JSON.parse((await (await readFile('/ZALINEL SUITE/config',/^(activos|contextos)\.json$/,name)).text()).replace(/^\uFEFF/,''));
+  const [assets,contexts]=await Promise.all([read('activos.json'),read('contextos.json')]);
+  return AccesosTerreno.catalog(assets,contexts);
 }
 async function abrirAlta(pin){
   const path='/ZALINEL SUITE/data/usuarios/usuarios.json';
@@ -251,7 +259,7 @@ async function abrirAlta(pin){
     if(legacy&&doc.notas_anteriores_id)throw Error('Las notas anteriores ya tienen titular.');
     const credencial=await A.crearClave(password);
     const row=A.guardar({id:crypto.randomUUID(),usuario,nombre,credencial},'Activo',permisos);
-    const next={...doc,version:2,usuarios:[...doc.usuarios,row]};
+    const next={...doc,version:3,usuarios:[...doc.usuarios,row]};
     if(legacy)next.notas_anteriores_id=row.id;
     const body=JSON.stringify(A.validarRegistro(next),null,2)+'\n';
     if(used||Date.now()>expires||token!==getDropboxRefreshToken())
@@ -271,12 +279,16 @@ async function abrirAlta(pin){
       throw Error('Alta sin confirmar. Revisa Usuarios y permisos.');
     return usuario;
   };
+  save.catalogo=await catalogo();
   save.hasOwner=!!doc.notas_anteriores_id;
   return save;
 }
 return Object.freeze({
   abrirAlta,
-  checkAccess, registro:()=>AccesosTerreno.registro(request),
+  checkAccess, registro:async()=>{
+    const [doc,catalogoTerreno]=await Promise.all([AccesosTerreno.registro(request),catalogo()]);
+    return {...doc,catalogoTerreno};
+  },
   listPrograms,saveProgram,readProgram:async name=>(await readFile(folder,program,name)).text(),
   listSchedules:()=>listFiles(maintenance,bundleFile),
   readSchedule:async name=>(await readFile(maintenance,bundleFile,name)).json(),

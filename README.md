@@ -55,6 +55,20 @@ El acceso depende de los permisos de la cuenta Dropbox vinculada.
 
 ## Criterio de versionado
 
+Terreno lleva su propia versión X.Y.Z, independiente de la Suite. El pie de index.html identifica la entrega instalada y su hora en Santiago de Chile (datetime con desfase UTC). Es un valor fijo de la entrega.
+
+- X cambia con la arquitectura o el alcance mayor y reinicia Y y Z.
+- Y cambia con la lógica operativa, cálculos, flujos o integraciones y reinicia Z.
+- Z cambia con ajustes visuales, textos o correcciones sin cambios de lógica.
+
+Al cerrar cada entrega, aplicar una sola vez el nivel mayor que corresponda. Actualizar juntos versión, fecha y hora del pie y el historial siguiente. No contar respaldos, pruebas, sincronizaciones ni cambios de datos.
+
+## Historial de Terreno
+
+- 0.1.0 · 19/12/2026 00:06 (Santiago de Chile). Primera referencia de versión en portada. Se conserva la aplicación existente sin migraciones ni numeración retroactiva.
+
+## Archivos del proyecto
+
 - este repositorio debe guardar la app vigente y su documentacion minima
 - los respaldos locales se conservan fuera de Git
 - la carpeta `CODEX/` puede mantener notas de trabajo, pero no sus backups historicos

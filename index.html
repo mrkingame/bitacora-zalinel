@@ -41,7 +41,7 @@ body{
   color:var(--text);font-family:var(--sans);padding:18px 16px calc(20px + env(safe-area-inset-bottom));
 }
 .app{
-  width:min(520px,100%);margin:0 auto;min-height:calc(100vh - 38px);
+  width:min(520px,100%);margin:0 auto;min-height:calc(100vh - 38px);min-height:calc(100dvh - 38px - env(safe-area-inset-bottom));
   display:grid;grid-template-rows:auto 1fr auto;gap:18px;
 }
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;}
@@ -89,7 +89,10 @@ h1{
 }
 .slot strong{font-family:var(--cond);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);}
 .slot span{font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;}
-.footer{font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase;text-align:center;padding-top:4px;}
+.footer{font-family:var(--mono);font-size:11px;color:#95a6bc;line-height:1.5;text-align:center;padding-top:4px;}
+.footer-brand{font-size:10px;letter-spacing:.08em;text-transform:uppercase;}
+.footer-brand strong{color:var(--accent,#f0a500);font-size:12px;letter-spacing:.02em;text-transform:none;}
+.footer time{white-space:nowrap;}
 @media(max-width:380px){
   body{padding-left:12px;padding-right:12px;}
   h1{font-size:36px;}
@@ -199,7 +202,10 @@ h1{
     <button hidden id="exit">Cerrar sesión personal</button>
   </main>
 
-  <footer class="footer">ZALINEL SpA · Mobile Suite</footer>
+  <footer class="footer">
+    <div class="footer-brand">ZALINEL SpA · Mobile Suite · <strong>v0.1.0</strong></div>
+    Último cambio · <time datetime="2026-12-19T00:06-03:00">19/12/2026 · 00:06 (Chile)</time>
+  </footer>
 </div>
 <dialog id="alta" aria-labelledby="altaTitle">
   <div class="kicker">Administración · Terreno</div>

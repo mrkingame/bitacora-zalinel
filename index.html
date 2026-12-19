@@ -185,6 +185,11 @@ h1{
         <div><div class="module-label">Programa</div><div class="module-copy">Pedidos del día y de la semana</div></div>
         <div class="module-arrow">›</div>
       </a>
+      <a class="module-card" href="cronograma.html?v=020" style="border-left-color:#ba9aff">
+        <div class="module-icon" style="color:#ba9aff;background:#28213b;border-color:#554078"><i data-lucide="calendar-check"></i></div>
+        <div><div class="module-label">Cronograma</div><div class="module-copy">Agenda de mantención</div></div>
+        <div class="module-arrow">›</div>
+      </a>
     </section>
     <section id="noteMenu" class="module-grid" aria-label="Opciones de Bitácora" hidden>
       <a class="module-card" id="noteCreate" href="bitacora.html?v=selector1">
@@ -203,8 +208,8 @@ h1{
   </main>
 
   <footer class="footer">
-    <div class="footer-brand">ZALINEL SpA · Mobile Suite · <strong>v0.1.0</strong></div>
-    Último cambio · <time datetime="2026-12-19T00:06-03:00">19/12/2026 · 00:06 (Chile)</time>
+    <div class="footer-brand">ZALINEL SpA · Mobile Suite · <strong>v0.2.0</strong></div>
+    Último cambio · <time datetime="2026-12-19T00:18-03:00">19/12/2026 · 00:18 (Chile)</time>
   </footer>
 </div>
 <dialog id="alta" aria-labelledby="altaTitle">
@@ -230,7 +235,7 @@ h1{
 </dialog>
 <script src="lucide.js"></script>
 <script>window.lucide?.createIcons()</script>
-<script src="accesos.js?v=44"></script><script src="dropbox-core.js?v=44"></script>
+<script src="accesos.js?v=45"></script><script src="dropbox-core.js?v=45"></script>
 <script>
 const dbx=window.ZalinelDropbox,A=window.AccesosTerreno,el=id=>document.getElementById(id);
 const grid=document.querySelector('.module-grid'),form=el('login'),feedback=el('feedback');
@@ -238,14 +243,14 @@ const alta=el('alta'),gate=el('adminGate'),create=el('userForm'),statusAlta=el('
 let saveUser=null,working=false;
 const selectors=Object.entries(A.modulos).map(([key,levels],i)=>{
   const label=document.createElement('label'),select=document.createElement('select');
-  label.textContent=['Bitácora','Visor turno · Ficha','Visor turno · Indicadores','Programa'][i];
+  label.textContent=['Bitácora','Visor turno · Ficha','Visor turno · Indicadores','Programa','Cronograma'][i];
   select.name=key;
   for(const level of levels)select.add(new Option(level,level));
   label.append(select);el('permissions').append(label);
   return select;
 });
 el('planner').onclick=()=>{
-  selectors.forEach(s=>s.value=s.name==='programa'?'Edición':'Lectura');
+  selectors.forEach(s=>s.value=s.name==='programa'?'Edición':s.name==='cronograma'?s.value:'Lectura');
   statusAlta.textContent='Perfil de programación aplicado.';
 };
 function resetAlta(){
@@ -345,7 +350,7 @@ function display(user,message=''){
     const level=key==='turnos'&&A.nivel(user,'pulse')==='Lectura'?'Lectura':A.nivel(user,key);
     card.hidden=level==='Sin acceso';
     card.querySelector('.module-copy').textContent=key==='turnos'?
-      (A.nivel(user,'pulse')==='Lectura'?'Turnos · Indicadores · Tendencias':'Visor de turnos'):level;
+      (A.nivel(user,'pulse')==='Lectura'?'Turnos · Indicadores · Tendencias':'Visor de turnos'):key==='cronograma'?'Mantención · Solo lectura':level;
   }
 }
 async function start(callback=false,force=false){

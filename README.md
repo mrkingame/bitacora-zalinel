@@ -63,7 +63,15 @@ Terreno lleva su propia versión X.Y.Z, independiente de la Suite. El pie de ind
 
 Al cerrar cada entrega, aplicar una sola vez el nivel mayor que corresponda. Actualizar juntos versión, fecha y hora del pie y el historial siguiente. No contar respaldos, pruebas, sincronizaciones ni cambios de datos.
 
+## Cronograma
+
+El visor lee los archivos de cronograma con tareas y ejecuciones en /ZALINEL SUITE/data/cronograma. En Usuarios y permisos, habilitar Cronograma en Lectura y pulsar Actualizar acceso en la portada. Sin permiso se oculta el visor. No modifica los archivos de mantención.
+Cada activo usa el contexto completo, la modificación más reciente y, en empate, el nombre canónico. El archivo sin contexto solo se usa como respaldo para ZH780L-40 y se identifica en pantalla. Al cambiar las reglas de fechas de cronograma-core.html, comparar las funciones equivalentes de cronograma-fechas.js.
+Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas las canceladas, con los filtros aplicados. Vencidas sigue la próxima fecha pendiente de la Suite. Sin programar muestra tareas abiertas sin fecha ni próxima intervención fechada.
+
 ## Historial de Terreno
+
+- 0.2.0 · 19/12/2026 00:18 (Santiago de Chile). Visor de Cronograma por activo con calendario, filtros, detalle e historial. Permiso de lectura independiente.
 
 - 0.1.0 · 19/12/2026 00:06 (Santiago de Chile). Primera referencia de versión en portada. Se conserva la aplicación existente sin migraciones ni numeración retroactiva.
 

@@ -191,6 +191,8 @@ async function readFile(folder,pattern,name,signal) {
   return resp;
 }
 
+const maintenance='/ZALINEL SUITE/data/cronograma';
+const bundleFile=/^cronograma[^/\\]*bundle[^/\\]*\.json$/i;
 const folder='/ZALINEL SUITE/data/programa';
 const program=/^programa__activo__zh780l-40__\d{4}-\d\d__pedidos\.json$/i;
 const listPrograms=()=>listFiles(folder,/^programa__activo__zh780l-40__\d{4}-\d\d__pedidos[^/\\]*\.json$/i);
@@ -276,6 +278,8 @@ return Object.freeze({
   abrirAlta,
   checkAccess, registro:()=>AccesosTerreno.registro(request),
   listPrograms,saveProgram,readProgram:async name=>(await readFile(folder,program,name)).text(),
+  listSchedules:()=>listFiles(maintenance,bundleFile),
+  readSchedule:async name=>(await readFile(maintenance,bundleFile,name)).json(),
   listTurns:()=>listFiles(production,turnFile),
   readTurn:async (name,signal)=>(await readFile(production,turnFile,name,signal)).json(),
   listNotes:()=>listFiles(DROPBOX_PATH,noteFile),

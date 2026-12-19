@@ -4,7 +4,8 @@ window.AccesosTerreno = (() => {
     bitacora:['Sin acceso','Lectura','Registro','Total'],
     turnos:['Sin acceso','Lectura'],
     pulse:['Sin acceso','Lectura'],
-    programa:['Sin acceso','Lectura','Edición']
+    programa:['Sin acceso','Lectura','Edición'],
+    cronograma:['Sin acceso','Lectura']
   };
   const estados = ['Pendiente','Activo','Suspendido'];
   function nivel(usuario, modulo) {
@@ -16,6 +17,7 @@ window.AccesosTerreno = (() => {
     if (!estados.includes(estado)) throw Error('Estado desconocido.');
     const validos = {};
     for (const [clave, opciones] of Object.entries(modulos)) {
+      if (clave==='cronograma' && permisos[clave]===undefined) {validos[clave]='Sin acceso';continue;}
       if (!opciones.includes(permisos[clave])) throw Error('Permiso inválido.');
       validos[clave] = permisos[clave];
     }

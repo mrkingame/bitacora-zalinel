@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es" class="verificando">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cronograma · ZALINEL</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--edge:#30384b;--muted:#a4b4cb;--violet:#c6aaff;background:#0d1119;color:#f4f6fc;font:15px/1.4 system-ui,sans-serif}
+.verificando body,[hidden]{display:none!important}
+.verificando:before{content:"Verificando acceso…";display:block;padding:24px}
+body{margin:auto;max-width:560px;padding:16px 12px calc(36px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+header,nav,.row,.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1,h2,h3,p{margin:0}h1{font-size:20px;text-transform:uppercase;letter-spacing:.03em}
+h2{font-size:17px}h3{font-size:15px}small,.hint,dt{color:var(--muted);font-size:12px}
+button,select,input,a{background:#1b2333;border:1px solid var(--edge);border-radius:11px;color:inherit;font:inherit;padding:9px;min-height:42px;cursor:pointer}
+a,header button,nav button{display:grid;place-items:center;text-decoration:none;width:42px;font:24px/1 system-ui}
+button:active,[aria-pressed=true]{border-color:var(--violet);background:#302747}
+button:disabled{opacity:.6}select,input{width:100%;min-width:0;font-size:16px}
+header{margin-bottom:16px}header div{text-align:center}header small{letter-spacing:.16em;color:var(--violet);font-size:10px}
+.row select{flex:1}.hint{margin:6px 0 12px}#status{color:#ffca77}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+#stats button{padding:9px 2px;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+#stats b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--tone)}
+.panel,details{background:#141b28;border:1px solid var(--edge);padding:10px;border-radius:15px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;padding:2px;color:var(--violet)}
+#fields{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+label{font-size:12px;color:var(--muted)}label select{color:white}
+.wide{grid-column:1/-1}
+nav h2::first-letter,#title::first-letter{text-transform:capitalize}
+#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;margin-top:10px;touch-action:pan-y pinch-zoom}
+#days small{padding-bottom:4px}
+#days button{padding:4px 0;border-color:transparent;background:transparent;font-size:14px;border-radius:9px}
+#days .today{color:var(--violet);font-weight:800;border-color:#735ca4}
+#days [aria-pressed=true]{background:#cebbff;color:#161324}
+.dots{min-height:7px;display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin-top:4px}
+i{display:inline-block;border-radius:50%;height:6px;width:6px;background:var(--tone);box-shadow:0 0 0 1px #1114}
+#legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11px;color:var(--muted)}
+#unscheduled{width:100%;font-size:13px}
+.head{margin:16px 0 10px}
+.item{width:100%;text-align:left;display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin:8px 0;border-left:3px solid var(--tone);padding:12px}
+.item strong{color:var(--tone);font-size:12px}.item span{grid-column:1}.item em{grid-column:2;grid-row:1/4;align-self:center;font:22px system-ui;color:var(--muted)}
+dialog{width:min(94%,500px);max-height:88dvh;border:1px solid #544673;border-radius:18px;background:#131b28;color:inherit;padding:0 16px 16px;overscroll-behavior:contain}
+dialog::backdrop{background:#050710cf}
+dialog header{position:sticky;top:0;background:#131b28;padding:12px 0;margin:0}
+dialog h2{font-size:21px;margin-bottom:6px}dialog p{white-space:pre-line;margin:6px 0}
+dl{display:grid;grid-template-columns:40% 1fr;gap:7px}dd{margin:0}
+article{border-top:1px solid var(--edge);padding:10px 0;font-size:14px}
+</style>
+<header><a href="./" aria-label="Volver al inicio">‹</a><div><small>ZALINEL · TERRENO</small><h1>Cronograma</h1></div><button id="reload" aria-label="Actualizar desde Dropbox">↻</button></header>
+<p id="status" role="status"></p>
+<main hidden>
+  <div class="row"><select id="asset" aria-label="Activo"></select><button id="now">Hoy</button></div>
+  <p class="hint" id="source"></p>
+  <section id="stats" aria-label="Resumen"></section>
+  <details id="filters"><summary>Filtros</summary>
+    <div id="fields">
+      <input class="wide" id="query" type="search" placeholder="Buscar por ID, componente o texto" aria-label="Buscar en actividades">
+      <label>Estado<select id="state"></select></label><label>Criticidad<select id="priority"></select></label>
+      <label>Tipo<select id="kind"></select></label><label>Componente<select id="part"></select></label>
+      <button class="wide" id="clear">Limpiar filtros</button>
+    </div>
+  </details>
+  <div class="panel">
+    <nav><button id="prev" aria-label="Mes anterior">‹</button><h2 id="month"></h2><button id="next" aria-label="Mes siguiente">›</button></nav>
+    <div id="days"></div><div id="legend"></div>
+  </div>
+  <button id="unscheduled"></button>
+  <section id="agenda"><div class="head"><h2 id="title"></h2><small id="count"></small></div><div id="list"></div></section>
+  <details><summary>Fuente de datos</summary><p class="hint" id="filename"></p></details>
+</main>
+<dialog id="detail" aria-labelledby="taskTitle"><header><small>FICHA DE MANTENCIÓN</small><button id="close" aria-label="Cerrar">×</button></header><div id="info"></div></dialog>
+<script src="accesos.js?v=45"></script><script src="dropbox-core.js?v=45"></script><script src="entrada.js"></script>
+<script src="cronograma-fechas.js?v=020"></script><script src="cronograma.js?v=020"></script>
+</html>

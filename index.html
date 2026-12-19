@@ -161,7 +161,7 @@ h1{
       </form>
     </section>
     <section hidden class="module-grid" aria-label="Módulos">
-      <a class="module-card" href="bitacora.html">
+      <a class="module-card" href="#bitacora" data-module="bitacora">
         <div class="module-icon" aria-hidden="true">▤</div>
         <div>
           <div class="module-label">Bitácora</div>
@@ -182,6 +182,19 @@ h1{
         <div><div class="module-label">Programa</div><div class="module-copy">Pedidos del día y de la semana</div></div>
         <div class="module-arrow">›</div>
       </a>
+    </section>
+    <section id="noteMenu" class="module-grid" aria-label="Opciones de Bitácora" hidden>
+      <a class="module-card" id="noteCreate" href="bitacora.html">
+        <span class="module-icon"><i data-lucide="square-pen"></i></span>
+        <span class="module-label">Crear nota en bitácora</span>
+        <span class="module-arrow" aria-hidden="true">›</span>
+      </a>
+      <a class="module-card" href="bitacora.html?abrir=buzon" style="border-left-color:var(--accent)">
+        <span class="module-icon" style="color:var(--accent);background:#30291c;border-color:#665029"><i data-lucide="inbox"></i></span>
+        <span class="module-label">Leer notas en buzón</span>
+        <span class="module-arrow" aria-hidden="true">›</span>
+      </a>
+      <a href="#" style="color:var(--accent);padding:14px;text-align:center;text-decoration:none">‹ Volver al inicio</a>
     </section>
     <button hidden id="exit">Cerrar sesión personal</button>
   </main>
@@ -280,6 +293,16 @@ create.onsubmit=e=>{
   });
 };
 let generation=0;
+let currentUser=null;
+function showNoteMenu(){
+  const level=A.nivel(currentUser,'bitacora');
+  const open=location.hash==='#bitacora'&&level!=='Sin acceso';
+  el('noteMenu').hidden=!open;
+  el('noteCreate').hidden=!['Total','Registro'].includes(level);
+  grid.hidden=el('exit').hidden=!currentUser||open;
+  if(currentUser)el('headline').textContent=open?'Bitácora':'Operación en terreno';
+}
+window.addEventListener('hashchange',showNoteMenu);
 function display(user,message=''){
   const linked=dbx.hasSession();
   grid.hidden=!user;
@@ -295,9 +318,11 @@ function display(user,message=''){
   el('explain').textContent=linked?'Usa tu usuario y contraseña de Terreno.':'Vincula la cuenta de Operaciones una vez en este celular.';
   el('link').hidden=linked;
   feedback.textContent=message||(user?user.nombre+' · '+user.usuario:'');
+  currentUser=user;
+  showNoteMenu();
   if(!user)return;
   for(const card of grid.children){
-    const key=card.getAttribute('href').split('.')[0];
+    const key=card.dataset.module||card.getAttribute('href').split('.')[0];
     const level=key==='turnos'&&A.nivel(user,'pulse')==='Lectura'?'Lectura':A.nivel(user,key);
     card.hidden=level==='Sin acceso';
     card.querySelector('.module-copy').textContent=key==='turnos'?
@@ -308,7 +333,8 @@ async function start(callback=false,force=false){
   if(alta.open)alta.close();
   const run=++generation;
   form.reset();
-  grid.hidden=form.hidden=true;
+  currentUser=null;
+  el('noteMenu').hidden=grid.hidden=form.hidden=true;
   try{
     if(callback)await dbx.finishLink();
     if(run!==generation)return;

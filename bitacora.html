@@ -671,7 +671,7 @@ body:has(#reader[open]){overflow:hidden}
 </dialog>
 <dialog id="reader-photo" aria-label="Foto ampliada"><button>Cerrar foto</button><img alt="Evidencia de Bitácora"></dialog>
 <script src="accesos.js?v=43"></script><script src="dropbox-core.js?v=43"></script><script src="entrada.js?v=43"></script>
-<script src="lector.js" defer></script>
+<script src="lector.js?v=mes1" defer></script>
 <script>
 // ── PROTECCIÓN CONTRA SALIDA ACCIDENTAL ──
 window.addEventListener('beforeunload', (e) => {
@@ -723,7 +723,9 @@ function noteKey(key){
   return noteOwner.notasAnteriores?key:key+'_'+noteOwner.id;
 }
 document.addEventListener('DOMContentLoaded', () => entrarTerreno('bitacora',({usuario,level})=>{
-  if(level==='Lectura'){
+  if(level==='Lectura'||new URLSearchParams(location.search).get('abrir')==='buzon'){
+    const reader=document.getElementById('reader');
+    reader.addEventListener('close',()=>location.replace('./#bitacora'),{once:true});
     document.querySelectorAll('#capture,#feed,#jornada-banner,#jornada-panel,#export-panel,#hdr-count').forEach(el=>el.style.display='none');
     document.getElementById('history-open').click();
     return;

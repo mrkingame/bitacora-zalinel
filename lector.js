@@ -79,6 +79,10 @@ function render() {
     append(button,'span',n.text||'Registro fotográfico','preview');
     button.onclick=()=>detail(n);
   }
+  if(!messages.length&&!failed.length&&month.value){
+    el('status').textContent='Sin mensajes este mes. Puedes elegir otro mes.';
+    return;
+  }
   el('status').textContent=count+' de '+messages.length+' mensajes · Solo lectura'+
     (failed.length?' · '+failed.length+' archivos sin leer':'');
 }
@@ -147,9 +151,20 @@ function filter() {
   el('list').replaceChildren();
   batch();
 }
-async function load() {
+function currentMonth(){
+  return new Date().toLocaleDateString('sv-SE',{timeZone:'America/Santiago',year:'numeric',month:'2-digit'});
+}
+function setMonths(selected){
+  const keys=new Set([currentMonth(),selected,...files.map(f=>f.date.slice(0,7))]);
+  month.length=1;
+  for(const key of [...keys].filter(Boolean).sort().reverse())
+    month.add(new Option(new Date(key+'-01T12:00').toLocaleDateString('es-CL',{month:'long',year:'numeric'}),key));
+  month.value=selected;
+}
+async function load(selected=currentMonth()) {
   const signal=begin();
   messages=[];files=[];
+  setMonths(selected);
   el('list').replaceChildren();
   more.hidden=true;
   month.disabled=search.disabled=true;
@@ -159,12 +174,7 @@ async function load() {
     const results=await db.listNotes();
     if(signal.aborted) return;
     files=results.map(fileInfo).sort((a,b)=>b.stamp.localeCompare(a.stamp));
-    const previous=month.value;
-    month.length=1;
-    for(const key of new Set(files.map(f=>f.date.slice(0,7)).filter(Boolean)))
-      month.add(new Option(new Date(key+'-01T12:00').toLocaleDateString('es-CL',{month:'long',year:'numeric'}),key));
-    month.value=previous;
-    if(month.selectedIndex<0) month.selectedIndex=0;
+    setMonths(selected);
     month.disabled=search.disabled=false;
     filter();
   } catch(e) {
@@ -195,6 +205,6 @@ el('photo').querySelector('button').onclick=()=>el('photo').close();
 el('photo').onclose=()=>el('photo').querySelector('img').removeAttribute('src');
 month.onchange=filter;
 search.oninput=render;
-el('refresh').onclick=load;
+el('refresh').onclick=()=>load(month.value);
 more.onclick=batch;
 })();

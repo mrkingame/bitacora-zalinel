@@ -50,9 +50,7 @@ async function loadWeek(){
     snapshots.set(month,snap);
     memory.set(snap.name,JSON.stringify(snap.doc));
     if(!canProgram)$('warning').textContent='Solo lectura · Programa';
-    if(canProgram&&snap.hasCopies)$('warning').textContent+=month+(snap.blocked?
-      ' · Falta el programa principal. Revisa Dropbox. ':
-      ' · Se edita el programa principal. Hay otra copia en Dropbox. ');
+    if(canProgram&&snap.blocked)$('warning').textContent+=month+' · Falta el programa principal. Revisa Dropbox. ';
   }
   loaded=true;$('notice').textContent='';render();
  }catch(e){$('notice').textContent=e.message;}

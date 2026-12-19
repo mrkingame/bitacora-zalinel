@@ -169,12 +169,10 @@ h1{
         </div>
         <div class="module-arrow" aria-hidden="true">›</div>
       </a>
-      <a class="module-card" href="turnos.html" style="border-left-color:var(--accent)">
-        <div class="module-icon" style="color:var(--accent);background:#30291c;border-color:#665029" aria-hidden="true">
-          <img src="icon-192.png" alt="" width="42" height="42">
-        </div>
+      <a class="module-card" href="turnos.html" style="border-left-color:#39e3ad">
+        <div class="module-icon" style="color:#39e3ad;background:#163330;border-color:#29625b"><i data-lucide="activity"></i></div>
         <div>
-          <div class="module-label">Operation Suite</div>
+          <div class="module-label">Visor turno</div>
           <div class="module-copy">Visor de turnos · Solo lectura</div>
         </div>
         <div class="module-arrow" aria-hidden="true">›</div>
@@ -221,7 +219,7 @@ const alta=el('alta'),gate=el('adminGate'),create=el('userForm'),statusAlta=el('
 let saveUser=null,working=false;
 const selectors=Object.entries(A.modulos).map(([key,levels],i)=>{
   const label=document.createElement('label'),select=document.createElement('select');
-  label.textContent=['Bitácora','Operation Suite','Pulse','Programa'][i];
+  label.textContent=['Bitácora','Visor turno · Ficha','Visor turno · Indicadores','Programa'][i];
   select.name=key;
   for(const level of levels)select.add(new Option(level,level));
   label.append(select);el('permissions').append(label);

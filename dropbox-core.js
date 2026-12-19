@@ -23,6 +23,7 @@ function isDropboxLinked() {
   return !!getDropboxRefreshToken();
 }
 function clearDropboxTokens() {
+  AccesosTerreno.salir();
   try {
     localStorage.removeItem(DBX_REFRESH_KEY);
     localStorage.removeItem(DBX_ACCESS_KEY);
@@ -82,7 +83,7 @@ async function authorize(body) {
     throw new Error('No se pudo autorizar Dropbox. Reintenta.');
   if (previous !== getDropboxRefreshToken()) throw new Error('Cambió la sesión. Reintenta.');
   localStorage.removeItem(DBX_EXPIRES_KEY);
-  if (linking) localStorage.setItem(DBX_REFRESH_KEY, data.refresh_token);
+  if (linking) {AccesosTerreno.salir();localStorage.setItem(DBX_REFRESH_KEY, data.refresh_token);}
   localStorage.setItem(DBX_ACCESS_KEY, data.access_token);
   localStorage.setItem(DBX_EXPIRES_KEY, String(Date.now() + Number(data.expires_in || 0)*1000));
   return data.access_token;
@@ -213,7 +214,7 @@ async function saveProgram(name,text,rev){
 let active, session, moduleKey;
 async function checkAccess(key) {
   const token=getDropboxRefreshToken();
-  const {usuario}=await AccesosTerreno.consultar(request);
+  const usuario=AccesosTerreno.sesion();
   const level=AccesosTerreno.nivel(usuario,key);
   if(!token||token!==getDropboxRefreshToken()||level==='Sin acceso'||
     (active&&(active.id!==usuario.id||session!==token||level!==AccesosTerreno.nivel(active,key))))
@@ -227,8 +228,53 @@ async function writeAccess(key,overwrite){
   if(key==='programa'?level!=='Edición':!(level==='Total'||(level==='Registro'&&!overwrite)))
     throw Error('Tu perfil no permite esta acción.');
 }
+async function abrirAlta(pin){
+  const path='/ZALINEL SUITE/data/usuarios/usuarios.json';
+  const A=AccesosTerreno;
+  const token=getDropboxRefreshToken();
+  const resp=await request('https://content.dropboxapi.com/2/files/download',{
+    headers:{'Dropbox-API-Arg':JSON.stringify({path})},signal:AbortSignal.timeout(20000)});
+  if(!resp.ok)throw Error('No se pudo consultar el padrón de Terreno.');
+  const rev=JSON.parse(resp.headers.get('Dropbox-API-Result')||'{}').rev;
+  if(!rev)throw Error('Dropbox no informó la revisión del padrón.');
+  const doc=A.validarRegistro(await resp.json());
+  if(!await A.validarAdmin(doc.alta_admin,pin))throw Error('Clave de administrador incorrecta.');
+  const expires=Date.now()+300000;
+  let used=false;
+  const save=async ({nombre,usuario,password,permisos,legacy})=>{
+    usuario=A.normalize(usuario);
+    nombre=nombre.trim();
+    if(!nombre||!usuario)throw Error('Completa el nombre y el usuario.');
+    if(doc.usuarios.some(u=>u.usuario===usuario))throw Error('Ese usuario ya existe.');
+    if(legacy&&doc.notas_anteriores_id)throw Error('Las notas anteriores ya tienen titular.');
+    const credencial=await A.crearClave(password);
+    const row=A.guardar({id:crypto.randomUUID(),usuario,nombre,credencial},'Activo',permisos);
+    const next={...doc,version:2,usuarios:[...doc.usuarios,row]};
+    if(legacy)next.notas_anteriores_id=row.id;
+    const body=JSON.stringify(A.validarRegistro(next),null,2)+'\n';
+    if(used||Date.now()>expires||token!==getDropboxRefreshToken())
+      throw Error('Vuelve a validar la clave de administrador.');
+    used=true;
+    const upload=await request('https://content.dropboxapi.com/2/files/upload',{
+      headers:{'Content-Type':'application/octet-stream','Dropbox-API-Arg':JSON.stringify({
+        path,mode:{'.tag':'update',update:rev},autorename:false,strict_conflict:true
+      })},body,signal:AbortSignal.timeout(30000)});
+    if(upload.status===409)throw Error('Conflicto al guardar. Revisa el padrón y vuelve a abrir Crear usuario.');
+    if(!upload.ok)throw Error('Dropbox rechazó el guardado. Revisa el permiso de edición.');
+    const result=await upload.json();
+    if(!result.rev||result.path_lower!==path.toLowerCase()||token!==getDropboxRefreshToken())
+      throw Error('Guardado sin confirmar. Revisa Usuarios y permisos.');
+    const verified=await A.registro(request);
+    if(!verified.usuarios.some(u=>u.id===row.id&&u.usuario===usuario&&u.credencial?.hash===credencial.hash))
+      throw Error('Alta sin confirmar. Revisa Usuarios y permisos.');
+    return usuario;
+  };
+  save.hasOwner=!!doc.notas_anteriores_id;
+  return save;
+}
 return Object.freeze({
-  checkAccess, ingreso:()=>AccesosTerreno.solicitar(request),
+  abrirAlta,
+  checkAccess, registro:()=>AccesosTerreno.registro(request),
   listPrograms,saveProgram,readProgram:async name=>(await readFile(folder,program,name)).text(),
   listTurns:()=>listFiles(production,turnFile),
   readTurn:async name=>(await readFile(production,turnFile,name)).json(),

@@ -1,4 +1,4 @@
-// Cada enlace directo comprueba de nuevo identidad y permisos.
+// Los módulos usan la sesión local sin consultar el padrón remoto.
 window.entrarTerreno=async function(key,init){
   let stopped=false;
   const block=message=>{
@@ -12,6 +12,11 @@ window.entrarTerreno=async function(key,init){
   };
   window.addEventListener('storage',e=>{
     if(!e.key||e.key==='zalinel_dropbox_refresh_token')block('Cambió la sesión de Dropbox.');
+    if(e.key===AccesosTerreno.sessionKey){
+      const prev=JSON.parse(e.oldValue||'null'),next=AccesosTerreno.sesion();
+      if(!next||prev?.id!==next.id||prev?.revision!==next.revision||
+        AccesosTerreno.nivel(prev,key)!==AccesosTerreno.nivel(next,key))block('Cambió la sesión de Terreno.');
+    }
   });
   window.addEventListener('pagehide',()=>document.documentElement.classList.add('verificando'));
   window.addEventListener('pageshow',async e=>{

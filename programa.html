@@ -23,7 +23,7 @@
 <section id="reason"><label for="why">¿Por qué cambia?</label><div id="causes"></div><textarea id="why" rows="2" maxlength="500" placeholder="Otra causa o detalle breve"></textarea></section>
 <p id="summary"></p><p role="alert" id="error"></p><button id="save" class="primary"></button></form></dialog>
 <dialog id="history"><div class="line"><h2>Historial de cambios</h2><button aria-label="Cerrar" onclick="this.closest('dialog').close()"><i data-lucide="x"></i></button></div><div id="changes"></div></dialog>
-<script src="lucide.js"></script><script src="gateway-core.js"></script><script src="operation-programa.js"></script><script src="accesos.js?v=39"></script><script src="dropbox-core.js?v=39"></script><script src="entrada.js?v=39"></script><script src="program-data.js?v=principal1"></script><script>
+<script src="lucide.js"></script><script src="gateway-core.js"></script><script src="operation-programa.js"></script><script src="accesos.js?v=43"></script><script src="dropbox-core.js?v=43"></script><script src="entrada.js?v=43"></script><script src="program-data.js?v=principal1"></script><script>
 const $=id=>document.getElementById(id);
 let memory=new Map(),busy=false,loaded=false,anchor=today,weekly=true,base,chosen,fmt;
 const date=d=>new Date(d+'T12:00'),short=d=>date(d).toLocaleDateString('es-CL',{day:'numeric',month:'short'}),desc=r=>short(r.fecha)+' · '+r.formato+' · '+r.cantidad+' mangas';

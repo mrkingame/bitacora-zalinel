@@ -98,6 +98,27 @@ h1{
   .module-icon{width:52px;height:52px;}
 }
 [hidden]{display:none!important}#feedback{white-space:pre-line;overflow-wrap:anywhere}
+.login-panel{display:grid;gap:16px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px}
+.login-panel p{color:#b3c1d5;line-height:1.45}
+#login,#login label{display:grid;gap:9px}
+#login{gap:16px}
+#login input,#welcome button,#exit{font:600 16px var(--sans);padding:13px;border-radius:8px;min-width:0;width:100%;border:1px solid #354359;color:white;background:#101723}
+#welcome button{background:var(--accent);color:#111;cursor:pointer}
+#exit{font-size:14px;cursor:pointer;color:var(--accent)}
+#login input:focus{outline:2px solid var(--accent)}
+#alta{margin:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:20px;width:min(92vw,420px);max-height:90dvh;overflow:auto;color-scheme:dark}
+#alta::backdrop{background:#060a12dc}
+#alta h2{margin:8px 0 18px;color:white}
+#alta form,#permissions,#alta label{display:grid;gap:12px;min-width:0}
+#alta label{gap:6px;font-size:14px}
+#alta input,#alta button,#alta select,#welcome #openAlta{width:100%;min-width:0;padding:12px;border:1px solid #374761;border-radius:8px;font:600 16px var(--sans);background:#101723;color:white}
+#alta button{background:var(--accent);color:#111;cursor:pointer}
+#alta button.secondary,#welcome #openAlta{color:var(--accent);background:transparent}
+#permissions{grid-template-columns:repeat(2,minmax(0,1fr))}
+#alta #oldNotes{display:flex;align-items:center}
+#alta #legacy{width:20px;height:20px;flex:none}
+#adminStatus{font-size:14px;color:#ffd18a;margin:12px 0}
+@media(max-width:360px){#permissions{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -117,7 +138,7 @@ h1{
    </div>
    <div id="feedback" role="status"></div>
    <div id="actions" hidden>
-     <button id="retry">Verificar</button>
+     <button id="retry">Actualizar acceso</button>
      <button id="renew">Volver a enlazar</button>
      <button id="disconnect">Desconectar</button>
    </div>
@@ -126,9 +147,19 @@ h1{
   <main class="main">
     <section class="hero">
       <div class="kicker">Quipasur · ZH780L-40</div>
-      <h1>Operación en terreno</h1>
+      <h1 id="headline">Terreno</h1>
     </section>
 
+    <section id="welcome" class="login-panel" hidden>
+      <div class="kicker" id="subtitle"></div><p id="explain"></p>
+      <button type="button" id="link">Enlazar Dropbox</button>
+      <form hidden id="login">
+        <label>Usuario<input id="username" name="username" autocapitalize="none" autocorrect="off" autocomplete="username" required></label>
+        <label>Contraseña de Terreno<input id="password" name="password" autocomplete="current-password" type="password" required></label>
+        <button id="submit">Ingresar</button>
+        <button type="button" id="openAlta">Crear usuario</button>
+      </form>
+    </section>
     <section hidden class="module-grid" aria-label="Módulos">
       <a class="module-card" href="bitacora.html">
         <div class="module-icon" aria-hidden="true">▤</div>
@@ -159,84 +190,179 @@ h1{
         <div class="module-arrow">›</div>
       </a>
     </section>
+    <button hidden id="exit">Cerrar sesión personal</button>
   </main>
 
   <footer class="footer">ZALINEL SpA · Mobile Suite</footer>
 </div>
+<dialog id="alta" aria-labelledby="altaTitle">
+  <div class="kicker">Administración · Terreno</div>
+  <h2 id="altaTitle">Crear usuario</h2>
+  <form id="adminGate" autocomplete="off">
+    <label>Clave de administrador<input id="adminPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="off"></label>
+    <button>Continuar</button>
+  </form>
+  <form id="userForm" hidden autocomplete="off">
+    <label>Nombre<input id="fullName" maxlength="100" required></label>
+    <label>Usuario<input id="newUser" autocapitalize="none" maxlength="64" placeholder="Ej. ricardo" required></label>
+    <label>Contraseña de Terreno<input id="newPass" type="password" autocomplete="new-password" required></label>
+    <label>Confirmar contraseña<input id="repeatPass" type="password" autocomplete="new-password" required></label>
+    <strong>Permisos por módulo</strong>
+    <div id="permissions"></div>
+    <button type="button" class="secondary" id="planner">Aplicar perfil de programación</button>
+    <label id="oldNotes"><input id="legacy" type="checkbox"> Usar las notas anteriores de Operaciones (solo Ignacio)</label>
+    <button>Guardar usuario</button>
+  </form>
+  <p role="status" id="adminStatus"></p>
+  <button type="button" class="secondary" id="cancelAlta">Cancelar</button>
+</dialog>
 <script src="lucide.js"></script>
 <script>window.lucide?.createIcons()</script>
-<script src="accesos.js?v=39"></script><script src="dropbox-core.js?v=39"></script>
+<script src="accesos.js?v=44"></script><script src="dropbox-core.js?v=44"></script>
 <script>
-const dbx = window.ZalinelDropbox;
-const connect = document.getElementById('connect');
-const feedback = document.getElementById('feedback');
-const actions = document.getElementById('actions');
-const grid=document.querySelector('.module-grid');
+const dbx=window.ZalinelDropbox,A=window.AccesosTerreno,el=id=>document.getElementById(id);
+const grid=document.querySelector('.module-grid'),form=el('login'),feedback=el('feedback');
+const alta=el('alta'),gate=el('adminGate'),create=el('userForm'),statusAlta=el('adminStatus');
+let saveUser=null,working=false;
+const selectors=Object.entries(A.modulos).map(([key,levels],i)=>{
+  const label=document.createElement('label'),select=document.createElement('select');
+  label.textContent=['Bitácora','Operation Suite','Pulse','Programa'][i];
+  select.name=key;
+  for(const level of levels)select.add(new Option(level,level));
+  label.append(select);el('permissions').append(label);
+  return select;
+});
+el('planner').onclick=()=>{
+  selectors.forEach(s=>s.value=s.name==='programa'?'Edición':'Lectura');
+  statusAlta.textContent='Perfil de programación aplicado.';
+};
+function resetAlta(){
+  saveUser=null;
+  gate.reset();create.reset();
+  gate.hidden=false;create.hidden=true;
+  statusAlta.textContent='';
+}
+el('openAlta').onclick=()=>{
+  if(!dbx.hasSession()||working)return;
+  resetAlta();form.reset();alta.showModal();el('adminPin').focus();
+};
+alta.oncancel=e=>{if(working)e.preventDefault()};
+alta.onclose=resetAlta;
+el('cancelAlta').onclick=()=>alta.close();
+window.addEventListener('pagehide',()=>{if(alta.open)alta.close();resetAlta()});
+async function runAlta(fn){
+  if(working)return;
+  working=true;gate.inert=create.inert=true;el('cancelAlta').disabled=true;
+  try{await fn()}catch(err){
+    statusAlta.textContent=err.name==='Error'?err.message:'Operación sin confirmar. Revisa la conexión y el padrón antes de repetir.';
+  }finally{working=false;gate.inert=create.inert=false;el('cancelAlta').disabled=false}
+}
+gate.onsubmit=e=>{
+  e.preventDefault();
+  runAlta(async()=>{
+    statusAlta.textContent='Verificando…';
+    const pin=el('adminPin').value;
+    el('adminPin').value='';
+    const grant=await dbx.abrirAlta(pin);
+    if(!alta.open)return;
+    saveUser=grant;
+    gate.hidden=true;create.hidden=false;
+    el('oldNotes').hidden=grant.hasOwner;
+    statusAlta.textContent='Selecciona los módulos que podrá usar.';
+    alta.scrollTop=0;
+  });
+};
+create.onsubmit=e=>{
+  e.preventDefault();
+  runAlta(async()=>{
+    if(el('newPass').value!==el('repeatPass').value)throw Error('Las contraseñas no coinciden.');
+    statusAlta.textContent='Guardando en Dropbox…';
+    const usuario=await saveUser({nombre:el('fullName').value,usuario:el('newUser').value,
+      password:el('newPass').value,legacy:el('legacy').checked,
+      permisos:Object.fromEntries(selectors.map(s=>[s.name,s.value]))});
+    if(!alta.open)return;
+    alta.close();el('username').value=usuario;
+    feedback.textContent='Usuario creado. Ingresa con tu contraseña de Terreno.';
+    el('password').focus();
+  });
+};
 let generation=0;
-async function verify(callback = false) {
+function display(user,message=''){
+  const linked=dbx.hasSession();
+  grid.hidden=!user;
+  form.hidden=!linked||!!user;
+  el('actions').hidden=true;
+  el('connect').disabled=false;el('connect').hidden=!linked;
+  el('connect').textContent=linked?'Dropbox enlazado':'Enlazar Dropbox';
+  el('connect').classList.toggle('verified',linked);
+  el('exit').hidden=!user;
+  el('welcome').hidden=!!user;
+  el('subtitle').textContent=linked?'2 de 2 · Acceso personal':'1 de 2 · Conectar almacenamiento';
+  el('headline').textContent=user?'Operación en terreno':linked?'Iniciar sesión':'Enlazar Dropbox';
+  el('explain').textContent=linked?'Usa tu usuario y contraseña de Terreno.':'Vincula la cuenta de Operaciones una vez en este celular.';
+  el('link').hidden=linked;
+  feedback.textContent=message||(user?user.nombre+' · '+user.usuario:'');
+  if(!user)return;
+  for(const card of grid.children){
+    const level=A.nivel(user,card.getAttribute('href').split('.')[0]);
+    card.hidden=level==='Sin acceso';
+    card.querySelector('.module-copy').textContent=level;
+  }
+}
+async function start(callback=false,force=false){
+  if(alta.open)alta.close();
   const run=++generation;
-  grid.hidden=true;
-  actions.hidden = true;
-  connect.disabled = true;
-  connect.classList.remove('verified');
-  connect.textContent = 'Verificando…';
-  feedback.textContent = '';
-  try {
-    if (!dbx) throw new Error('No se cargó Dropbox. Recarga la portada.');
-    if (callback) await dbx.finishLink();
-    if (dbx.hasSession()) {
-      const {estado,usuario,persona}=await dbx.ingreso();
-      if(run!==generation)return;
-      feedback.textContent=persona.nombre+' · '+persona.correo+'\n';
-      if(estado==='Activo'){
-        const keys=['bitacora','turnos','pulse','programa'];
-        [...grid.children].forEach((card,i)=>{
-          const level=AccesosTerreno.nivel(usuario,keys[i]);
-          card.hidden=level==='Sin acceso';
-          card.querySelector('.module-copy').textContent=level;
-        });
-        grid.hidden=false;
-        feedback.textContent+=usuario.administrador?'Administrador principal':'Acceso activo';
-      }else if(estado==='Suspendido'){
-        feedback.textContent+='Acceso suspendido. Contacta al administrador.';
-      }else if(estado==='Sin enviar'){
-        feedback.textContent+='Solicitud sin enviar. Pide al administrador que revise el permiso de edición en data/usuarios/solicitudes y pulsa Verificar para reintentar.';
-      }else feedback.textContent+='Solicitud pendiente de aprobación. Pulsa Verificar después de la aprobación.';
-      actions.hidden=estado==='Activo';
-      connect.classList.add('verified');
-    }
-  } catch (error) {
+  form.reset();
+  grid.hidden=form.hidden=true;
+  try{
+    if(callback)await dbx.finishLink();
     if(run!==generation)return;
-    actions.hidden=!dbx?.hasSession();
-    feedback.textContent = error.name === 'Error' ? error.message : 'No se pudo verificar Dropbox. Revisa tu conexión.';
+    if(!dbx.hasSession()){A.salir();display(null);return}
+    const saved=A.sesion();
+    if(!saved){display(null);return}
+    if(!force&&Date.now()-saved.verificado<900000){display(saved);return}
+    feedback.textContent='Actualizando acceso…';
+    const doc=await dbx.registro();
+    if(run!==generation)return;
+    const row=doc.usuarios.find(u=>u.id===saved.id&&u.estado==='Activo'&&u.credencial?.sal===saved.revision);
+    if(!row){A.salir();display(null,'Tu acceso cambió. Vuelve a ingresar.');return}
+    const user=A.perfil(doc,row);
+    A.recordar(user);display(user);
+  }catch(e){
+    if(run!==generation)return;
+    const saved=dbx.hasSession()&&A.sesion();
+    display(saved,saved?'Sin actualización. Se conserva la sesión local.':e.message);
   }
-  connect.disabled = !dbx;
-  connect.textContent = connect.classList.contains('verified') ? 'Dropbox conectado'
-    : dbx?.hasSession() ? 'Revisar Dropbox' : 'Ingresar con Dropbox';
 }
-async function link() {
-  connect.disabled = true;
-  actions.hidden = true;
-  try { await dbx.link(); }
-  catch (error) {
-    connect.disabled = false;
-    feedback.textContent = error.name === 'Error' ? error.message : 'Revisa el almacenamiento del navegador.';
+form.onsubmit=async e=>{
+  e.preventDefault();
+  const run=++generation;
+  el('submit').disabled=true;
+  feedback.textContent='Verificando acceso…';
+  try{
+    const user=await A.ingresar(await dbx.registro(),el('username').value,el('password').value);
+    if(run!==generation)return;
+    A.recordar(user);form.reset();display(user);
+  }catch(e){if(run===generation)feedback.textContent=e.message}
+  finally{el('password').value='';el('submit').disabled=false}
+};
+async function link(){
+  try{await dbx.link()}catch(e){feedback.textContent=e.message}
+}
+el('link').onclick=el('renew').onclick=link;
+el('connect').onclick=()=>{if(!dbx.hasSession())return link();el('actions').hidden=!el('actions').hidden};
+el('retry').onclick=()=>start(false,true);
+el('exit').onclick=()=>{generation++;A.salir();form.reset();display(null)};
+el('disconnect').onclick=()=>{
+  if(confirm('¿Desconectar Dropbox y cerrar la sesión de Terreno en este dispositivo?')){
+    generation++;dbx.unlink();form.reset();display(null);
   }
-}
-connect.onclick = () => {
-  if (!dbx.hasSession()) return link();
-  actions.hidden = !actions.hidden;
 };
-document.getElementById('retry').onclick = () => verify();
-document.getElementById('renew').onclick = link;
-document.getElementById('disconnect').onclick = () => {
-  if (!confirm('¿Desconectar Dropbox para todos los módulos de este navegador?')) return;
-  dbx.unlink();
-  verify();
-};
-window.addEventListener('pageshow', e => { if (e.persisted) verify(); });
-window.addEventListener('storage',e=>{if(!e.key||e.key==='zalinel_dropbox_refresh_token')verify()});
-verify(true);
+window.addEventListener('storage',e=>{
+  if(!e.key||[A.sessionKey,'zalinel_dropbox_refresh_token'].includes(e.key))start()
+});
+window.addEventListener('pageshow',e=>{if(e.persisted)start()});
+start(true);
 </script>
 </body>
 </html>

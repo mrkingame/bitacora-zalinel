@@ -18,15 +18,11 @@ La version operativa vigente se toma desde:
 ## Dropbox
 
 Enlazar desde la portada publicada en https://mrkingame.github.io/bitacora-zalinel/.
-La portada recibe el retorno PKCE. Activar account_info.read en Dropbox y volver a enlazar.
-El correo verificado del titular y los perfiles por ID + correo viven en /ZALINEL SUITE/data/usuarios/usuarios.json.
-Restringir la escritura del padrón al administrador. La lista es visible para quienes pueden leer la carpeta.
-Las solicitudes se envían automáticamente a data/usuarios/solicitudes. Dar edición en esa subcarpeta a los invitados y mantener el padrón en lectura. No contienen tokens.
-Los perfiles controlan la interfaz. Cada módulo necesita conexión al ingresar. Dropbox controla los archivos.
-Las notas antiguas de este navegador quedan para el titular. Los demás usuarios tienen claves locales por ID.
-El boton de estado permite verificar, volver a enlazar o desconectar en este navegador.
-Los modulos cargan dropbox-core.js y usan ZalinelDropbox con operaciones por carpeta.
-La comprobacion de lectura no garantiza que una subida haya finalizado.
+Dropbox OAuth PKCE vincula el almacenamiento del dispositivo. En Configuración > Usuarios y permisos se crean usuarios personales de Terreno en data/usuarios/usuarios.json. La versión 2 del padrón admite perfiles anteriores sin acceso hasta asignar usuario y clave.
+Crear usuario en la pantalla de ingreso requiere el verificador alta_admin del padrón. El alta usa la revisión de Dropbox y confirma la escritura. El PIN es un control local.
+La contraseña de Terreno se verifica en el cliente. No reutilizar contraseñas corporativas.
+La sesión persiste en localStorage. La portada actualiza el perfil al volver tras 15 minutos o con Actualizar acceso. Sin conexión se conserva el perfil anterior. Cerrar sesión mantiene Dropbox enlazado. Desconectar Dropbox elimina ambas sesiones locales.
+Los permisos de la interfaz no limitan el token de Dropbox. Para retirar un dispositivo, revocar la autorización en Dropbox.
 
 ## Operation Suite
 

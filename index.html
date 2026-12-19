@@ -184,12 +184,12 @@ h1{
       </a>
     </section>
     <section id="noteMenu" class="module-grid" aria-label="Opciones de Bitácora" hidden>
-      <a class="module-card" id="noteCreate" href="bitacora.html">
+      <a class="module-card" id="noteCreate" href="bitacora.html?v=selector1">
         <span class="module-icon"><i data-lucide="square-pen"></i></span>
         <span class="module-label">Crear nota en bitácora</span>
         <span class="module-arrow" aria-hidden="true">›</span>
       </a>
-      <a class="module-card" href="bitacora.html?abrir=buzon" style="border-left-color:var(--accent)">
+      <a class="module-card" href="bitacora.html?abrir=buzon&v=selector1" style="border-left-color:var(--accent)">
         <span class="module-icon" style="color:var(--accent);background:#30291c;border-color:#665029"><i data-lucide="inbox"></i></span>
         <span class="module-label">Leer notas en buzón</span>
         <span class="module-arrow" aria-hidden="true">›</span>
@@ -303,6 +303,19 @@ function showNoteMenu(){
   if(currentUser)el('headline').textContent=open?'Bitácora':'Operación en terreno';
 }
 window.addEventListener('hashchange',showNoteMenu);
+el('noteCreate').onclick=event=>{
+  event.preventDefault();
+  if(el('noteMenu').hidden||el('noteCreate').hidden||!currentUser)return;
+  try{
+    const pass=crypto.randomUUID();
+    sessionStorage.setItem('zalinel_terreno_prod_crear_nota_v1',JSON.stringify({
+      pass,user:currentUser.id,expires:Date.now()+60000
+    }));
+    location.assign(el('noteCreate').href+'&crear='+pass);
+  }catch{
+    feedback.textContent='No se pudo abrir el editor. Revisa el almacenamiento del navegador.';
+  }
+};
 function display(user,message=''){
   const linked=dbx.hasSession();
   grid.hidden=!user;

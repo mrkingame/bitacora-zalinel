@@ -10,6 +10,41 @@ function append(parent,tag,text,cls) {
   parent.append(node);
   return node;
 }
+const normalize=value=>value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/^MANTENCION$/,'MANTENIMIENTO');
+const groups=[
+  ['type','Tipo',['Observación','Anomalía','Desviación','Acción','Condición','Idea','Seguridad']],
+  ['severity','Criticidad',['Baja','Media','Alta','Crítica','Sin dato']],
+  ['impact','Impacto',['Producción','Calidad','Mantención','Sin dato']]
+].map(([key,label,options])=>{
+  const section=append(el('criteria'),'fieldset');
+  append(section,'legend',label);
+  const values=new Map(),selected=new Set();
+  for(const caption of options){
+    const value=normalize(caption);
+    values.set(value,caption);
+    const button=append(section,'button',caption);
+    button.type='button';
+    button.dataset.value=value;
+    button.setAttribute('aria-pressed','false');
+    button.onclick=()=>{
+      if(selected.has(value))selected.delete(value);else selected.add(value);
+      button.setAttribute('aria-pressed',String(selected.has(value)));
+      updateFilters();
+    };
+  }
+  return {key,values,selected};
+});
+function updateFilters(){
+  const chosen=groups.flatMap(g=>[...g.selected].map(key=>g.values.get(key)));
+  el('selection').textContent=chosen.length?'Filtros · '+chosen.join(' · '):'Filtrar por tipo, criticidad e impacto';
+  if(!search.disabled)render();
+}
+el('clear').onclick=()=>{
+  for(const group of groups)group.selected.clear();
+  el('criteria').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
+  search.value='';
+  updateFilters();
+};
 function fileInfo(file) {
   const suite=file.name.match(/^BIT_SUITE_(\d{4})(\d\d)(\d\d)_(\d+)/i);
   const mobile=file.name.match(/_(\d\d)(\d\d)(\d\d)_(\d+)/);
@@ -43,9 +78,14 @@ function parse(file,html,photos=false) {
     const images=[...block.querySelectorAll('img[src]')].map(img=>img.getAttribute('src')).filter(src=>/^data:image\/(jpeg|png|webp|gif);base64,/i.test(src));
     if(!type || (!text&&!images.length)) continue;
     const by=block.querySelector('[data-autor]')?.getAttribute('data-autor')||author||'Sin autor';
+    const badges=[...(block.firstElementChild?.querySelectorAll('span:not([data-autor])')||[])]
+      .filter(node=>node.style.borderRadius==='20px')
+      .map(node=>normalize(node.textContent));
+    const severity=badges.find(v=>groups[1].values.has(v))||'SIN DATO';
+    const impact=badges.find(v=>groups[2].values.has(v))||'SIN DATO';
     const tags=[...block.querySelectorAll('[style*="border-radius:20px"]')].map(n=>n.textContent.trim()).join(' · ');
     const safety=[...block.querySelectorAll('[style*="grid-template-columns"] > div')].map(n=>n.textContent.trim()).join('\n');
-    notes.push({file,date,type,time,text,by,equipment,tags,safety,id:identifier(type,date,time,text),
+    notes.push({file,date,type,severity,impact,time,text,by,equipment,tags,safety,id:identifier(type,date,time,text),
       count:images.length,images:photos?images:[],index:notes.length});
   }
   return notes;
@@ -63,6 +103,8 @@ function heading(parent,n) {
   const line=append(parent,'span','','meta');
   append(line,'b',n.type);
   append(line,'span',n.date+' · '+n.time);
+  const labels=groups.slice(1).filter(g=>n[g.key]!=='SIN DATO').map(g=>g.values.get(n[g.key]));
+  if(labels.length)append(parent,'small',labels.join(' · '),'classification');
   append(parent,'strong',n.by);
   append(parent,'small',n.file.source+' · '+n.id+(n.count?' · Fotos '+n.count:''));
 }
@@ -72,6 +114,7 @@ function render() {
   list.replaceChildren();
   let count=0;
   for(const n of messages) {
+    if(groups.some(g=>g.selected.size&&!g.selected.has(normalize(n[g.key]))))continue;
     if(q && ![n.by,n.text,n.id,n.type,n.date,n.tags,n.file.source,n.equipment,n.safety].join(' ').toLowerCase().includes(q)) continue;
     count++;
     const button=append(list,'button','','message');
@@ -83,7 +126,8 @@ function render() {
     el('status').textContent='Sin mensajes este mes. Puedes elegir otro mes.';
     return;
   }
-  el('status').textContent=count+' de '+messages.length+' mensajes · Solo lectura'+
+  el('status').textContent=count+' de '+messages.length+' mensajes cargados'+
+    (queue.length?' · Ver más para seguir filtrando':'')+
     (failed.length?' · '+failed.length+' archivos sin leer':'');
 }
 async function detail(n) {
@@ -181,11 +225,7 @@ async function load(selected=currentMonth()) {
     if(!signal.aborted) el('status').textContent=e.name==='Error'?e.message:'Revisa la conexión y actualiza el buzón.';
   }
 }
-document.getElementById('history-open').onclick=()=>{
-  if(voiceKeepAlive||voiceListening) stopVoiceSession(true);
-  dialog.showModal();
-  load();
-};
+dialog.addEventListener('buzon:abrir',()=>load(),{once:true});
 el('back').onclick=()=>{
   job?.abort();
   el('detail').hidden=true;

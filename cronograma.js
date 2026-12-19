@@ -304,7 +304,10 @@ function record(e,now,note){
   if(cal.markManualScheduleDate(task,e.dateIso)){
     if(cal.taskScheduleDate(task))task.estado='programado';
   }else{
-    task.proxima_intervencion=cal.computeNextIntervention(task,now);
+    // Como en la Suite: la próxima parte del día programado ejecutado, no de la hora del celular; si queda atrás, avanza hasta hoy o después.
+    let next=cal.computeNextIntervention(task,new Date(e.dateIso+'T12:00:00'));
+    for(let i=0;i<40&&/^\d{4}-\d\d-\d\d$/.test(next)&&next<day;i++)next=cal.computeNextIntervention(task,new Date(next+'T12:00:00'));
+    task.proxima_intervencion=next;
     if(task.frecuencia==='condicional')task.fecha_programada=null;
     task.estado=task.proxima_intervencion==='Completado'?'ejecutado':'programado';
     task.estado_cierre=null;

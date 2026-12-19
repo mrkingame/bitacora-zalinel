@@ -1,6 +1,6 @@
 // Reglas de lectura de modulos/cronograma-core.html. Mantener en paridad con la Suite.
 function calendarioTerreno(EXEC_DOC){
-const FREQ_DAYS = { diaria: 1, semanal: 7, quincenal: 14, mensual: 30, trimestral: 90 };
+const FREQ_DAYS = { diaria: 1, semanal: 7, quincenal: 14, mensual: 30, trimestral: 90, semestral: 182, anual: 365 };
 function isoDate(d){ const year=d.getFullYear(); const month=String(d.getMonth()+1).padStart(2,'0'); const day=String(d.getDate()).padStart(2,'0'); return `${year}-${month}-${day}`; }
 function safeArray(v){ return Array.isArray(v) ? v : []; }
 function clamp(n,min,max){ return Math.max(min, Math.min(max, n)); }

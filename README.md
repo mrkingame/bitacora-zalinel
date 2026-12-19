@@ -79,6 +79,8 @@ Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas
 
 ## Historial de Terreno
 
+- 1.2.0 · 19/12/2026 12:15 (Santiago de Chile). Cronograma reconoce las frecuencias semestral (182 días) y anual (365 días) de la Suite 0.52.0; antes se mostraban cada 7 días. Al ejecutar, la próxima intervención parte del día programado y no de la fecha del celular, igual que la Suite 0.52.2; así una ejecución atrasada ya no duplica la siguiente.
+
 - 1.1.0 · 19/12/2026 10:36 (Santiago de Chile). Ejecución móvil de mantención por activo, notas con dictado, fecha programada original y protección por revisión de Dropbox.
 
 - 1.0.0 · 19/12/2026 09:48 (Santiago de Chile). Selector general de activo, permisos por equipo, aislamiento de notas y módulos dinámicos.

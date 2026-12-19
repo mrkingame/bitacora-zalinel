@@ -189,6 +189,7 @@ function isOccurrenceDone(task, dateIso){
   if(isOperationSuiteEventTask(task)) return false;
   if(!dateIso) return isDone(task);
   if(hasTaskExecutionOnDate(task, dateIso)) return true;
+  if(safeArray(EXEC_DOC?.ejecuciones).some(r=>r.tarea_id===task.id&&r.fecha_programada_original===dateIso))return true;
   const freq = String(task?.frecuencia || '');
   if((freq === 'unica' || normalizeTaskType(task?.tipo) === 'correctivo') && isDone(task)){
     return true;
@@ -223,6 +224,28 @@ function compareScheduleEntries(a,b){
   if(aEnd !== bEnd) return aEnd - bEnd;
   return String(a.task?.componente || a.task?.id || '').localeCompare(String(b.task?.componente || b.task?.id || ''));
 }
-return {isoDate,taskDatesInRange,buildScheduleEntry,compareScheduleEntries,isOccurrenceDone,
+function computeNextIntervention(task, baseDate){
+  const freq = task.frecuencia;
+  if(freq === 'unica' || normalizeTaskType(task.tipo) === 'correctivo') return 'Completado';
+  if(freq === 'condicional') return 'Condicional';
+  if(freq === 'por_ciclos') return task.frecuencia_nota || 'Por ciclos';
+  const step = FREQ_DAYS[freq] || 7;
+  const prox = new Date(baseDate);
+  prox.setDate(prox.getDate() + step);
+  return isoDate(alignDateToPattern(prox, task.dia_semana || ''));
+}
+function markManualScheduleDate(task, dateIso, estado='ejecutada'){
+  if(!task || !isIsoDate(dateIso)) return false;
+  let changed = false;
+  task.programaciones_puntuales = taskManualSchedules(task).map(item => {
+    if(item.fecha === dateIso && isManualScheduleStateOpen(item)){
+      changed = true;
+      return { ...item, estado, updated_at: new Date().toISOString() };
+    }
+    return item;
+  });
+  return changed;
+}
+return {computeNextIntervention,markManualScheduleDate,hasTaskExecutionOnDate,isoDate,taskDatesInRange,buildScheduleEntry,compareScheduleEntries,isOccurrenceDone,
   isOperationSuiteEventTask,isOverdueTask,taskScheduleDate,isPendingLikeTask,normalizeTaskType};
 }

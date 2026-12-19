@@ -71,11 +71,15 @@ Al cerrar cada entrega, aplicar una sola vez el nivel mayor que corresponda. Act
 
 ## Cronograma
 
-El visor lee los archivos de cronograma con tareas y ejecuciones en /ZALINEL SUITE/data/cronograma. En Usuarios y permisos, habilitar Cronograma en Lectura y pulsar Actualizar acceso en la portada. Sin permiso se oculta el visor. No modifica los archivos de mantención.
+El visor lee los archivos de cronograma con tareas y ejecuciones en /ZALINEL SUITE/data/cronograma. Publicar v1.1.0 y actualizar los dispositivos antes de asignar Ejecución. Elegir Lectura o Ejecución para cada activo en Usuarios y permisos. Pulsar Actualizar acceso en la portada. Sin permiso se oculta el visor.
+Por ejecutar muestra las tareas de hoy y vencidas con los filtros activos. La ficha habilita la ejecución con responsable automático, hora del celular y observaciones opcionales. Una ejecución por tarea y día. Las programaciones puntuales se cierran sin cambiar la programación base. Las tareas futuras, canceladas y eventos de Operation Suite son de consulta. La creación y reprogramación se mantienen en la Suite.
+Al confirmar se comprueban el perfil, el activo y la revisión del archivo original. Se exige una revisión válida de la descarga y se usa update con strict_conflict. El resultado se descarga otra vez para verificar revisión y contenido. Ante un conflicto se conserva el texto mientras la ventana esté abierta y se requiere revisión manual antes de repetir. El dictado requiere compatibilidad y permiso de micrófono.
 Cada activo usa el contexto completo, la modificación más reciente y, en empate, el nombre canónico. El archivo sin contexto solo se usa como respaldo para ZH780L-40 y se identifica en pantalla. Al cambiar las reglas de fechas de cronograma-core.html, comparar las funciones equivalentes de cronograma-fechas.js.
 Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas las canceladas, con los filtros aplicados. Vencidas sigue la próxima fecha pendiente de la Suite. Sin programar muestra tareas abiertas sin fecha ni próxima intervención fechada.
 
 ## Historial de Terreno
+
+- 1.1.0 · 19/12/2026 10:36 (Santiago de Chile). Ejecución móvil de mantención por activo, notas con dictado, fecha programada original y protección por revisión de Dropbox.
 
 - 1.0.0 · 19/12/2026 09:48 (Santiago de Chile). Selector general de activo, permisos por equipo, aislamiento de notas y módulos dinámicos.
 

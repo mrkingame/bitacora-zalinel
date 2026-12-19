@@ -28,7 +28,7 @@ const offset=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
 let selected=new Date(),view='day',scope,cal,tasks,logs,renderDay;
 const fields=['cliente_id','planta_id','area_id','proceso_id','activo_id'];
 const legacy=['quipasur','san_bernardo','galpon_zh780l','fabricacion_mangas','zh780l-40'];
-function parseBundle(doc,file){
+function parseBundle(doc,file,snapshot){
   const {cron,exec}=doc;
   if(doc.record_type!=='zal_cronograma_bundle'||!Array.isArray(cron?.tareas)||!Array.isArray(exec?.ejecuciones)||
      (exec.cronograma_ref&&cron.record_id&&exec.cronograma_ref!==cron.record_id))throw Error('Contenido incompatible');
@@ -39,32 +39,40 @@ function parseBundle(doc,file){
   const visible=t=>t&&matches(t.contexto||t.context);
   const list=cron.tareas.filter(visible);
   if(list.some(t=>!t.id))throw Error('Falta identificación de tarea');
-  return {file,ids,key:JSON.stringify(ids),legacy:!scope,tasks:list,logs:exec.ejecuciones.filter(visible),
+  return {snapshot,file,ids,key:JSON.stringify(ids),legacy:!scope,tasks:list,logs:exec.ejecuciones.filter(visible),
     modified:Date.parse(file.modified)||0,canonical:/^cronograma__activo__.+__bundle\.json$/i.test(file.name)};
 }
-async function refresh(){
-  $('reload').disabled=true;
-  $('status').textContent='Leyendo cronogramas de Dropbox…';
-  main.hidden=true;
-  const previous=!!cal;
-  try{
+async function latestSource(){
     const files=await ZalinelDropbox.listSchedules();
     if(!files.length)throw Error('No hay cronogramas en Dropbox.');
     const candidates=await Promise.all(files.map(async file=>{
-      try{return parseBundle(await ZalinelDropbox.readSchedule(file.name),file)}
+      try{
+        const snap=await ZalinelDropbox.scheduleSnapshot(file.name);
+        return parseBundle(snap.doc,{...file,modified:snap.modified||file.modified},snap);
+      }
       catch{throw Error('No se pudo verificar '+file.name+'. Reintenta con ↻.')}
     }));
     candidates.sort((a,b)=>Number(a.legacy)-Number(b.legacy)||b.modified-a.modified||Number(b.canonical)-Number(a.canonical));
     const source=candidates.find(c=>fields.every((k,i)=>c.ids[i]===scope[k]));
     if(!source)throw Error('Sin cronograma para el activo seleccionado.');
-    activate(source,previous);
-    $('status').textContent='';
+    const matching=candidates.filter(c=>c.key===source.key&&!c.legacy);
+    source.conflict=matching.length>1&&matching.some(c=>/conflict|conflicto/i.test(c.file.name));
+    return source;
+}
+async function refresh(){
+  $('reload').disabled=true;
+  $('status').textContent='Leyendo cronogramas de Dropbox…';
+  main.hidden=true;
+  try{
+    const source=await latestSource();
+    activate(source,!!cal);
+    $('status').textContent=canExecute&&!writable(source)?'Solo consulta. Revisa la revisión, el activo o las copias en conflicto de Dropbox.':'';
     main.hidden=false;
   }catch(e){$('status').textContent=e.message||'No se pudo cargar el cronograma.'}
   finally{$('reload').disabled=false}
 }
 function activate(src,keep){
-  tasks=src.tasks;logs=src.logs;
+  loaded=src;tasks=src.tasks;logs=src.logs;
   cal=calendarioTerreno({ejecuciones:logs});
   $('source').textContent=(src.legacy?'Archivo antiguo sin contexto · ':'')+'Dropbox · '+(src.modified?new Date(src.modified).toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'}):'Sin fecha de modificación');
   $('filename').textContent=src.file.name+' · '+tasks.length+' tareas · '+logs.length+' ejecuciones';
@@ -78,7 +86,7 @@ function activate(src,keep){
   render();
 }
 function state(t,iso){
-  if(cal.isOperationSuiteEventTask(t))return 'Evento OP';
+  if(cal.isOperationSuiteEventTask(t)||t.origen==='operation_suite_evento_programado')return 'Evento OP';
   if(t.estado==='cancelado')return 'Cancelada';
   if(cal.isOccurrenceDone(t,iso))return 'Ejecutada';
   if(cal.isOverdueTask(t)&&iso===cal.taskScheduleDate(t))return 'Vencida';
@@ -104,18 +112,35 @@ function render(){
     return !$('state').value||$('state').value===e.status;
   };
   const sort=(a,b)=>a.dateIso.localeCompare(b.dateIso)||cal.compareScheduleEntries(a,b);
-  const range=(a,b)=>subset.flatMap(t=>cal.taskDatesInRange(t,a,b).map(d=>cal.buildScheduleEntry(t,d))).filter(accept).sort(sort);
+  const range=(a,b)=>subset.flatMap(t=>{
+    const dates=cal.taskDatesInRange(t,a,b);
+    // Mantener visible el trabajo ejecutado aunque se haya cerrado una fecha puntual.
+    for(const r of logs){
+      if(r.tarea_id!==t.id||!r.fecha_programada_original)continue;
+      const day=date(r.fecha);
+      if(day>=a&&day<=b&&!dates.some(d=>iso(d)===r.fecha))dates.push(day);
+    }
+    const due=cal.taskScheduleDate(t);
+    if(due&&cal.isPendingLikeTask(t)&&date(due)>=a&&date(due)<=b&&!dates.some(d=>iso(d)===due))
+      dates.push(date(due));
+    return dates.map(d=>cal.buildScheduleEntry(t,d));
+  }).filter(accept).sort(sort);
   const entries=range(start,end),week=[];
   for(let i=0;i<7;i++){
     const day=offset(monday,i),key=iso(day);
     if(day.getMonth()===month&&day.getFullYear()===year)week.push(...entries.filter(e=>e.dateIso===key));
     else week.push(...range(new Date(key+'T00:00:00'),new Date(key+'T23:59:59')));
   }
-  const overdue=subset.filter(cal.isOverdueTask).map(t=>cal.buildScheduleEntry(t,date(cal.taskScheduleDate(t)))).filter(accept).sort(sort);
+  const overdue=subset.filter(t=>cal.isOverdueTask(t)&&t.origen!=='operation_suite_evento_programado').map(t=>cal.buildScheduleEntry(t,date(cal.taskScheduleDate(t)))).filter(accept).sort(sort);
   const unscheduled=subset.filter(t=>cal.isPendingLikeTask(t)&&!cal.isOperationSuiteEventTask(t)&&!cal.taskScheduleDate(t)&&!t.fecha_programada)
     .map(task=>({task,sourceTask:task,dateIso:''})).filter(accept);
   const groups={late:overdue,today:week.filter(e=>e.dateIso===renderDay),week,free:unscheduled,day:entries.filter(e=>e.dateIso===iso(selected))};
   const labels={day:short(iso(selected)),late:'Vencidas',week:'Esta semana',today:'Hoy · '+short(renderDay),free:'Sin programar'};
+  groups.pending=[...overdue,...groups.today].filter(eligible).filter((e,i,all)=>all.findIndex(a=>a.task.id===e.task.id)===i);
+  labels.pending='Por ejecutar';
+  $('pending').textContent='Por ejecutar';
+  add($('pending'),'strong',groups.pending.length+' ›');
+  $('pending').setAttribute('aria-pressed',view==='pending');
   $('stats').replaceChildren();
   for(const [id,label,color] of [['late','Vencidas',colors.Vencida],['today','Hoy',colors.Pendiente],['week','Semana',colors.Programada]]){
     const b=button($('stats'),'',()=>show(id),view===id);
@@ -151,9 +176,9 @@ function render(){
 }
 function show(id){
   view=id;
-  if(id==='today'||id==='week')selected=new Date();
+  if(['today','week','pending'].includes(id))selected=new Date();
   render();
-  $('agenda').scrollIntoView({block:'nearest'});
+  $('agenda').scrollIntoView({block:'start'});
 }
 function describe(v){
   if(Array.isArray(v))return v.map(describe).join(' · ');
@@ -185,17 +210,202 @@ function detail(e){
       const a=add(panel,'article');
       add(a,'strong',[r.fecha,r.hora_inicio,r.ejecutado_por||r.realizado_por].filter(Boolean).join(' · '));
       if(r.observaciones)add(a,'p',r.observaciones);
-      rows(add(a,'dl'),[['Estado',r.estado_encontrado],['Mediciones',Array.isArray(r.mediciones)&&!r.mediciones.length?'':r.mediciones],
+      rows(add(a,'dl'),[['Programada',r.fecha_programada_original],['Estado',r.estado_encontrado===r.observaciones?'':r.estado_encontrado],['Mediciones',Array.isArray(r.mediciones)&&!r.mediciones.length?'':r.mediciones],
         ['Acción',r.accion_derivada],['Seguimiento',r.requiere_seguimiento==null?'':r.requiere_seguimiento?'Sí':'No']]);
     }
   }
+  if(canExecute&&writable(loaded)&&eligible(e)){
+    const action=button(info,'✓ Registrar ejecución',()=>openExecution(e));
+    action.id='open-exec';action.className='execute';
+  }
   $('detail').showModal();$('detail').scrollTop=0;
 }
+// Dictado opcional en español de Chile. El texto provisional queda editable al detenerlo.
+function executionVoice(){
+  const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const mic=$('dictate'),field=$('exec-note'),status=$('voice-status');
+  let recognizer,timer,restart,prefix='',session=false;
+  function stop(message=''){
+    session=false;clearTimeout(timer);clearTimeout(restart);
+    const old=recognizer;recognizer=null;
+    try{old?.abort()}catch{}
+    mic.setAttribute('aria-pressed','false');field.readOnly=false;
+    mic.setAttribute('aria-label','Dictar observaciones');status.textContent=message;
+  }
+  if(!Engine){mic.hidden=true;return stop}
+  function listen(){
+    if(!session)return;
+    try{
+      const rec=recognizer=new Engine();
+      rec.lang='es-CL';rec.interimResults=true;rec.continuous=false;
+      rec.onresult=event=>{
+        if(rec!==recognizer)return;
+        const text=Array.from(event.results,r=>r[0].transcript.trim()).join(' ');
+        field.value=[prefix,text].filter(Boolean).join(' ').slice(0,field.maxLength);
+        field.scrollTop=field.scrollHeight;
+        clearTimeout(timer);timer=setTimeout(()=>stop(),3000);
+      };
+      rec.onerror=event=>{
+        if(rec!==recognizer)return;
+        stop(event.error==='not-allowed'?'Permite el micrófono en el navegador o escribe la nota.':'Dictado detenido. Puedes continuar escribiendo.');
+      };
+      rec.onend=()=>{
+        if(rec!==recognizer)return;
+        recognizer=null;prefix=field.value.trimEnd();
+        restart=setTimeout(listen,150);
+      };
+      rec.start();
+    }catch{stop('Dictado no disponible. Puedes escribir la nota.')}
+  }
+  mic.onclick=()=>{
+    if(session)return stop();
+    session=true;prefix=field.value.trimEnd();field.readOnly=true;
+    mic.setAttribute('aria-pressed','true');mic.setAttribute('aria-label','Detener dictado');
+    status.textContent='Escuchando… Toca el micrófono para detener.';
+    timer=setTimeout(()=>stop(),10000);listen();
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  window.addEventListener('pagehide',()=>stop());
+  return stop;
+}
+let account,canExecute=false,loaded,chosen,busy=false,noticeTimer;
+const stopVoice=executionVoice();
+function eligible(e){
+  const t=e.sourceTask;
+  if(!e.dateIso||!['programado','pendiente','diferido'].includes(t.estado)||!cal.isPendingLikeTask(t)||cal.isOperationSuiteEventTask(t)||t.origen==='operation_suite_evento_programado'||
+     cal.isOccurrenceDone(t,e.dateIso)||cal.hasTaskExecutionOnDate(t,renderDay))return false;
+  if(cal.isOverdueTask(t))return cal.taskScheduleDate(t)===e.dateIso;
+  return e.dateIso===renderDay;
+}
+function record(e,now,note){
+  const doc=structuredClone(loaded.snapshot.doc);
+  const {cron,exec}=doc;
+  const task=cron.tareas.find(t=>t.id===e.task.id);
+  if([task?.historial,task?.ejecuciones_ids,task?.programaciones_puntuales].some(v=>v!=null&&!Array.isArray(v)))
+    throw Error('El historial requiere revisión desde la Suite.');
+  const day=cal.isoDate(now),hhmm=now.toTimeString().slice(0,5);
+  const who=account.nombre;
+  if(day!==renderDay||!task||!eligible(e))throw Error('Actualiza la agenda y revisa la fecha de la tarea.');
+  const id='EXEC-'+task.id+'-'+day.replaceAll('-','')+'-'+hhmm.replace(':','');
+  const stamp=now.toISOString(),month=day.slice(0,7);
+  const slug=String(cron.source?.equipo||scope.activo_id).replace(/[^a-z0-9._-]+/gi,'');
+  exec.ejecuciones.push({ejecucion_id:id,tarea_id:task.id,record_type:'ejecucion_mantenimiento',
+    contexto:scope,compatible_bitacora:true,fecha:day,fecha_programada_original:e.dateIso,hora_inicio:hhmm,hora_fin:null,
+    ejecutado_por:who,usuario_id:account.id,estado_encontrado:note,observaciones:note,mediciones:[],
+    accion_derivada:null,requiere_seguimiento:false,imagenes:[],informe_generado:false,
+    tags:[task.tipo,task.criticidad,task.componente].filter(Boolean)});
+  exec.periodo={anio:now.getFullYear(),mes:now.getMonth()+1,mes_label:format(now,{month:'long',year:'numeric'})};
+  exec.record_id='ejecuciones_'+slug+'_'+month;
+  doc.execFileName='Ejecuciones_'+slug+'_'+month+'.json';
+  task.ejecuciones_ids=[...asList(task.ejecuciones_ids),id];
+  task.historial=[...asList(task.historial),{fecha:day,realizado_por:who,
+    observaciones:'Ejecución registrada en Terreno · Programada el '+e.dateIso+(note?' · '+note:'')}];
+  task.ultima_realizacion=day;
+  if(cal.markManualScheduleDate(task,e.dateIso)){
+    if(cal.taskScheduleDate(task))task.estado='programado';
+  }else{
+    task.proxima_intervencion=cal.computeNextIntervention(task,now);
+    if(task.frecuencia==='condicional')task.fecha_programada=null;
+    task.estado=task.proxima_intervencion==='Completado'?'ejecutado':'programado';
+    task.estado_cierre=null;
+  }
+  cron.metadata={...cron.metadata,fecha_modificacion:day};
+  doc._exported=stamp;
+  return doc;
+}
+function openExecution(e){
+  chosen=e;
+  $('exec-title').textContent=e.task.componente||e.task.descripcion||e.task.id;
+  $('exec-meta').textContent=account.asset.name+' · '+e.task.id+' · '+kind(e.task);
+  $('exec-person').textContent=account.nombre;
+  $('exec-due').textContent=short(e.dateIso);
+  $('exec-time').textContent='Hoy · '+new Date().toTimeString().slice(0,5);
+  $('exec-note').value='';$('exec-error').textContent='';
+  $('submit-exec').disabled=false;$('check-exec').hidden=true;
+  $('execution').showModal();
+}
+function lock(value){
+  busy=value;
+  for(const key of ['cancel-exec','back-exec','dictate','exec-note','submit-exec','check-exec'])$(key).disabled=value;
+  $('submit-exec').textContent=value?'Verificando…':'Confirmar ejecución';
+}
+function cancel(event){
+  event?.preventDefault();
+  if(busy)return;
+  stopVoice();
+  if(!$('exec-note').value.trim()||confirm('¿Descartar las observaciones sin guardar?'))$('execution').close();
+}
+$('execution').oncancel=cancel;
+$('execution').onclose=()=>stopVoice();
+$('back-exec').onclick=$('cancel-exec').onclick=cancel;
+function confirmed(message){
+  $('confirmed').textContent=message;$('confirmed').hidden=false;
+  clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('confirmed').hidden=true,5500);
+}
+function finish(src){
+  $('execution').close();$('detail').close();
+  activate(src,true);
+}
+$('exec-form').onsubmit=async event=>{
+  event.preventDefault();
+  if(busy||$('submit-exec').disabled)return;
+  stopVoice();lock(true);
+  $('exec-error').textContent='';
+  let saved=false;
+  try{
+    const now=new Date(),doc=record(chosen,now,$('exec-note').value.trim());
+    const current=await latestSource();
+    if(!writable(current)||current.file.name!==loaded.file.name||current.snapshot.rev!==loaded.snapshot.rev)
+      throw Error('Cambió el cronograma. Revisa la tarea antes de confirmar.');
+    const result=await ZalinelDropbox.commitSchedule(loaded.snapshot,doc);
+    saved=true;
+    const src=parseBundle(result.doc,{...loaded.file,modified:result.modified||now.toISOString()},result);
+    finish(src);
+    confirmed('✓ Ejecución confirmada en Dropbox\n'+chosen.task.id+' · '+account.nombre+' · '+now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'}));
+  }catch(err){
+    $('exec-error').textContent=saved?'Dropbox confirmó el guardado. Actualiza la agenda para ver el resultado.':err.message||'Sin confirmación. Revisa el historial.';
+    $('check-exec').hidden=false;
+  }finally{
+    lock(false);$('submit-exec').disabled=true;
+  }
+};
+$('check-exec').onclick=async()=>{
+  if(busy)return;
+  lock(true);
+  let ready=false;
+  try{
+    const src=await latestSource(),id=chosen.task.id;
+    const task=src.tasks.find(t=>t.id===id);
+    const recent=src.logs.find(r=>r.tarea_id===id&&(r.fecha===renderDay||r.fecha_programada_original===chosen.dateIso));
+    if(recent){
+      $('exec-error').textContent='Ya existe una ejecución de '+id+' del '+short(recent.fecha)+' por '+recent.ejecutado_por+'. Revisa el historial antes de continuar.';
+      $('check-exec').hidden=true;
+      activate(src,true);
+      $('detail').close();
+      return;
+    }
+    if(!task||!writable(src)||src.file.name!==loaded.file.name||
+       JSON.stringify(task)!==JSON.stringify(chosen.sourceTask)||cal.isoDate(new Date())!==renderDay){
+      $('exec-error').textContent='La tarea cambió o dejó de estar disponible. Copia tu nota y vuelve a abrir la tarea desde la agenda actualizada.';
+      activate(src,true);$('detail').close();$('check-exec').hidden=true;return;
+    }
+    activate(src,true);
+    chosen=cal.buildScheduleEntry(task,date(chosen.dateIso));
+    ready=eligible(chosen);
+    $('exec-error').textContent=ready?'Tarea sin cambios. Revisa tu nota y confirma de nuevo.':'Esta tarea ya no está pendiente.';
+    $('check-exec').hidden=true;
+  }catch(err){$('exec-error').textContent=err.message}
+  finally{lock(false);$('submit-exec').disabled=!ready}
+};
 function move(n){
   selected=new Date(selected.getFullYear(),selected.getMonth()+n,1,12);
   view='day';render();
 }
-entrarTerreno('cronograma',({usuario})=>{
+function writable(src){
+  return src.snapshot.rev&&!src.conflict&&!src.legacy&&AccesosTerreno.same(src.snapshot.doc.contexto,scope);
+}
+entrarTerreno('cronograma',({usuario,level})=>{
+  account=usuario;canExecute=level==='Ejecución';
   scope=usuario.asset.scope;
   for(const [label,color] of Object.entries(colors)){
     const el=add($('legend'),'span');tone(add(el,'i'),color);el.append(' '+label);
@@ -204,6 +414,7 @@ entrarTerreno('cronograma',({usuario})=>{
 
   $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
   $('now').onclick=()=>{selected=new Date();view='day';render()};
+  $('pending').onclick=()=>show('pending');
   $('unscheduled').onclick=()=>show('free');
   $('fields').oninput=render;
   $('clear').onclick=()=>{document.querySelectorAll('#fields input,#fields select').forEach(f=>f.value='');render()};

@@ -45,13 +45,24 @@ dialog header{position:sticky;top:0;background:#131b28;padding:12px 0;margin:0}
 dialog h2{font-size:21px;margin-bottom:6px}dialog p{white-space:pre-line;margin:6px 0}
 dl{display:grid;grid-template-columns:40% 1fr;gap:7px}dd{margin:0}
 article{border-top:1px solid var(--edge);padding:10px 0;font-size:14px}
+#pending{width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 14px;color:#dfd1ff;border-color:#66558d;background:#282139;font-weight:700}
+#pending[aria-pressed=true]{border-color:#d6bcff}
+.execute{background:#53dfac;color:#0b2922;font-weight:750;border:0;min-height:46px;flex:1}
+#open-exec,#check-exec{width:100%;margin-top:12px}
+#execution label{font-size:14px;color:#dce8fc}
+#exec-note{width:100%;margin-top:8px;font:16px/1.45 system-ui;border:1px solid #43516a;border-radius:10px;background:#0d1420;color:white;padding:10px;resize:vertical}
+#exec-error{color:#ffba91;font-size:14px;margin-bottom:12px}
+#dictate{display:grid;place-items:center;color:#d4c0ff;width:44px}
+#dictate[aria-pressed=true]{background:#592235;color:#ff9aad;border-color:#ff809a}
+#confirmed{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#133a33;border:1px solid #53dfac;color:#dcfff4;border-radius:13px;padding:14px;width:min(94%,470px);white-space:pre-line;pointer-events:none;box-shadow:0 7px 28px #0008}
 </style>
-<header><a href="./?v=100" aria-label="Volver al inicio">‹</a><div><small>ZALINEL · TERRENO</small><h1>Cronograma</h1></div><button id="reload" aria-label="Actualizar desde Dropbox">↻</button></header>
+<header><a href="./?v=110" aria-label="Volver al inicio">‹</a><div><small>ZALINEL · TERRENO</small><h1>Cronograma</h1></div><button id="reload" aria-label="Actualizar desde Dropbox">↻</button></header>
 <p id="status" role="status"></p>
 <main hidden>
   <div class="row"><strong data-active-asset></strong><button id="now">Hoy</button></div>
   <p class="hint" id="source"></p>
   <section id="stats" aria-label="Resumen"></section>
+  <button id="pending"></button>
   <details id="filters"><summary>Filtros</summary>
     <div id="fields">
       <input class="wide" id="query" type="search" placeholder="Buscar por ID, componente o texto" aria-label="Buscar en actividades">
@@ -69,6 +80,27 @@ article{border-top:1px solid var(--edge);padding:10px 0;font-size:14px}
   <details><summary>Fuente de datos</summary><p class="hint" id="filename"></p></details>
 </main>
 <dialog id="detail" aria-labelledby="taskTitle"><header><small>FICHA DE MANTENCIÓN</small><button id="close" aria-label="Cerrar">×</button></header><div id="info"></div></dialog>
-<script src="accesos.js?v=100"></script><script src="dropbox-core.js?v=100"></script><script src="entrada.js?v=100"></script>
-<script src="cronograma-fechas.js?v=020"></script><script src="cronograma.js?v=100"></script>
+<dialog id="execution" aria-labelledby="exec-title">
+  <form id="exec-form">
+    <header><small>REGISTRAR EJECUCIÓN</small><button id="cancel-exec" type="button" aria-label="Cancelar">×</button></header>
+    <h2 id="exec-title"></h2>
+    <p id="exec-meta" class="hint"></p>
+    <dl><dt>Responsable</dt><dd id="exec-person"></dd><dt>Programada</dt><dd id="exec-due"></dd>
+        <dt>Ejecución</dt><dd id="exec-time"></dd></dl>
+    <p class="hint">Se registrará la hora del celular al confirmar.</p>
+    <div class="row"><label for="exec-note">Observaciones (opcional)</label>
+      <button type="button" id="dictate" aria-label="Dictar observaciones" aria-pressed="false">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg>
+      </button>
+    </div>
+    <textarea rows="4" id="exec-note" maxlength="4000" placeholder="¿Qué observaste durante el trabajo?"></textarea>
+    <p class="hint" id="voice-status" role="status"></p>
+    <p id="exec-error" role="alert"></p>
+    <div class="row"><button type="button" id="back-exec">Cancelar</button><button class="execute" id="submit-exec">Confirmar ejecución</button></div>
+    <button id="check-exec" type="button" hidden>Actualizar y revisar la tarea</button>
+  </form>
+</dialog>
+<div id="confirmed" role="status" hidden></div>
+<script src="accesos.js?v=110"></script><script src="dropbox-core.js?v=110"></script><script src="entrada.js?v=110"></script>
+<script src="cronograma-fechas.js?v=110"></script><script src="cronograma.js?v=110"></script>
 </html>

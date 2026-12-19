@@ -5,7 +5,7 @@ window.AccesosTerreno = (() => {
     turnos:['Sin acceso','Lectura'],
     pulse:['Sin acceso','Lectura'],
     programa:['Sin acceso','Lectura','Edición'],
-    cronograma:['Sin acceso','Lectura']
+    cronograma:['Sin acceso','Lectura','Ejecución']
   };
   const estados = ['Pendiente','Activo','Suspendido'];
   function nivel(usuario, modulo) {

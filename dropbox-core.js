@@ -193,6 +193,76 @@ async function readFile(folder,pattern,name,signal) {
 
 const maintenance='/ZALINEL SUITE/data/cronograma';
 const bundleFile=/^cronograma[^/\\]*bundle[^/\\]*\.json$/i;
+// La revisión procede de la misma respuesta que los datos, nunca del listado.
+async function scheduleSnapshot(name){
+  const response=await readFile(maintenance,bundleFile,name);
+  const meta=JSON.parse(response.headers.get('Dropbox-API-Result')||'{}');
+  const text=await response.text();
+  const path=maintenance+'/'+name;
+  const rev=meta.path_lower===path.toLowerCase()?meta.rev:null;
+  return {name,rev,modified:meta.server_modified,text,doc:JSON.parse(text.replace(/^\uFEFF/,''))};
+}
+// Revalidar el permiso por activo justo antes de modificar un cronograma.
+async function executionAccess(){
+  if(moduleKey!=='cronograma'||!active)throw Error('Abre Cronograma desde Inicio.');
+  const {level,usuario}=await checkAccess('cronograma');
+  if(level!=='Ejecución')throw Error('Sin permiso de ejecución.');
+  const doc=await AccesosTerreno.registro(request);
+  const row=doc.usuarios.find(u=>u.id===usuario.id&&u.estado==='Activo');
+  const asset=(await catalogo()).find(a=>AccesosTerreno.same(a.scope,usuario.asset.scope));
+  if(!row||row.credencial?.sal!==usuario.revision||row.nombre!==usuario.nombre||
+     !asset?.allowed.includes('cronograma')||AccesosTerreno.assignments(row)[asset.id]?.cronograma!=='Ejecución')
+    throw Error('El perfil cambió. Actualiza el acceso desde Inicio.');
+  await checkAccess('cronograma');
+  return usuario;
+}
+async function commitSchedule(snapshot,next){
+  const usuario=await executionAccess();
+  const {name,rev,text}=snapshot;
+  const original=JSON.parse(text.replace(/^\uFEFF/,''));
+  const same=c=>AccesosTerreno.same(c,usuario.asset.scope);
+  if([original.cron?.contexto,original.exec?.contexto,next.cron?.contexto,next.exec?.contexto].some(c=>c&&!same(c)))
+    throw Error('El archivo contiene contextos incompatibles.');
+  if(!rev||!bundleFile.test(name)||!same(original.contexto)||!same(next.contexto)||
+     original.record_type!=='zal_cronograma_bundle'||original.record_type!==next.record_type||
+     original.cron.record_id!==next.cron.record_id||next.exec.cronograma_ref!==next.cron.record_id)
+    throw Error('Revisa el activo o actualiza el cronograma. Falta una revisión válida.');
+  const rows=original.exec.ejecuciones,updated=next.exec.ejecuciones,added=updated.at(-1);
+  if(updated.length!==rows.length+1||JSON.stringify(updated.slice(0,-1))!==JSON.stringify(rows)||
+     !added?.ejecucion_id||!same(added.contexto)||added.ejecutado_por!==usuario.nombre||
+     !original.cron.tareas.some(t=>t.id===added.tarea_id&&(!t.contexto||same(t.contexto)))||
+     rows.some(r=>r.ejecucion_id===added.ejecucion_id||(r.tarea_id===added.tarea_id&&r.fecha===added.fecha)))
+    throw Error('Ejecución repetida o historial incompatible.');
+  const before=original.cron.tareas,after=next.cron.tareas;
+  const changed=before.filter((t,i)=>JSON.stringify(t)!==JSON.stringify(after[i]));
+  if(before.length!==after.length||changed.length!==1||changed[0].id!==added.tarea_id||
+     before.some((t,i)=>t.id!==after[i].id)||before.filter(t=>t.id===added.tarea_id).length!==1)
+    throw Error('La ejecución solo puede actualizar una tarea existente.');
+  const task=changed[0];
+  if(task.estado==='cancelado'||task.estado==='realizado'||task.estado==='ejecutado'||task.tipo==='evento-op-suite'||
+     task.operation_event_ref||String(task.origen||'').startsWith('operation_suite_evento_'))
+    throw Error('La tarea no admite ejecución móvil.');
+  const path=maintenance+'/'+name;
+  const body=JSON.stringify(next,null,2);
+  const arg=JSON.stringify({path,mode:{'.tag':'update',update:rev},autorename:false,strict_conflict:true})
+    .replace(/[^\x20-\x7e]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+  const uncertain='Guardado sin confirmar. Actualiza y comprueba el historial antes de reintentar.';
+  let response;
+  try{
+    response=await request('https://content.dropboxapi.com/2/files/upload',{
+      headers:{'Content-Type':'application/octet-stream','Dropbox-API-Arg':arg},body,signal:AbortSignal.timeout(30000)
+    });
+  }catch{throw Error(uncertain)}
+  if(response.status===409)throw Error('Dropbox rechazó el cambio. Actualiza el cronograma y revisa la tarea.');
+  if(!response.ok)throw Error(uncertain);
+  try{
+    const meta=await response.json();
+    if(!meta.rev||meta.path_lower!==path.toLowerCase())throw Error();
+    const confirmed=await scheduleSnapshot(name);
+    if(confirmed.rev!==meta.rev||confirmed.text!==body)throw Error();
+    return confirmed;
+  }catch{throw Error(uncertain)}
+}
 const folder='/ZALINEL SUITE/data/programa';
 const program=/^programa__activo__zh780l-40__\d{4}-\d\d__pedidos\.json$/i;
 const listPrograms=()=>listFiles(folder,/^programa__activo__zh780l-40__\d{4}-\d\d__pedidos[^/\\]*\.json$/i);
@@ -291,7 +361,8 @@ return Object.freeze({
   },
   listPrograms,saveProgram,readProgram:async name=>(await readFile(folder,program,name)).text(),
   listSchedules:()=>listFiles(maintenance,bundleFile),
-  readSchedule:async name=>(await readFile(maintenance,bundleFile,name)).json(),
+  scheduleSnapshot,commitSchedule,
+  readSchedule:async name=>(await scheduleSnapshot(name)).doc,
   listTurns:()=>listFiles(production,turnFile),
   readTurn:async (name,signal)=>(await readFile(production,turnFile,name,signal)).json(),
   listNotes:()=>listFiles(DROPBOX_PATH,noteFile),

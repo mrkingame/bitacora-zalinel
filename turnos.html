@@ -1,124 +1,152 @@
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0e1117">
-<link rel="manifest" href="manifest.json">
-<style>html.verificando body{display:none!important}html.verificando:before{content:"Verificando acceso…";display:block;padding:32px;background:#111722;color:white;font:16px system-ui}</style>
-<script>document.documentElement.classList.add('verificando')</script><title>Turnos | Operation Suite</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html.verificando body{display:none!important}html.verificando:before{content:"Verificando acceso…";display:block;padding:32px;background:#111722;color:white;font:16px system-ui}</style>
+<script>document.documentElement.classList.add('verificando')</script><title>Operation Suite · ZALINEL</title>
 <style>
-*{box-sizing:border-box}
-body{margin:auto;max-width:720px;background:#0e1117;color:#edf2fa;font:16px/1.45 system-ui,sans-serif;padding:16px 14px 48px;color-scheme:dark;overflow-wrap:anywhere}
-header,nav,.row{display:flex;align-items:center;gap:10px}
-header{padding-bottom:14px;border-bottom:2px solid #f0a500}
-header a{margin-left:auto}
-a,summary{color:#ffc34b}
-h1,h2,p{margin:0}
-h1{font-size:19px}
-h2{font-size:22px;margin:16px 0 4px}
-small,.muted,footer{display:block;color:#a6b5c9;font-size:13px}
-nav,section,footer,details{margin-top:16px}
-nav{flex-wrap:wrap}
-button,select{cursor:pointer;font:inherit;color:inherit;background:#1d2535;border:1px solid #37455b;border-radius:7px;padding:9px;min-height:44px}
-select{flex:1;min-width:0}
-button:disabled{opacity:.55}
-button:active,button:hover{border-color:#f0a500}
-.row{width:100%;text-align:left;margin:8px 0;background:#161b24;padding:12px;justify-content:space-between}
-.row:after{content:'›';color:#f0a500;font-size:24px}
-#status{margin:12px 0;color:#b6c7dd}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
-.grid div{padding:10px;border-radius:6px;background:#1d2535;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
-.grid div:first-child,.grid div:nth-child(2){color:#ffbf38}
-summary{cursor:pointer;padding:10px 0;font-weight:600}
-details,.item{border-top:1px solid #2a3347}
-.item{padding:10px 0;white-space:pre-wrap}
-@media(min-width:540px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+*{box-sizing:border-box}body{margin:0;background:#07090c;color:#f5f7fa;font:14px system-ui;font-variant-numeric:tabular-nums;color-scheme:dark}main{max-width:446px;margin:auto;background:#0e1117;min-height:100dvh;padding:16px 16px 94px}header,.line,nav,.period,.rings{display:flex;align-items:center;justify-content:space-between;gap:6px}header{border-bottom:1px solid #30353e;padding-bottom:13px}header img{width:38px}h1{font-size:19px;margin:0 auto 0 3px;color:#ffb622}h1 span{color:white;font-weight:500}small,footer{font-size:12px;color:#a9b5c5}header small{color:#ffc757}button{color:inherit;border:0;background:none;font:inherit;cursor:pointer;padding:0}button:active{opacity:.7}button:focus-visible{outline:2px solid white}.period{background:#1b222d;border-radius:8px;padding:4px;margin-top:16px;gap:1px}.period button{flex:1;font-size:13px;height:36px;border-radius:5px;color:#bac5d6}.period .on{background:#ffb622;color:#111;font-weight:bold}h2{font-size:21px;margin:15px 0 3px}.line{color:#abb8cb;font-size:12px}.rings{margin:15px 0}.dial{width:58%;position:relative;display:grid;place-items:center}.dial svg{width:100%}.dial strong{position:absolute;font-size:21px}.legend{flex:1;display:grid;gap:12px}.legend button{text-align:left;border-left:3px solid var(--c);padding-left:10px}.legend b{display:block;font-size:21px;color:var(--c)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tile{background:#191f29;border:1px solid #272f3b;border-radius:8px;padding:12px;text-align:left;min-width:0}.tile strong{font-size:23px;display:block;margin:4px 0}.tile svg{width:100%;height:34px;display:block}.tile span{color:var(--c);font-size:12px}nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,446px);background:#141922;border-top:1px solid #303946;padding:10px 4px calc(12px + env(safe-area-inset-bottom));gap:0}nav button{display:grid;justify-items:center;gap:5px;font-size:11px;color:#9fabbe;flex:1}nav .on{color:#ffc045}nav svg{width:21px}footer{text-align:center;margin-top:16px}dialog{background:#191f29;color:white;border:1px solid #414b58;border-radius:8px;width:min(92%,400px);padding:18px}dialog::backdrop{background:#000b}dialog button{padding:9px}dialog h2{margin:0}dialog strong{font-size:34px}dialog p{color:#c2ccdb}input{display:block;width:100%;padding:12px;margin:6px 0 16px;background:#10151d;border:1px solid #384257;border-radius:6px}.apply{width:100%;background:#ffb622;color:#111;border-radius:6px;font-weight:bold}.chart{width:100%;margin-top:18px}.row{display:flex;justify-content:space-between;padding:13px 0;width:100%;border-bottom:1px solid #2c3441}#screen{touch-action:pan-y} @media(max-width:355px){main{padding-inline:10px}.legend button{padding-left:5px}.legend b,.tile strong{font-size:18px}.tile{padding:8px}nav button{font-size:10px}.dial strong{font-size:17px}}
+summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px;font-size:13px;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary svg{color:#ffb622;width:18px;flex-shrink:0}
+summary span{flex:1}
+[hidden]{display:none!important}
+#catalog h2{margin:22px 0 4px}
+#refresh,#back,#retry{color:#ffc142;display:flex;align-items:center;gap:6px;min-height:44px}
+#catalog svg,#back svg{width:18px}
+#filters{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:14px 0}
+#filters label{flex:1;min-width:118px;color:#b4c1d4;font-size:12px}
+#filters input,select,#query{display:block;width:100%;min-width:0;max-width:100%;font:inherit;font-size:15px;color:#eef4ff;border-radius:9px;background:#151c27;border:1px solid #303e50;padding:10px;margin:5px 0 0;height:44px}
+#filters button{padding:12px}
+#list{display:grid;gap:8px}
+.record{width:100%;display:grid;grid-template-columns:50px 1fr 18px;align-items:center;gap:12px;text-align:left;padding:12px;background:linear-gradient(110deg,#1b2532,#151b24);border:1px solid #2a3444;border-radius:13px}
+.record:hover{border-color:#ffb622}
+.stamp{display:grid;text-align:center;align-content:center;min-height:52px;border:1px solid #ffb62238;border-radius:10px;background:#ffb6220d;color:#ffc14d;font-weight:700;font-size:20px}
+.stamp small{color:#ffc14d;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.record strong{font-size:15px}.record small,.record b{display:block;overflow-wrap:anywhere}
+.record b{font-size:13px;color:#62dec0;margin-top:4px}
+.record svg{color:#ffb622}
+#list h3{color:#a9b5c5;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;margin:14px 0 2px}
+#loading,#info{line-height:1.55;color:#afbdd0;font-size:13px}
+#picked{font-size:16px;color:#ffc14d}
+#report{margin-top:14px;padding:12px;border:1px solid #303c50;border-radius:12px;background:#151b24;overflow-wrap:anywhere}
+#report .item{padding:9px;white-space:pre-line;border-top:1px solid #293444}
+#report .grid div{display:grid;gap:5px}
+#report summary{color:#ffc14d;padding-left:0}
+#report h2{font-size:16px}
 </style>
-</head>
-<body>
-<header><img width="42" height="42" src="icon-192.png" alt="ZALINEL">
-<div><h1>Operation Suite</h1><small>Turnos · Solo lectura</small></div><a href="./">Inicio</a></header>
-<main>
-<div id="browser">
-<nav><select id="month" aria-label="Mes del turno"><option value="">Todos los meses</option></select>
-<button id="reload">Actualizar</button></nav>
-<p id="status" role="status"></p>
+<main><header><img src="icon-192.png" alt=""><h1>Operation <span>Suite</span></h1><a href="./" style="color:#ffb622">Inicio</a></header>
+<section id="catalog">
+<div class="line"><h2>Turnos</h2><button id="refresh"><i data-lucide="refresh-cw"></i>Actualizar</button></div>
+<small>Quipasur · ZH780L-40</small>
+<div class="period" id="modes"></div>
+<input type="search" id="query" placeholder="Buscar por fecha, turno o formato" aria-label="Buscar turno">
+<form id="filters" hidden>
+<label id="since">Desde<input type="date" id="from"></label>
+<label id="until">Hasta<input type="date" id="to"></label>
+<label id="selectLabel"><span id="kind"></span><select id="period"></select></label>
+<button class="apply" id="apply">Ver indicadores</button>
+</form>
+</section>
+<button id="back" hidden><i data-lucide="arrow-left"></i>Volver a turnos</button>
+<p id="loading" role="status">Consultando Dropbox…</p><button id="retry" hidden>Reintentar</button>
 <div id="list"></div>
-</div>
-<div id="viewer" hidden>
-<nav><button id="back">‹ Turnos</button><button id="retry">Volver a leer</button></nav>
-<article id="report" aria-live="polite"></article>
-</div>
-</main>
-<script src="accesos.js?v=43"></script><script src="dropbox-core.js?v=43"></script><script src="entrada.js?v=43"></script>
-<script>
-const byId = id => document.getElementById(id);
-const db = window.ZalinelDropbox;
-const month = byId('month'), list = byId('list'), report = byId('report');
-let rows = [], selected, sequence = 0, scrollPosition = 0;
-function add(parent,tag,text,cls) {
-  const el = document.createElement(tag);
-  if (cls) el.className = cls;
-  if (text != null) el.textContent = text;
-  parent.append(el);
-  return el;
+<section id="viewer" hidden><strong id="picked"></strong><p id="info"></p><div id="screen"></div>
+<footer>Dropbox · Solo lectura</footer><nav id="tabs"></nav></section></main>
+<dialog id="modal"></dialog><script src="lucide.js"></script><script src="gateway-core.js"></script><script src="operation-programa.js"></script><script src="program-compliance.js"></script><script src="accesos.js?v=43"></script><script src="dropbox-core.js?v=fusion"></script><script src="entrada.js?v=43"></script><script src="program-data.js?v=principal1"></script><script>
+const $=id=>document.getElementById(id), modal=$('modal'), panel=$('screen');
+const views=['Resumen','Producción','Eficiencia','Tiempo','Tendencia'],icons=['activity','factory','gauge','timer','chart-no-axes-combined'];
+const amber='#ffb622',mint='#39e3ad',blue='#50caff',red='#ff8177';
+const metrics=[
+['Cumplimiento','%',amber,'Mangas cumplidas por día y formato respecto del programa.'],
+['Eficiencia','%',mint,'Kilos fabricados respecto de la mezcla utilizada.'],
+['Tiempo neto','%',blue,'Minutos netos respecto de la ventana bruta.'],
+['Fabricado','kg',amber,'Masa fabricada en el periodo.'],
+['Mangas','',blue,'Total de mangas fabricadas.'],
+['Scrap','%',red,'Kilos de scrap respecto de fabricado más scrap.'],
+['Detenciones','min',red,'Tiempo acumulado en detenciones.'],
+['Programadas','un.',mint,'Mangas solicitadas por día y formato.'],
+['Mezcla','kg',blue,'Mezcla total utilizada.'],
+['Scrap','kg',red,'Masa descartada.'],
+['Pausas','min',amber,'Tiempo acumulado de pausas.'],
+['Operación','min',mint,'Tiempo neto de operación.'],
+['Ventana','min',blue,'Duración bruta del periodo.'],
+['Peso medio','kg',mint,'Kilos fabricados por manga.']];
+const C=ZalinelProgramCompliance;
+let days=[],programs=[],missing=new Set(),from,to;
+const iso=d=>d.toLocaleDateString('sv-SE'),date=d=>d.toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'2-digit'}),fmt=n=>n.toLocaleString('es-CL',{maximumFractionDigits:1});
+function calc(set,lo,hi){
+ if(!set.length)return Array(14).fill(null);
+ const total=k=>set.every(d=>Number.isFinite(d[k]))?set.reduce((a,d)=>a+d[k],0):null;
+ const kg=total('kg'),mix=total('mix'),scrap=total('scrap'),w=total('window'),net=total('net'),units=total('units');
+ lo=lo||set.at(-1).key;hi=hi||set[0].key;
+ const dates=[];
+ for(let d=lo;d<=hi;d=G.shift(d,1))dates.push(d);
+ const valid=!(set.length===1&&!mode&&rows.filter(r=>r.key===lo).length>1)&&!dates.some(d=>missing.has(d.slice(0,7))) && !days.some(d=>dates.includes(d.key)&&!set.includes(d));
+ const plan=valid?C.calculate(programs,set.map(d=>d.actual),{dates,today,contexto:ctx}):null;
+ return [plan?.percent??null,mix&&kg!=null?100*kg/mix:null,w&&net!=null?100*net/w:null,kg,units,
+ kg!=null&&scrap!=null&&kg+scrap?100*scrap/(kg+scrap):null,total('stop'),plan?.solicitadas||null,mix,scrap,total('pause'),net,w,kg!=null&&units?kg/units:null]
 }
-function errorMessage(e) {
-  if (e.name==='SyntaxError') return 'El archivo contiene datos inválidos.';
-  return e.name==='Error' ? e.message : 'No se pudo leer el turno. Revisa tu conexión y reintenta.';
+let view=0,mode=0,active=3,now,series,seriesMetrics,range;
+function value(i,n=now[i]){return n==null?'—':fmt(n)+' '+metrics[i][1]}
+function chart(i,big=false){
+ if(series.length<2)return '';
+ const vals=seriesMetrics.map(metrics=>metrics[i]),lo=Math.min(...vals),hi=Math.max(...vals),h=big?116:30;
+ if(vals.length<2||vals.includes(null))return '<small style="display:block">Sin serie completa</small>';
+ const points=vals.map((v,k)=>[4+292*k/(vals.length-1),h-4-(h-8)*(v-lo)/(hi-lo||1)]);
+ const c=metrics[i][2];
+ return '<svg class="'+(big?'chart':'')+'" viewBox="0 0 300 '+h+'" preserveAspectRatio="none" aria-hidden="true"><polygon points="4,'+h+' '+points.join(' ')+' 296,'+h+'" fill="'+c+'" opacity=".09"/><polyline points="'+points.join(' ')+'" stroke="'+c+'" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"/><circle cx="296" cy="'+points.at(-1)[1]+'" r="3" fill="'+c+'"/></svg>'
 }
-function dateLabel(date) { return date.split('-').reverse().join('/'); }
-function describe(file) {
-  // Los históricos migrados comienzan con la fecha de exportación.
-  const match = file.name.match(/_(\d{4})_(\d\d)_(\d\d)_t(\d+)(?:_(.*))?\.json$/i);
-  if (!match) return {...file,date:'',label:file.name,sub:'Fecha por verificar'};
-  const [,year,m,d,shift,extra=''] = match;
-  const date = [year,m,d].join('-');
-  return {...file,date,label:dateLabel(date)+' · Turno '+shift,sub:extra.replaceAll('_',' ').replace('sin-produccion','Sin producción')};
+function tile(i){let m=metrics[i];return '<button class="tile" onclick="detail('+i+')" style="--c:'+m[2]+'"><small>'+m[0]+'</small><strong>'+value(i)+'</strong>'+chart(i)+'</button>'}
+function rings(ids){
+ let arcs='',legend='';
+ ids.forEach((i,j)=>{
+ const m=metrics[i],r=101-j*18;
+ arcs+='<circle cx="110" cy="110" r="'+r+'" stroke="'+m[2]+'" opacity=".14"/><circle cx="110" cy="110" r="'+r+'" stroke="'+m[2]+'" stroke-linecap="round" pathLength="100" stroke-dasharray="'+Math.min(100,now[i])+' 100"/>';
+ legend+='<button style="--c:'+m[2]+'" onclick="detail('+i+')"><small>'+m[0]+'</small><b>'+value(i)+'</b></button>'
+ });
+ return '<div class="rings"><button class="dial" onclick="detail('+ids[0]+')"><svg viewBox="0 0 220 220"><g transform="rotate(-90 110 110)" fill="none" stroke-width="14">'+arcs+'</g></svg><strong>'+value(ids[0])+'</strong></button><div class="legend">'+legend+'</div></div>'
 }
-function showList() {
-  list.replaceChildren();
-  const visible = rows.filter(row=>row.date.startsWith(month.value));
-  byId('status').textContent = visible.length ? visible.length+' archivos de turno en Dropbox' : 'Sin turnos disponibles.';
-  for (const row of visible) {
-    const button = add(list,'button',null,'row');
-    const label = add(button,'span',row.label);
-    add(label,'small',row.sub);
-    if (row.duplicate) add(label,'small',row.name);
-    button.onclick = ()=>{
-      scrollPosition = window.scrollY;
-      history.pushState({detail:true},'','#turno');
-      openTurn(row);
-    };
-  }
+function trend(i){if(series.length<2)return '<p>Selecciona un periodo con varios turnos para comparar.</p>';return chart(i,true)+'<div class="line"><span>'+date(series[0].date)+'</span><span>Por turno</span><span>'+date(series.at(-1).date)+'</span></div>'}
+
+
+function render(){
+ const current=days[0];
+ now=calc(days,from,to);
+ series=days.slice().reverse();
+ seriesMetrics??=series.length>1?series.map(d=>calc([d])):[];
+ range=mode?labelDate(from)+' – '+labelDate(to):date(current.date)+' · T'+current.shift;
+ $('tabs').innerHTML=views.slice(0,series.length>1?5:4).map((v,i)=>'<button class="'+(view===i?'on':'')+'" onclick="go('+i+')"><i data-lucide="'+icons[i]+'"></i>'+v+'</button>').join('');
+ let header='<h2>'+views[view]+'</h2>';
+ if(!series.length){panel.innerHTML=header+"<p>Sin turnos en el periodo.</p>";lucide.createIcons();return}
+ if(view===4){
+ panel.innerHTML=header+'<h2><button onclick="detail('+active+')">'+metrics[active][0]+' · '+value(active)+'</button></h2>'+trend(active)+metrics.map((m,i)=>'<button class="row" style="color:'+(active===i?amber:'inherit')+'" onclick="active='+i+';render()">'+m[0]+' '+m[1]+'<b>'+value(i)+'</b></button>').join('');
+ }else{
+ const ids=[[0,1,2],[0],[1],[2]][view],tiles=[[3,4,5,6],[3,7,4,13],[8,3,9,5],[12,11,10,6]][view];
+ panel.innerHTML=header+rings(ids)+'<div class="grid">'+tiles.map(tile).join('')+'</div>'
+ }
+ if(view===0&&!mode&&reports)appendReport();
+ const note=days[0].nota_turno?.trim();
+ if(view===0 && mode===0 && note){
+   const section=document.createElement('section');
+   section.className='shift-note';
+   section.innerHTML='<h3><i data-lucide="notebook-pen"></i>Nota de turno</h3><p></p>';
+   section.querySelector('p').textContent=note;
+   panel.append(section);
+ }
+ lucide.createIcons()
 }
-async function load() {
-  const previous = month.value;
-  month.disabled = byId('reload').disabled = true;
-  list.replaceChildren();
-  byId('status').textContent = 'Consultando Dropbox…';
-  try {
-    if (!db?.hasSession()) throw new Error('Enlaza Dropbox desde Inicio para consultar los turnos.');
-    rows = (await db.listTurns()).map(describe).sort((a,b)=>
-      b.date.localeCompare(a.date) || b.modified.localeCompare(a.modified));
-    const counts = new Map();
-    for (const row of rows) counts.set(row.label,(counts.get(row.label)||0)+1);
-    for (const row of rows) row.duplicate = counts.get(row.label)>1;
-    month.length = 1;
-    const months = new Set(rows.filter(r=>r.date).map(r=>r.date.slice(0,7)));
-    for (const key of months) month.add(new Option(new Date(key+'-01T12:00').toLocaleDateString('es-CL',{month:'long',year:'numeric'}),key));
-    month.value = months.has(previous) ? previous : '';
-    showList();
-    month.disabled = false;
-  } catch(e) { byId('status').textContent = errorMessage(e); }
-  finally { byId('reload').disabled = false; }
+function go(i){view=i;render();window.scrollTo(0,0)}
+function openModal(title,html){modal.innerHTML='<div class="line"><h2>'+title+'</h2><button aria-label="Cerrar" onclick="modal.close()"><i data-lucide="x"></i></button></div>'+html;lucide.createIcons();modal.showModal()}
+
+function detail(i){
+ const evolution=series.length>1?trend(i)+'<button class="apply" onclick="modal.close();active='+i+';go(4)">Ver tendencia</button>':'';
+ openModal(metrics[i][0],'<small>'+range+'</small><br><strong style="color:'+metrics[i][2]+'">'+value(i)+'</strong><p>'+metrics[i][3]+'</p>'+evolution);
 }
+let touch;
+panel.ontouchstart=e=>touch=e.touches[0];
+panel.ontouchend=e=>{if(!touch)return;let t=e.changedTouches[0],dx=t.clientX-touch.clientX;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(t.clientY-touch.clientY)*1.5)go((view+(dx<0?1:-1)+$("tabs").childElementCount)%$("tabs").childElementCount);touch=null};
 function number(value,unit='') {
   if (value==null || value==='' || !Number.isFinite(Number(value))) return '–';
   return Number(value).toLocaleString('es-CL',{maximumFractionDigits:3})+unit;
 }
-function render(doc,row) {
+function renderReport(doc,row,report) {
   const p=doc?.payload;
   if (doc?.record_type!=='produccion_turno' || !p?.resumen || !/^\d{4}-\d\d-\d\d$/.test(p.fecha))
     throw new Error('El archivo no contiene un turno válido.');
@@ -126,9 +154,9 @@ function render(doc,row) {
   const asset=ctx ? ctx.activo_id || ctx.proceso_id || ctx.area_id || ctx.planta_id || ctx.cliente_id : 'ZH780L-40';
   const r=p.resumen, t=p.ventana_operativa || {}, c=p.captura || {};
   report.replaceChildren();
-  add(report,'h2',dateLabel(p.fecha)+' · Turno '+(p.turno??'–'));
+  add(report,'h2',labelDate(p.fecha)+' · Turno '+(p.turno??'–'));
   add(report,'p',[ctx?.cliente_id || (!ctx && 'Quipasur'),asset,p.tipo_turno,doc.estado].filter(Boolean).join(' · '),'muted');
-  if (row.date && row.date!==p.fecha) add(report,'p','La fecha del registro difiere del nombre del archivo.');
+  if (row.key && row.key!==p.fecha) add(report,'p','La fecha del registro difiere del nombre del archivo.');
   if (p.sin_produccion_mangas) add(report,'strong','Sin producción de mangas');
   const grid=add(report,'div',null,'grid');
   for (const [label,value] of [
@@ -150,41 +178,216 @@ function render(doc,row) {
     add(panel,'summary',title+' ('+items.length+')');
     for(const item of items) add(panel,'div',describe(item),'item');
   }
-  if (p.nota_turno) group('Nota del turno',[p.nota_turno],String,true);
+  if (!pulse&&p.nota_turno) group('Nota del turno',[p.nota_turno],String,true);
   group('Formatos',p.segmentos,s=>[s.tipo,number(s.resumen?.total_mangas,' mangas'),number(s.resumen?.kg_fabricado,' kg')].join(' · '),true);
   group('Eventos',p.eventos,e=>[[e.inicio_str,e.fin_str,e.tipo,number(e.duracion_min,' min')].filter(Boolean).join(' · '),e.obs,e.obs_cierre].filter(Boolean).join('\n'));
   group('Lotes',p.lotes,l=>['Lote '+l.lote_id,l.tipo,number(l.kg_real,' kg'),l.observacion].filter(Boolean).join(' · '));
   group('Pallets',p.pallets,a=>['Pallet '+a.pallet_id,number(a.mangas,' mangas'),number(a.kg,' kg'),a.estado].filter(Boolean).join(' · '));
   add(report,'footer',row.name);
 }
-async function openTurn(row) {
-  const id=++sequence;
-  selected=row;
-  byId('browser').hidden=true;
-  byId('viewer').hidden=false;
-  byId('retry').disabled=true;
-  report.textContent='Leyendo turno…';
-  window.scrollTo(0,0);
-  try {
-    const doc=await db.readTurn(row.name);
-    if (sequence===id) render(doc,row);
-  } catch(e) { if(sequence===id) report.textContent=errorMessage(e); }
-  finally { if(sequence===id) byId('retry').disabled=false; }
+const access=AccesosTerreno.sesion();
+const canRead=key=>AccesosTerreno.nivel(access,key)==='Lectura';
+const pulse=canRead('pulse'),reports=canRead('turnos');
+let rows=[],filter=0,job=0,scrollYList=0,retry,controller;
+const cache=new Map();
+const labelDate=k=>k.split('-').reverse().join('/');
+function describe(file){
+ const m=file.name.match(/_(\d{4})_(\d\d)_(\d\d)_t(\d+)(?:_(.*))?\.json$/i);
+ if(!m)return {...file,key:'',shift:'?',sub:file.name};
+ const key=m.slice(1,4).join('-');
+ try{G.shift(key,0)}catch{return {...file,key:'',shift:'?',sub:file.name}}
+ const sub=(m[5]||'').replaceAll('_',' ').replace(/sin-produccion/i,'Sin producción').replace(/\bcompleto\b/i,'Completo').replace(/\b(\d{3})\b/g,'QTP$1');
+ return {...file,key,shift:m[4],sub};
 }
-window.onpopstate=()=>{
-  if (location.hash==='#turno' && selected) return openTurn(selected);
-  sequence++;
-  report.replaceChildren();
-  byId('viewer').hidden=true;
-  byId('browser').hidden=false;
-  window.scrollTo(0,scrollPosition);
+function add(parent,tag,text,cls){
+ const el=document.createElement(tag);
+ if(cls)el.className=cls;
+ if(text!=null)el.textContent=text;
+ parent.append(el);return el;
+}
+function visibleRows(){
+ if(!filter){
+  const q=$('query').value.trim().toLowerCase();
+  return rows.filter(r=>[r.key,labelDate(r.key),labelDate(r.key).replaceAll('/','-'),'turno '+r.shift,'t'+r.shift,r.sub].join(' ').toLowerCase().includes(q));
+ }
+ return rows.filter(r=>r.key&&(filter===1?r.key>=$('from').value&&r.key<=$('to').value:r.key.startsWith($('period').value)));
+}
+function showList(){
+ const list=$('list'),matches=visibleRows();
+ list.replaceChildren();
+ $('loading').textContent=matches.length?matches.length+(matches.length===1?' turno':' turnos')+' · Toca uno para abrirlo':'Sin turnos para esta selección.';
+ $('apply').disabled=!matches.length;
+ let group='';
+ for(const row of matches){
+  const month=row.key.slice(0,7)||'unknown';
+  if(month!==group){
+   group=month;
+   add(list,'h3',row.key?new Date(row.key+'T12:00').toLocaleDateString('es-CL',{month:'long',year:'numeric'}):'Fecha por verificar');
+  }
+  const btn=add(list,'button',null,'record');
+  const stamp=add(btn,'span',row.key.slice(-2)||'—','stamp');
+  if(row.key)add(stamp,'small',new Date(row.key+'T12:00').toLocaleDateString('es-CL',{weekday:'short'}));
+  const body=add(btn,'span');
+  add(body,'strong','Turno '+row.shift);
+  add(body,'b',row.sub||'Ver detalle');
+  if(row.duplicate)add(body,'small',row.name);
+  add(btn,'i').dataset.lucide='chevron-right';
+  btn.onclick=()=>openSelection([row]);
+ }
+ lucide.createIcons();
+}
+function choose(i){
+ filter=i;
+ $('query').hidden=!!i;$('filters').hidden=!i;
+ $('since').hidden=$('until').hidden=i!==1;
+ $('from').disabled=$('to').disabled=i!==1;
+ $('selectLabel').hidden=i<2;
+ $('kind').textContent=i===2?'Mes':'Año';
+ $('period').replaceChildren();
+ if(i>=2){
+  for(const k of new Set(rows.filter(r=>r.key).map(r=>r.key.slice(0,i===2?7:4)))){
+   $('period').add(new Option(i===2?new Date(k+'-01T12:00').toLocaleDateString('es-CL',{month:'long',year:'numeric'}):k,k));
+  }
+ }
+ [...$('modes').children].forEach((b,j)=>b.classList.toggle('on',j===i));
+ showList();
+}
+async function load(){
+ $('refresh').disabled=true;$('loading').textContent='Consultando Dropbox…';
+ $('retry').hidden=true;
+ try{
+  const files=await db.listTurns();
+  rows=files.map(describe).sort((a,b)=>b.key.localeCompare(a.key)||Number(b.shift)-Number(a.shift)||b.modified.localeCompare(a.modified));
+  const counts=new Map();
+  for(const r of rows)counts.set(r.key+r.shift,(counts.get(r.key+r.shift)||0)+1);
+  for(const r of rows)r.duplicate=counts.get(r.key+r.shift)>1;
+  const latest=rows[0]?.key||today;
+  const first=rows.filter(r=>r.key).at(-1)?.key||latest;
+  $('to').max=$('from').max=latest;$('to').min=$('from').min=first;
+  $('to').value=latest;$('from').value=[first,G.shift(latest,-6)].sort().at(-1);
+  cache.clear();choose(filter);
+ }catch(e){$('loading').textContent=e.message;$('retry').hidden=false;retry=load}
+ finally{$('refresh').disabled=false}
+}
+function back(){
+ ++job;controller?.abort();modal.close();
+ $('catalog').hidden=$('list').hidden=false;
+ $('viewer').hidden=$('back').hidden=$('retry').hidden=true;
+ showList();window.scrollTo(0,scrollYList);
+}
+$('back').onclick=()=>history.back();
+window.onpopstate=back;
+$('retry').onclick=()=>retry();
+$('query').oninput=showList;
+$('filters').onchange=showList;
+$('filters').onsubmit=e=>{
+ e.preventDefault();
+ let a=$('from').value,b=$('to').value;
+ if(filter===2){a=$('period').value+'-01';b=G.shift(G.shift(a,31).slice(0,7)+'-01',-1)}
+ if(filter===3){a=$('period').value+'-01-01';b=$('period').value+'-12-31'}
+ if(!a||!b||a>b||a.length!==10||b.length!==10){$('loading').textContent='Revisa el rango de fechas.';return}
+ const batch=visibleRows();
+ if(batch.length)openSelection(batch,a,b);
 };
-byId('back').onclick=()=>history.back();
-byId('retry').onclick=()=>openTurn(selected);
-byId('reload').onclick=load;
-month.onchange=showList;
-if (location.hash) history.replaceState(null,'',location.pathname);
-entrarTerreno('turnos',()=>{load()});
-</script>
-</body>
-</html>
+$('refresh').onclick=load;
+async function readRow(file,signal){
+ if(cache.has(file.name))return cache.get(file.name);
+ const doc=await db.readTurn(file.name,AbortSignal.any([signal,AbortSignal.timeout(30000)]));
+ if(!pulse){
+   if(doc.record_type!=='produccion_turno'||!doc.payload?.resumen)throw Error('El archivo no contiene un turno válido.');
+   const p=doc.payload;
+   G.shift(p.fecha,0);
+   return {doc,result:{key:p.fecha,shift:p.turno,format:p.tipo_turno||'Turno',units:p.resumen.total_mangas}};
+ }
+ const actual=C.normalize(doc,file.name,Date.parse(file.modified));
+ if(!actual||!G.sameContext(ctx,actual.contexto))throw Error('El registro no corresponde al activo.');
+ const p=doc.payload,r=p.resumen,t=p.ventana_operativa||{};
+ G.shift(p.fecha,0);
+ const shift=String(p.turno||'').replace(/[^0-9A-Za-z]/g,'');
+ const format=actual.types.map(f=>String(f.tipo).replace(/[^0-9-]/g,'')).join('/')||'Sin producción';
+ const result={actual,key:p.fecha,date:new Date(p.fecha+'T12:00'),shift,format,units:Number(r.total_mangas),kg:r.kg_fabricado,mix:r.kg_mezcla,scrap:r.kg_scrap,net:t.neto_min,window:t.bruto_min,pause:t.pausas_min,stop:t.detenciones_min,nota_turno:String(p.nota_turno||'')};
+ return {doc,result};
+}
+let selected;
+async function openSelection(batch,a,b){
+ const id=++job;
+ controller?.abort();controller=new AbortController();
+ const signal=controller.signal;
+ if(!$('catalog').hidden){
+   scrollYList=window.scrollY;
+   history.pushState({detail:true},'','#turno');
+ }
+ $('catalog').hidden=$('list').hidden=$('viewer').hidden=$('retry').hidden=true;
+ $('back').hidden=false;
+ window.scrollTo(0,0);
+ retry=()=>openSelection(batch,a,b);
+ try{
+   const collected=[];
+   let failed=0,skipped=0;
+   for(let i=0;i<batch.length;i+=4){
+     if(id!==job)return;
+     $('loading').textContent=a?'Leyendo turnos · '+i+' / '+batch.length:'Abriendo turno…';
+     await Promise.all(batch.slice(i,i+4).map(async file=>{
+       try{
+         const item=await readRow(file,signal);
+         if(id!==job)return;
+         if(a&&(item.result.key<a||item.result.key>b)){skipped++;return}
+         if(!a){
+           selected={doc:item.doc,row:file};
+           if(cache.size>=8)cache.delete(cache.keys().next().value);
+           cache.set(file.name,item);
+         }
+         collected.push(item.result);
+       }catch(e){if(!a)throw e;failed++}
+     }));
+   }
+   if(id!==job)return;
+   if(failed)throw Error('No se pudieron leer '+failed+' de '+batch.length+' turnos. Reintenta para obtener el resumen completo.');
+   if(!collected.length)throw Error('Sin turnos válidos en el periodo elegido.');
+   const unique=pulse?new Set(C.dedupe(collected.map(d=>d.actual))):null;
+   const data=collected.filter(d=>!unique||unique.has(d.actual)).sort((x,y)=>y.key.localeCompare(x.key)||y.shift.localeCompare(x.shift));
+   const plans=[],unavailable=new Set();
+   if(pulse){
+     const months=new Set(data.map(d=>d.key.slice(0,7)));
+     if(a)for(let k=a;k<=b;k=G.shift(k.slice(0,7)+'-01',31).slice(0,7)+'-01')months.add(k.slice(0,7));
+     $('loading').textContent='Consultando programa…';
+     const files=await db.listPrograms().catch(()=>null);
+     for(const month of months){
+       if(id!==job)return;
+       try{
+         if(!files)throw Error();
+         const snap=await getProgram(files,month);
+         if(snap.blocked)unavailable.add(month);else plans.push(snap.doc);
+       }catch{unavailable.add(month)}
+     }
+   }
+   if(id!==job)return;
+   seriesMetrics=null;days=data;programs=plans;missing=unavailable;mode=a?1:0;view=0;from=a;to=b;
+   $('loading').textContent='';
+   $('picked').textContent=a?labelDate(a)+' – '+labelDate(b):'Turno '+days[0].shift+' · '+labelDate(days[0].key);
+   $('info').textContent=(a?days.length+' turnos':(days[0].format.match(/^\d/)?'QTP':'')+days[0].format+' · '+days[0].units+' mangas')+
+     (missing.size?' · Programa sin verificar':'')+(skipped?' · '+skipped+' fechas fuera del periodo':'');
+   $('viewer').hidden=false;
+   $('tabs').hidden=!pulse;
+   if(pulse)render();
+   else{panel.replaceChildren();appendReport(true)}
+   lucide.createIcons();
+ }catch(e){
+   if(id!==job)return;
+   $('loading').textContent=e.name==='Error'?e.message:'No se pudo abrir la selección. Revisa tu conexión.';
+   $('retry').hidden=false;
+ }
+}
+function appendReport(open=false){
+ const details=add(panel,'details',null,'report');
+ details.id='report';details.open=open;
+ add(details,'summary','Ficha de operación');
+ renderReport(selected.doc,selected.row,add(details,'div'));
+}
+entrarTerreno(reports?'turnos':'pulse',()=>{
+ $('modes').hidden=!pulse;
+ ['Turnos','Rango','Mes','Año'].forEach((label,i)=>add($('modes'),'button',label).onclick=()=>choose(i));
+ if(location.hash)history.replaceState(null,'',location.pathname);
+ lucide.createIcons();load();
+});
+</script></html>

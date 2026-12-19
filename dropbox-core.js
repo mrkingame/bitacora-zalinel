@@ -277,7 +277,7 @@ return Object.freeze({
   checkAccess, registro:()=>AccesosTerreno.registro(request),
   listPrograms,saveProgram,readProgram:async name=>(await readFile(folder,program,name)).text(),
   listTurns:()=>listFiles(production,turnFile),
-  readTurn:async name=>(await readFile(production,turnFile,name)).json(),
+  readTurn:async (name,signal)=>(await readFile(production,turnFile,name,signal)).json(),
   listNotes:()=>listFiles(DROPBOX_PATH,noteFile),
   readNote:async (name,signal)=>(await readFile(DROPBOX_PATH,noteFile,name,signal)).text(),
   hasSession:isDropboxLinked, link:startDropboxAuth, finishLink,

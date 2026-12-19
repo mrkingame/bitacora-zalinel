@@ -42,9 +42,8 @@ Si Dropbox no confirma la subida, la nota queda pendiente para reintentar.
 
 ## Pulse y Programa
 
-Pulse consulta turnos ZH780L-40 por tandas, con fechas de los JSON y periodos
-de calendario terminados en el ultimo turno cargado. El cumplimiento usa el
-programa diario por formato. Los meses con conflicto no aportan metas.
+Operation Suite integra Pulse. El listado usa metadatos de Dropbox. La selección individual consulta un turno y el programa del mes. Los filtros por nombre usan la fecha de turno al final del archivo. Ver indicadores descarga solo candidatos del periodo y valida fechas del JSON. Actualizar limpia la caché en memoria.
+Los permisos turnos (ficha) y pulse (indicadores) se conservan de forma independiente. pulse.html redirige al visor unificado.
 
 Programa lee y guarda en data/programa, usando el contrato mensual de
 Operation Suite. Una tanda debe corresponder a un solo mes. Valida la

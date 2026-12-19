@@ -689,6 +689,7 @@ window.addEventListener('beforeunload', (e) => {
 const STORAGE_KEY = 'zalinel_bitacora_v39';
 const JORNADA_KEY = 'zalinel_jornada_v1';
 const RESPONSABLE_KEY = 'zalinel_bitacora_responsable_v1';
+let responsableAnterior = '';
 const DEFAULT_EQUIPO = 'Taller productivo ZH780L-40';
 let notas         = [];
 let capturaFotos  = [];
@@ -1146,6 +1147,7 @@ function guardarNota() {
   if(incidenteData && !texto) texto = 'Registro de seguridad';
   const now  = new Date();
   const nota = {
+    responsable: jornada.responsable,
     id:      now.getTime(),
     fecha:   isoDate(now),
     hora:    `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`,
@@ -1455,6 +1457,8 @@ function loadJornada() {
     const responsable = localStorage.getItem(noteKey(RESPONSABLE_KEY));
     if (responsable !== null) jornada.responsable = responsable;
   } catch(e) {}
+  responsableAnterior = jornada.responsable || jornada.operador || '';
+  jornada.responsable = noteOwner.nombre?.trim() || noteOwner.usuario;
   syncJornadaAuto();
 }
 
@@ -1473,6 +1477,7 @@ function buildExportHTMLDocument(exportNotes, filename, now) {
   };
 
   const notasHTML = exportNotes.map(n => {
+    const autor = n.responsable || responsableAnterior || jornada.responsable;
     const color = tipoColors[n.tipo] || '#aaa';
     const esSeguridad = n.tipo === 'SEGURIDAD' || !!n.incidente;
     const fotosH = (n.fotos || []).map(f =>
@@ -1499,7 +1504,7 @@ function buildExportHTMLDocument(exportNotes, filename, now) {
       <div style="padding:${esSeguridad?'9px 12px':'7px 12px'};display:flex;align-items:center;gap:8px;background:${esSeguridad?'#2a1111':'#fafafa'};border-bottom:1px solid ${esSeguridad?'#e03b3b':'#eee'};">
         <span style="font-family:monospace;font-size:${esSeguridad?'11px':'10px'};font-weight:800;background:${esSeguridad?'#e03b3b':color+'20'};color:${esSeguridad?'#fff':color};border-radius:3px;padding:3px 8px;">${esSeguridad?'⚠ SEGURIDAD':n.tipo}</span>
         <span style="font-family:monospace;font-size:10px;color:${esSeguridad?'#f0b4b4':'#aaa'};">${n.hora}</span>
-        ${(jornada.responsable || jornada.operador) ? `<span style="font-family:monospace;font-size:9px;color:#7a8ba0;padding:2px 8px;border:1px solid #2a3347;border-radius:999px;background:rgba(59,155,191,.10);" data-autor="${esc(jornada.responsable || jornada.operador)}">${esc(jornada.responsable || jornada.operador)}</span>` : ''}
+        ${(autor) ? `<span style="font-family:monospace;font-size:9px;color:#7a8ba0;padding:2px 8px;border:1px solid #2a3347;border-radius:999px;background:rgba(59,155,191,.10);" data-autor="${esc(autor)}">${esc(autor)}</span>` : ''}
         ${n.impacto ? `<span style="font-family:monospace;font-size:9px;background:#f0f0f0;border-radius:20px;padding:2px 8px;margin-left:auto;">${n.impacto}</span>` : '<span style="margin-left:auto"></span>'}
         ${n.criticidad ? `<span style="font-family:monospace;font-size:9px;border-radius:20px;padding:2px 8px;border:1px solid;${n.criticidad==='BAJA'?'color:#3bbf7a;border-color:#3bbf7a40;background:rgba(59,191,122,.12);':n.criticidad==='MEDIA'?'color:#f0a500;border-color:#f0a50040;background:rgba(240,165,0,.12);':n.criticidad==='ALTA'?'color:#e07040;border-color:#e0704040;background:rgba(224,112,64,.12);':'color:#b91c1c;border-color:#e03b3b40;background:rgba(224,59,59,.10);'}">${n.criticidad}</span>` : ''}
       </div>

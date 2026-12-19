@@ -179,11 +179,6 @@ h1{
         </div>
         <div class="module-arrow" aria-hidden="true">›</div>
       </a>
-      <a class="module-card" href="pulse.html" style="border-left-color:#39e3ad">
-        <div class="module-icon" style="color:#39e3ad;background:#163330;border-color:#29625b"><i data-lucide="activity"></i></div>
-        <div><div class="module-label">ZALINEL Pulse</div><div class="module-copy">Indicadores y tendencias por turno</div></div>
-        <div class="module-arrow">›</div>
-      </a>
       <a class="module-card" href="programa.html" style="border-left-color:#ff9666">
         <div class="module-icon" style="color:#ff9666;background:#342621;border-color:#734631"><i data-lucide="calendar-days"></i></div>
         <div><div class="module-label">Programa</div><div class="module-copy">Pedidos del día y de la semana</div></div>
@@ -304,9 +299,11 @@ function display(user,message=''){
   feedback.textContent=message||(user?user.nombre+' · '+user.usuario:'');
   if(!user)return;
   for(const card of grid.children){
-    const level=A.nivel(user,card.getAttribute('href').split('.')[0]);
+    const key=card.getAttribute('href').split('.')[0];
+    const level=key==='turnos'&&A.nivel(user,'pulse')==='Lectura'?'Lectura':A.nivel(user,key);
     card.hidden=level==='Sin acceso';
-    card.querySelector('.module-copy').textContent=level;
+    card.querySelector('.module-copy').textContent=key==='turnos'?
+      (A.nivel(user,'pulse')==='Lectura'?'Turnos · Indicadores · Tendencias':'Visor de turnos'):level;
   }
 }
 async function start(callback=false,force=false){

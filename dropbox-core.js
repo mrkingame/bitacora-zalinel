@@ -202,22 +202,22 @@ async function scheduleSnapshot(name){
   const rev=meta.path_lower===path.toLowerCase()?meta.rev:null;
   return {name,rev,modified:meta.server_modified,text,doc:JSON.parse(text.replace(/^\uFEFF/,''))};
 }
-// Revalidar el permiso por activo justo antes de modificar un cronograma.
-async function executionAccess(){
-  if(moduleKey!=='cronograma'||!active)throw Error('Abre Cronograma desde Inicio.');
-  const {level,usuario}=await checkAccess('cronograma');
-  if(level!=='Ejecución')throw Error('Sin permiso de ejecución.');
+// Comprobar el padrón vigente antes de ejecutar tareas o eliminar pedidos.
+async function verifyAssetPermission(key,required){
+  if(moduleKey!==key||!active)throw Error('Abre el módulo desde Inicio.');
+  const {level,usuario}=await checkAccess(key);
+  if(level!==required)throw Error('Tu perfil no permite esta acción.');
   const doc=await AccesosTerreno.registro(request);
   const row=doc.usuarios.find(u=>u.id===usuario.id&&u.estado==='Activo');
   const asset=(await catalogo()).find(a=>AccesosTerreno.same(a.scope,usuario.asset.scope));
   if(!row||row.credencial?.sal!==usuario.revision||row.nombre!==usuario.nombre||
-     !asset?.allowed.includes('cronograma')||AccesosTerreno.assignments(row)[asset.id]?.cronograma!=='Ejecución')
+     !asset?.allowed.includes(key)||AccesosTerreno.assignments(row)[asset.id]?.[key]!==required)
     throw Error('El perfil cambió. Actualiza el acceso desde Inicio.');
-  await checkAccess('cronograma');
+  await checkAccess(key);
   return usuario;
 }
 async function commitSchedule(snapshot,next){
-  const usuario=await executionAccess();
+  const usuario=await verifyAssetPermission('cronograma','Ejecución');
   const {name,rev,text}=snapshot;
   const original=JSON.parse(text.replace(/^\uFEFF/,''));
   const same=c=>AccesosTerreno.same(c,usuario.asset.scope);
@@ -266,8 +266,12 @@ async function commitSchedule(snapshot,next){
 const folder='/ZALINEL SUITE/data/programa';
 const program=/^programa__activo__zh780l-40__\d{4}-\d\d__pedidos\.json$/i;
 const listPrograms=()=>listFiles(folder,/^programa__activo__zh780l-40__\d{4}-\d\d__pedidos[^/\\]*\.json$/i);
-async function saveProgram(name,text,rev){
+async function saveProgram(name,text,rev,action){
   await writeAccess('programa');
+  if(action==='eliminar'){
+    if(!rev)throw Error('Actualiza el pedido antes de eliminarlo.');
+    await verifyAssetPermission('programa','Edición');
+  }
   if(!AccesosTerreno.same(JSON.parse(text).contexto,active.asset.scope))throw Error('Programa de otro activo.');
   if(!program.test(name)) throw Error('Archivo de programa inválido.');
   const path=folder+'/'+name;

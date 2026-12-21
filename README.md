@@ -59,6 +59,8 @@ Programa y Pulse usan el archivo mensual principal aunque existan copias
 en conflicto. Si solo quedan copias, no se crea un reemplazo automatico.
 El acceso depende de los permisos de la cuenta Dropbox vinculada.
 
+Nuevo pedido selecciona la fecha vigente en Santiago. El botón + conserva el día elegido. Eliminar pedido requiere Edición de Programa en el activo, confirmación explícita y una nueva consulta del padrón antes de escribir. La eliminación es definitiva e incluye las reprogramaciones del pedido. El guardado exige la revisión de Dropbox y verifica el contenido.
+
 ## Criterio de versionado
 
 Terreno lleva su propia versión X.Y.Z, independiente de la Suite. El pie de index.html identifica la entrega instalada y su hora en Santiago de Chile (datetime con desfase UTC). Es un valor fijo de la entrega.
@@ -78,6 +80,8 @@ Cada activo usa el contexto completo, la modificación más reciente y, en empat
 Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas las canceladas, con los filtros aplicados. Vencidas sigue la próxima fecha pendiente de la Suite. Sin programar muestra tareas abiertas sin fecha ni próxima intervención fechada.
 
 ## Historial de Terreno
+
+- 1.3.0 · 21/12/2026 20:58 (Santiago de Chile). Eliminación de pedidos con Edición y fecha actual en Nuevo pedido. Pruebas móviles con Dropbox simulado, revisión concurrente y revocación de permiso.
 
 - 1.2.0 · 19/12/2026 12:15 (Santiago de Chile). Cronograma reconoce las frecuencias semestral (182 días) y anual (365 días) de la Suite 0.52.0; antes se mostraban cada 7 días. Al ejecutar, la próxima intervención parte del día programado y no de la fecha del celular, igual que la Suite 0.52.2; así una ejecución atrasada ya no duplica la siguiente.
 

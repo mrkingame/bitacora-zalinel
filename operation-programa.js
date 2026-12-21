@@ -66,13 +66,18 @@
             var snapshot=function(r){return {fecha:r.fecha,formato:r.formato,cantidad:r.cantidad,nota:r.nota||''};};
             entry.reprogramaciones=(found.reprogramaciones||[]).concat([{cambio_id:'reprog_'+now.replace(/[^0-9]/g,'')+'_'+Math.random().toString(36).slice(2),fecha_registro:now,motivo:reason,antes:snapshot(found),despues:snapshot(entry)}]);
           }
+        }else if(command.action==='eliminar'){
+          /* Borrado definitivo pedido por el usuario: quita el pedido y su historial de reprogramaciones del JSON del mes. */
+          if(!found)fail('El pedido ya no está disponible.');
+          entry=found;
         }else{
           if(!found)fail('El pedido ya no está disponible.');
           if(!['anular','restaurar'].includes(command.action))fail('Acción no válida.');
           entry=Object.assign({},found,{estado:command.action==='anular'?'cancelado':'programado',updated_at:now});
         }
         if(!/^[a-zA-Z0-9_-]+$/.test(command.id||''))fail('Identificador de pedido no válido.');
-        var index=items.findIndex(function(x){return x.pedido_id===command.id;});if(index<0)items.push(entry);else items[index]=entry;
+        var index=items.findIndex(function(x){return x.pedido_id===command.id;});
+        if(command.action==='eliminar')items.splice(index,1);else if(index<0)items.push(entry);else items[index]=entry;
         doc.updated_at=now;
         var second=await readMonth(dir,c,month);if(second.text!==current.text)continue;
         var target=await dir.getFileHandle(fileName(c,month),{create:true});
@@ -83,7 +88,7 @@
           throw error;}
         var verified=await (await target.getFile()).text();
         if(verified!==text)fail('No se pudo verificar el guardado. Actualiza el programa antes de repetir.');
-        return {record:doc,entry:entry};
+        return {record:doc,entry:entry,eliminado:command.action==='eliminar'};
       }
       fail('El Programa está cambiando en otra sesión. Actualiza y vuelve a intentarlo.');
     };

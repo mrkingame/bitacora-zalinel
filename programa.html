@@ -1,17 +1,17 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html.verificando body{display:none!important}html.verificando:before{content:"Verificando acceso…";display:block;padding:32px;background:#111722;color:white;font:16px system-ui}</style>
 <script>document.documentElement.classList.add('verificando')</script><title>Programa</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#090c10;color:#f7f9fc;font:16px system-ui;color-scheme:dark}main,dialog{background:#0e1117;color:inherit;width:min(100%,480px);margin:auto;padding:16px}main{min-height:100dvh}header,.line,nav,.day,.order{display:flex;align-items:center;justify-content:space-between;gap:8px}header{border-bottom:1px solid #323a48;padding-bottom:12px}header strong{color:#ffba29;margin-right:auto}small,footer{color:#adbbce;font-size:13px}h1{font-size:24px;margin:17px 0 2px}button,input,textarea{font:inherit;border:1px solid #354053;border-radius:8px;background:#1a212c;color:inherit;padding:9px;min-height:44px;min-width:0}button{cursor:pointer;font-weight:600}button:active{opacity:.7}button svg{vertical-align:middle;width:21px}nav{margin:14px 0}nav button{flex:1;background:none;border:none;font-size:15px}.active,button[aria-pressed=true]{background:#332919;color:#ffc346;border-color:#efa91b}.primary{width:100%;background:#ffb724;border:none;color:#14110b;padding:13px;font-weight:750;margin:12px 0}#calendar{margin:12px 0}.day{align-items:flex-start;border-top:1px solid #2c3442;padding:9px 0}.day>button:first-child{width:52px;font-size:13px;padding:4px;background:transparent;border:none;color:#bec9d7}.day strong{display:block;font-size:19px;color:white}.day.today strong,.day.today>button:first-child{color:#ffbd37}.items{flex:1;min-width:0;display:grid;gap:6px}.order{width:100%;min-height:54px;font-size:15px;text-align:left;border-left:3px solid #3ccaaa}.order.changed{border-left-color:#ffb724}.order small{display:block;color:#ffc553;font-size:11px}.order b{margin-left:auto}.add{color:#ffc553;margin-top:4px}.empty{background:none;border:none;color:#9baabf;text-align:left;min-height:53px;font-weight:400;font-size:14px}footer{text-align:center;padding:14px 0}dialog{max-width:100%;max-height:96dvh;border:1px solid #394457;border-radius:8px;overscroll-behavior:contain}dialog::backdrop{background:#000a}h2{font-size:21px;margin:0}label,legend{font-weight:600;display:block;margin:15px 0 8px}.grid{display:grid;gap:6px;grid-template-columns:repeat(4,1fr)}#days{grid-template-columns:repeat(7,1fr);gap:3px}#days button{font-size:12px;padding:5px 0}#days b{display:block;font-size:16px}#qty{width:100%;text-align:center;font-size:22px}textarea,input{width:100%}#causes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}#causes button{font-size:14px;min-height:38px}p{font-size:14px;line-height:1.5;color:#c7d2df;overflow-wrap:anywhere}#error{color:#ff9a92}#summary{color:#64e1c2}#notice{color:#64e1c2;margin:0}details{padding:12px 0}summary{color:#ffc553;cursor:pointer}.entry{border-left:2px solid #efb743;padding-left:10px}.week{text-align:center;font-size:16px}#log{width:100%}.bar{display:flex;margin-top:14px;background:#171e27;padding:4px;border-radius:8px}.bar button{flex:1;border:none;font-size:14px}body:has(dialog[open]){overflow:hidden}
+*{box-sizing:border-box}body{margin:0;background:#090c10;color:#f7f9fc;font:16px system-ui;color-scheme:dark}main,dialog{background:#0e1117;color:inherit;width:min(100%,480px);margin:auto;padding:16px}main{min-height:100dvh}header,.line,nav,.day,.order{display:flex;align-items:center;justify-content:space-between;gap:8px}header{border-bottom:1px solid #323a48;padding-bottom:12px}header strong{color:#ffba29;margin-right:auto}small,footer{color:#adbbce;font-size:13px}h1{font-size:24px;margin:17px 0 2px}button,input,textarea{font:inherit;border:1px solid #354053;border-radius:8px;background:#1a212c;color:inherit;padding:9px;min-height:44px;min-width:0}button{cursor:pointer;font-weight:600}button:active{opacity:.7}button svg{vertical-align:middle;width:21px}nav{margin:14px 0}nav button{flex:1;background:none;border:none;font-size:15px}.active,button[aria-pressed=true]{background:#332919;color:#ffc346;border-color:#efa91b}.primary{width:100%;background:#ffb724;border:none;color:#14110b;padding:13px;font-weight:750;margin:12px 0}#calendar{margin:12px 0}.day{align-items:flex-start;border-top:1px solid #2c3442;padding:9px 0}.day>button:first-child{width:52px;font-size:13px;padding:4px;background:transparent;border:none;color:#bec9d7}.day strong{display:block;font-size:19px;color:white}.day.today strong,.day.today>button:first-child{color:#ffbd37}.items{flex:1;min-width:0;display:grid;gap:6px}.order{width:100%;min-height:54px;font-size:15px;text-align:left;border-left:3px solid #3ccaaa}.order.changed{border-left-color:#ffb724}.order small{display:block;color:#ffc553;font-size:11px}.order b{margin-left:auto}.add{color:#ffc553;margin-top:4px}.empty{background:none;border:none;color:#9baabf;text-align:left;min-height:53px;font-weight:400;font-size:14px}footer{text-align:center;padding:14px 0}dialog{max-width:100%;max-height:96dvh;border:1px solid #394457;border-radius:8px;overscroll-behavior:contain}dialog::backdrop{background:#000a}h2{font-size:21px;margin:0}label,legend{font-weight:600;display:block;margin:15px 0 8px}.grid{display:grid;gap:6px;grid-template-columns:repeat(4,1fr)}#days{grid-template-columns:repeat(7,1fr);gap:3px}#days button{font-size:12px;padding:5px 0}#days b{display:block;font-size:16px}#qty{width:100%;text-align:center;font-size:22px}textarea,input{width:100%}#causes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}#causes button{font-size:14px;min-height:38px}p{font-size:14px;line-height:1.5;color:#c7d2df;overflow-wrap:anywhere}#error{color:#ff9a92}#summary{color:#64e1c2}#notice{color:#64e1c2;margin:0}details{padding:12px 0}summary{color:#ffc553;cursor:pointer}.entry{border-left:2px solid #efb743;padding-left:10px}.week{text-align:center;font-size:16px}#log{width:100%}#delete{width:100%;color:#ffaca3;background:#301b20;border-color:#824047;margin-top:6px}#delete svg{margin-right:6px}.bar{display:flex;margin-top:14px;background:#171e27;padding:4px;border-radius:8px}.bar button{flex:1;border:none;font-size:14px}body:has(dialog[open]){overflow:hidden}
 .order:disabled{cursor:default;color:inherit;opacity:1}
 #refresh{margin:6px 0 12px}
 #notice{overflow-wrap:anywhere}
 @media(max-width:360px){.order{font-size:14px;gap:4px}.order small{font-size:10px}}
 </style>
-<main><header><img width="38" src="icon-192.png" alt=""><strong>ZALINEL Terreno</strong><small><a href="./?v=100" style="color:#ffc553">Inicio</a></small></header>
+<main><header><img width="38" src="icon-192.png" alt=""><strong>ZALINEL Terreno</strong><small><a href="./?v=130" style="color:#ffc553">Inicio</a></small></header>
 <h1>Programa</h1><small data-active-asset></small>
 <div class="bar"><button id="weekly">Semana</button><button id="daily">Día</button><button id="today">Hoy</button></div>
 <div class="line" style="margin-top:14px"><button id="prev" aria-label="Anterior"><i data-lucide="chevron-left"></i></button><b class="week" id="date"></b><button id="next" aria-label="Siguiente"><i data-lucide="chevron-right"></i></button></div>
-<button class="primary" id="new" disabled><i data-lucide="plus"></i> Programar mangas</button>
+<button class="primary" id="new" disabled><i data-lucide="plus"></i> Nuevo pedido</button>
 <p id="warning" style="color:#ffc553"></p><button id="refresh">Actualizar</button><p role="status" id="notice"></p><div class="line"><strong id="total"></strong><small id="count"></small></div>
 <div id="calendar"></div><button id="log">Historial semanal</button>
 <footer>Dropbox · Programa de Operation Suite</footer></main>
@@ -21,12 +21,13 @@
 <label>Formato QTP</label><div class="grid" id="formats"></div>
 <label for="qty">Mangas por día</label><div class="line"><button type="button" id="less">−10</button><input type="number" min="1" step="1" required inputmode="numeric" id="qty" placeholder="Cantidad"><button type="button" id="plus">+10</button></div>
 <section id="reason"><label for="why">¿Por qué cambia?</label><div id="causes"></div><textarea id="why" rows="2" maxlength="500" placeholder="Otra causa o detalle breve"></textarea></section>
-<p id="summary"></p><p role="alert" id="error"></p><button id="save" class="primary"></button></form></dialog>
+<p id="summary"></p><p role="alert" id="error"></p><button id="save" class="primary"></button><button type="button" id="delete" hidden><i data-lucide="trash-2"></i>Eliminar pedido</button></form></dialog>
 <dialog id="history"><div class="line"><h2>Historial de cambios</h2><button aria-label="Cerrar" onclick="this.closest('dialog').close()"><i data-lucide="x"></i></button></div><div id="changes"></div></dialog>
-<script src="lucide.js"></script><script src="gateway-core.js"></script><script src="operation-programa.js"></script><script src="accesos.js?v=100"></script><script src="dropbox-core.js?v=100"></script><script src="entrada.js?v=100"></script><script src="program-data.js?v=100"></script><script>
+<script src="lucide.js"></script><script src="gateway-core.js"></script><script src="operation-programa.js?v=130"></script><script src="accesos.js?v=100"></script><script src="dropbox-core.js?v=130"></script><script src="entrada.js?v=100"></script><script src="program-data.js?v=100"></script><script>
 const $=id=>document.getElementById(id);
 let memory=new Map(),busy=false,loaded=false,anchor=today,weekly=true,base,chosen,fmt;
 const date=d=>new Date(d+'T12:00'),short=d=>date(d).toLocaleDateString('es-CL',{day:'numeric',month:'short'}),desc=r=>short(r.fecha)+' · '+r.formato+' · '+r.cantidad+' mangas';
+const currentDay=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Santiago'});
 const rows=()=>[...memory.values()].flatMap(v=>JSON.parse(v).payload.pedidos);
 function button(parent,text,fn){
  const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;parent.append(b);return b
@@ -58,6 +59,7 @@ async function loadWeek(){
 }
 $('refresh').onclick=loadWeek;
 async function saveBatch(commands){
+ if(!canProgram||!loaded)throw Error('Se requiere permiso de Edición en Programa.');
  const month=commands[0].month,snap=snapshots.get(month);
  if(commands.some(c=>c.month!==month))throw Error('Guarda cada mes por separado.');
  if(!snap||snap.blocked)throw Error('Actualiza y verifica el programa principal.');
@@ -72,7 +74,7 @@ async function saveBatch(commands){
  for(const c of commands)await G.change(dir,ctx,c.month,c);
  const text=temp.get(snap.name);
  try{
-   snap.rev=await db.saveProgram(snap.name,text,snap.rev);
+   snap.rev=await db.saveProgram(snap.name,text,snap.rev,commands[0].action);
    memory=temp;
  }catch(e){
    snap.blocked=true;
@@ -90,10 +92,10 @@ function render(){
  $('total').textContent=all.reduce((n,r)=>n+r.cantidad,0)+' mangas';
  $('count').textContent=all.length+' pedidos';
  $('calendar').replaceChildren();
- $('new').hidden=!canProgram||days.every(d=>snapshots.get(d.slice(0,7))?.blocked);
+ $('new').hidden=!canProgram;
  for(const d of days){
  const blocked=!canProgram||snapshots.get(d.slice(0,7))?.blocked;
- const div=document.createElement('div');div.className='day'+(d===today?' today':'');
+ const div=document.createElement('div');div.className='day'+(d===currentDay()?' today':'');
  div.innerHTML='<button>'+date(d).toLocaleDateString('es-CL',{weekday:'short'})+'<strong>'+Number(d.slice(-2))+'</strong></button><div class="items"></div><button class="add" aria-label="Agregar '+d+'"><i data-lucide="plus"></i></button>';
  div.firstChild.onclick=()=>navigate(d,false);div.lastChild.onclick=()=>edit(d);
  const container=div.children[1],list=all.filter(r=>r.fecha===d);
@@ -115,10 +117,17 @@ function render(){
  lucide.createIcons()
 }
 function navigate(d,w){anchor=d;weekly=w;loadWeek()}
-$('weekly').onclick=()=>navigate(anchor,true);$('daily').onclick=()=>navigate(anchor,false);$('today').onclick=()=>navigate(today,false);
+$('weekly').onclick=()=>navigate(anchor,true);$('daily').onclick=()=>navigate(anchor,false);$('today').onclick=()=>navigate(currentDay(),false);
 $('prev').onclick=()=>navigate(G.shift(anchor,weekly?-7:-1),weekly);$('next').onclick=()=>navigate(G.shift(anchor,weekly?7:1),weekly);
-$('new').onclick=()=>edit(weekly&&snapshots.get(anchor.slice(0,7))?.blocked?
- G.dates(anchor).find(d=>!snapshots.get(d.slice(0,7))?.blocked):anchor);
+$('new').onclick=async()=>{
+ if(!canProgram||busy||!loaded)return;
+ const day=currentDay();
+ if(!G.dates(anchor).includes(day)||(!weekly&&anchor!==day)){
+   anchor=day;
+   await loadWeek();
+ }
+ if(loaded)edit(day);
+};
 function update(){
  $('error').textContent='';
  const qty=Number($('qty').value);
@@ -132,7 +141,7 @@ function edit(day,r){
    $('notice').textContent='Actualiza y verifica el programa principal.';window.scrollTo(0,0);return
  }
  base=r;chosen=new Set([day]);fmt=r?.formato||'';
- $('title').textContent=r?'Reprogramar':'Programar mangas';
+ $('title').textContent=r?'Reprogramar':'Nuevo pedido';
  $('before').textContent=r?'Actual · '+desc(r):'Semana del '+short(G.dates(day)[0]);
  $('which').textContent='Elige uno o varios días';
  $('reason').hidden=$('single').hidden=!r;$('multi').hidden=!!r;
@@ -146,6 +155,7 @@ function edit(day,r){
  $('formats').replaceChildren();
  for(const f of formats)button($('formats'),f.slice(3),()=>{fmt=f;update()}).dataset.format=f;
  $('qty').value=r?.cantidad||'';
+ $('delete').hidden=!r||!canProgram;
  $('save').textContent=r?'Guardar cambio':'Guardar programa';
  update();$('editor').showModal();$('editor').scrollTop=0
 }
@@ -155,6 +165,21 @@ for(const cause of ['Cambio de prioridad','Solicitud del cliente','Falta de mate
 $('qty').oninput=$('when').onchange=update;
 $('less').onclick=()=>{$('qty').value=Math.max(1,+$('qty').value-10);update()};
 $('plus').onclick=()=>{$('qty').value=+$('qty').value+10;update()};
+$('delete').onclick=async()=>{
+ if(!base||!canProgram||busy||!loaded)return;
+ const order=base, count=order.reprogramaciones?.length||0;
+ const detail=order.fecha.split('-').reverse().join('/')+' · '+order.formato+' · '+order.cantidad+' mangas';
+ const history=count?' También se eliminará su historial de reprogramaciones.':'';
+ if(!confirm('¿Eliminar definitivamente este pedido?\n\n'+detail+'\n\nDejará de contar para el cumplimiento.'+history+' No se puede deshacer.'))return;
+ lock(true);
+ try{
+   await saveBatch([{action:'eliminar',id:order.pedido_id,month:order.fecha.slice(0,7),base:JSON.stringify(order)}]);
+   $('editor').close();base=null;render();
+   $('notice').textContent='Dropbox confirmó la eliminación · '+detail;
+   $('notice').scrollIntoView({block:'center'});
+ }catch(err){$('error').textContent=err.message;$('error').scrollIntoView({block:'center'})}
+ finally{lock(false)}
+};
 $('form').onsubmit=async e=>{
  e.preventDefault();
  const days=base?[$('when').value]:[...chosen].sort();

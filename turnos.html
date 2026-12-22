@@ -25,7 +25,7 @@ summary svg{color:#ffb622;width:18px;flex-shrink:0}
 summary span{flex:1}
 [hidden]{display:none!important}
 #catalog h2{margin:22px 0 4px}
-#refresh,#back,#retry{color:#ffc142;display:flex;align-items:center;gap:6px;min-height:44px}
+#retry{color:#ffc142;display:flex;align-items:center;gap:6px;min-height:44px}
 #catalog svg,#back svg{width:18px}
 #filters{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:14px 0}
 #filters label{flex:1;min-width:118px;color:#b4c1d4;font-size:12px}
@@ -64,9 +64,9 @@ summary span{flex:1}
 #modal .pickDay small{display:block;margin-top:4px}
 @media(max-width:365px){#calendar{padding:7px}.week,#dates{gap:2px}#dates button{min-height:44px}}
 </style>
-<main><header><img src="icon-192.png" alt=""><h1>Visor <span>turno</span></h1><a href="./?v=100" style="color:#ffb622">Inicio</a></header>
+<link rel="stylesheet" href="cabecera.css?v=141"><main><header class="terreno-bar"><a class="bar-key" href="./?v=141" aria-label="Volver al inicio">‹</a><div><small class="brand-line">ZALINEL · TERRENO</small><h1 class="module-title">Visor turno</h1></div><button class="bar-key" type="button" id="refresh" aria-label="Actualizar desde Dropbox">↻</button></header>
 <section id="catalog">
-<div class="line"><h2>Turnos</h2><button id="refresh"><i data-lucide="refresh-cw"></i>Actualizar</button></div>
+
 <small data-active-asset></small>
 <div class="period" id="modes"></div>
 <section id="calendar" hidden aria-label="Calendario de turnos">
@@ -87,7 +87,7 @@ summary span{flex:1}
 <button class="apply" id="apply">Ver indicadores</button>
 </form>
 </section>
-<button id="back" hidden><i data-lucide="arrow-left"></i>Volver a turnos</button>
+
 <p id="loading" role="status">Consultando Dropbox…</p><button id="retry" hidden>Reintentar</button>
 <div id="list"></div>
 <section id="viewer" hidden><strong id="picked"></strong><p id="info"></p><div id="screen"></div>
@@ -390,10 +390,14 @@ async function load(){
 function back(){
  ++job;controller?.abort();modal.close();
  $('catalog').hidden=$('list').hidden=false;
- $('viewer').hidden=$('back').hidden=$('retry').hidden=true;
+ $('viewer').hidden=$('retry').hidden=true;
+ turnArrow.setAttribute('aria-label','Volver al inicio');
  showList();window.scrollTo(0,scrollYList);
 }
-$('back').onclick=()=>history.back();
+const turnArrow=document.querySelector('.terreno-bar a');
+turnArrow.onclick=e=>{
+ if($('catalog').hidden){e.preventDefault();history.back()}
+};
 window.onpopstate=back;
 $('retry').onclick=()=>retry();
 $('query').oninput=showList;
@@ -407,7 +411,7 @@ $('filters').onsubmit=e=>{
  const batch=visibleRows();
  if(batch.length)openSelection(batch,a,b);
 };
-$('refresh').onclick=load;
+$('refresh').onclick=()=>{if(!$('catalog').hidden)return load();cache.clear();retry()};
 async function readRow(file,signal){
  if(cache.has(file.name))return cache.get(file.name);
  const doc=await db.readTurn(file.name,AbortSignal.any([signal,AbortSignal.timeout(30000)]));
@@ -437,7 +441,7 @@ async function openSelection(batch,a,b){
    history.pushState({detail:true},'','#turno');
  }
  $('catalog').hidden=$('list').hidden=$('viewer').hidden=$('retry').hidden=true;
- $('back').hidden=false;
+ turnArrow.setAttribute('aria-label','Volver a turnos');
  window.scrollTo(0,0);
  retry=()=>openSelection(batch,a,b);
  try{

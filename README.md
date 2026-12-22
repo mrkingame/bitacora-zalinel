@@ -81,6 +81,8 @@ Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas
 
 ## Historial de Terreno
 
+- 1.4.1 · 21/12/2026 21:21 (Santiago de Chile). Cabecera común de Cronograma en Bitácora, Buzón, Visor turno y Programa. Usar cabecera.css y terreno-bar en nuevos módulos, con regreso al nivel anterior y actualización de la vista sin perder borradores.
+
 - 1.4.0 · 21/12/2026 21:05 (Santiago de Chile). Cronograma tacha cada ejecución en su fecha programada. La fecha real queda en el historial y sigue controlando el registro diario. Prueba aislada con PM-027 y cambio de año. Sin migración.
 
 - 1.3.0 · 21/12/2026 20:58 (Santiago de Chile). Eliminación de pedidos con Edición y fecha actual en Nuevo pedido. Pruebas móviles con Dropbox simulado, revisión concurrente y revocación de permiso.

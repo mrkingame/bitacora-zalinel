@@ -1,0 +1,22 @@
+/* Cabecera común de los módulos de ZALINEL Terreno. */
+header.terreno-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0;margin:0 0 16px;border:none;color:#f4f6fc;font:15px/1.4 system-ui,sans-serif;
+}
+.terreno-bar[hidden]{display:none}
+.terreno-bar>div{flex:1;min-width:0;text-align:center}
+.terreno-bar>div>.brand-line,#reader .terreno-bar .brand-line{
+  display:block;margin:0;color:#c6aaff;font:10px/1.4 system-ui,sans-serif;letter-spacing:.16em;
+}
+.terreno-bar .module-title{
+  font:700 20px/1.4 system-ui,sans-serif;margin:0;color:inherit;letter-spacing:.03em;text-transform:uppercase;
+}
+.terreno-bar>.bar-key,#reader .terreno-bar>.bar-key{
+  display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;
+  margin:0;padding:0;color:#f4f6fc;font:24px/1 system-ui,sans-serif;cursor:pointer;
+  background:#1b2333;border:1px solid #30384b;border-radius:11px;text-decoration:none;
+}
+.terreno-bar>.bar-key:active,#reader .terreno-bar>.bar-key:active{background:#302747;border-color:#c6aaff}
+.terreno-bar>.bar-key:disabled{opacity:.5}
+.terreno-bar>.bar-key:focus-visible{outline:2px solid #c6aaff;outline-offset:2px}
+@media(max-width:340px){.terreno-bar .module-title{font-size:17px}}

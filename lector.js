@@ -133,9 +133,12 @@ function render() {
     (queue.length?' · Ver más para seguir filtrando':'')+
     (failed.length?' · '+failed.length+' archivos sin leer':'');
 }
+let currentMessage;
 async function detail(n) {
+  currentMessage=n;
+  el('close').setAttribute('aria-label','Volver al buzón');
   const signal=begin();
-  scroll=dialog.scrollTop;
+  if(el('detail').hidden)scroll=dialog.scrollTop;
   el('files').hidden=true;
   el('detail').hidden=false;
   dialog.scrollTop=0;
@@ -230,17 +233,19 @@ async function load(selected=currentMonth()) {
   }
 }
 dialog.addEventListener('buzon:abrir',()=>load(),{once:true});
-el('back').onclick=()=>{
+function backToInbox(){
+  currentMessage=null;
+  el('close').setAttribute('aria-label','Volver a Bitácora');
   job?.abort();
   el('detail').hidden=true;
   el('notes').replaceChildren();
   el('files').hidden=false;
   dialog.scrollTop=scroll;
 };
-dialog.oncancel=e=>{if(!el('detail').hidden){e.preventDefault();el('back').click();}};
-el('close').onclick=()=>dialog.close();
+dialog.oncancel=e=>{if(!el('detail').hidden){e.preventDefault();backToInbox();}};
+el('close').onclick=()=>currentMessage?backToInbox():dialog.close();
 dialog.onclose=()=>{
-  el('back').click();
+  backToInbox();
   files=[];messages=[];failed=[];queue=[];
   el('list').replaceChildren();
   search.value='';
@@ -249,6 +254,6 @@ el('photo').querySelector('button').onclick=()=>el('photo').close();
 el('photo').onclose=()=>el('photo').querySelector('img').removeAttribute('src');
 month.onchange=filter;
 search.oninput=render;
-el('refresh').onclick=()=>load(month.value);
+el('refresh').onclick=()=>{if(currentMessage)backToInbox();load(month.value)};
 more.onclick=batch;
 })();

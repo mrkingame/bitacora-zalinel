@@ -128,10 +128,12 @@ h1{
 #permissions{display:block}#permissions button{padding:8px;width:auto;font-size:14px}
 .main,.hero{min-width:0}
 </style>
+<link rel="stylesheet" href="cabecera.css?v=141">
 </head>
 <body>
 <div class="app">
-  <header>
+  <div>
+    <header class="terreno-bar" id="noteBar" hidden><a class="bar-key" href="#" aria-label="Volver al inicio">‹</a><div><small class="brand-line">ZALINEL · TERRENO</small><h1 class="module-title">Bitácora</h1></div><button class="bar-key" type="button" id="noteRefresh" aria-label="Actualizar acceso">↻</button></header>
    <div class="topbar">
     <div class="brand">
       <img src="icon-192.png" alt="ZALINEL">
@@ -150,7 +152,7 @@ h1{
      <button id="renew">Volver a enlazar</button>
      <button id="disconnect">Desconectar</button>
    </div>
-  </header>
+  </div>
 
   <main class="main">
     <section class="hero">
@@ -180,7 +182,7 @@ h1{
         </div>
         <div class="module-arrow" aria-hidden="true">›</div>
       </a>
-      <a class="module-card" href="turnos.html?v=100" style="border-left-color:#39e3ad">
+      <a class="module-card" href="turnos.html?v=141" style="border-left-color:#39e3ad">
         <div class="module-icon" style="color:#39e3ad;background:#163330;border-color:#29625b"><i data-lucide="activity"></i></div>
         <div>
           <div class="module-label">Visor turno</div>
@@ -188,36 +190,36 @@ h1{
         </div>
         <div class="module-arrow" aria-hidden="true">›</div>
       </a>
-      <a class="module-card" href="programa.html?v=130" style="border-left-color:#ff9666">
+      <a class="module-card" href="programa.html?v=141" style="border-left-color:#ff9666">
         <div class="module-icon" style="color:#ff9666;background:#342621;border-color:#734631"><i data-lucide="calendar-days"></i></div>
         <div><div class="module-label">Programa</div><div class="module-copy">Pedidos del día y de la semana</div></div>
         <div class="module-arrow">›</div>
       </a>
-      <a class="module-card" href="cronograma.html?v=140" style="border-left-color:#ba9aff">
+      <a class="module-card" href="cronograma.html?v=141" style="border-left-color:#ba9aff">
         <div class="module-icon" style="color:#ba9aff;background:#28213b;border-color:#554078"><i data-lucide="calendar-check"></i></div>
         <div><div class="module-label">Cronograma</div><div class="module-copy">Agenda de mantención</div></div>
         <div class="module-arrow">›</div>
       </a>
     </section>
     <section id="noteMenu" class="module-grid" aria-label="Opciones de Bitácora" hidden>
-      <a class="module-card" id="noteCreate" href="bitacora.html?v=100">
+      <a class="module-card" id="noteCreate" href="bitacora.html?v=141">
         <span class="module-icon"><i data-lucide="square-pen"></i></span>
         <span class="module-label">Crear nota en bitácora</span>
         <span class="module-arrow" aria-hidden="true">›</span>
       </a>
-      <a class="module-card" href="bitacora.html?abrir=buzon&v=100" style="border-left-color:var(--accent)">
+      <a class="module-card" href="bitacora.html?abrir=buzon&v=141" style="border-left-color:var(--accent)">
         <span class="module-icon" style="color:var(--accent);background:#30291c;border-color:#665029"><i data-lucide="inbox"></i></span>
         <span class="module-label">Leer notas en buzón</span>
         <span class="module-arrow" aria-hidden="true">›</span>
       </a>
-      <a href="#" style="color:var(--accent);padding:14px;text-align:center;text-decoration:none">‹ Volver al inicio</a>
+
     </section>
     <button hidden id="exit">Cerrar sesión personal</button>
   </main>
 
   <footer class="footer">
-    <div class="footer-brand">ZALINEL SpA · Mobile Suite · <strong>v1.4.0</strong></div>
-    Último cambio · <time datetime="2026-12-21T21:05-03:00">21/12/2026 · 21:05 (Chile)</time>
+    <div class="footer-brand">ZALINEL SpA · Mobile Suite · <strong>v1.4.1</strong></div>
+    Último cambio · <time datetime="2026-12-21T21:21-03:00">21/12/2026 · 21:21 (Chile)</time>
   </footer>
 </div>
 <dialog id="alta" aria-labelledby="altaTitle">
@@ -307,7 +309,8 @@ let currentUser=null;
 function showNoteMenu(){
   const level=A.nivel(currentUser,'bitacora');
   const open=location.hash==='#bitacora'&&level!=='Sin acceso';
-  el('noteMenu').hidden=!open;
+  el('noteMenu').hidden=el('noteBar').hidden=!open;
+  document.querySelector('.topbar').hidden=el('headline').hidden=open;
   el('noteCreate').hidden=!['Total','Registro'].includes(level);
   grid.hidden=!currentUser?.asset||open;
   el('exit').hidden=!currentUser||open;
@@ -377,7 +380,7 @@ async function start(callback=false,force=false){
   const run=++generation;
   form.reset();
   currentUser=null;
-  el('assetBox').hidden=el('noteMenu').hidden=grid.hidden=form.hidden=true;
+  el('noteBar').hidden=el('assetBox').hidden=el('noteMenu').hidden=grid.hidden=form.hidden=true;
   try{
     if(callback)await dbx.finishLink();
     if(run!==generation)return;
@@ -415,7 +418,7 @@ async function link(){
 }
 el('link').onclick=el('renew').onclick=link;
 el('connect').onclick=()=>{if(!dbx.hasSession())return link();el('actions').hidden=!el('actions').hidden};
-el('retry').onclick=()=>start(false,true);
+el('noteRefresh').onclick=el('retry').onclick=()=>start(false,true);
 el('exit').onclick=()=>{generation++;A.salir();form.reset();display(null)};
 el('disconnect').onclick=()=>{
   if(confirm('¿Desconectar Dropbox y cerrar la sesión de Terreno en este dispositivo?')){

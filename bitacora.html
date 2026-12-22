@@ -49,23 +49,10 @@ html{background:var(--bg);height:100%;}
 body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5;min-height:100vh;overscroll-behavior:none;padding-bottom:env(safe-area-inset-bottom);}
 
 /* ── HEADER ── */
-#hdr{
-  background:var(--surface);border-bottom:2px solid var(--accent);
-  padding:10px 14px;display:flex;align-items:center;
-  justify-content:space-between;position:sticky;top:0;z-index:100;
-}
-.hdr-left{display:flex;align-items:center;gap:10px;}
-.hdr-logo{width:30px;height:30px;flex-shrink:0;}
-.hdr-info{display:flex;flex-direction:column;}
-.hdr-title{font-family:var(--cond);font-size:14px;font-weight:700;color:var(--text-head);text-transform:uppercase;letter-spacing:.06em;line-height:1;}
-.hdr-sub{font-family:var(--mono);font-size:9px;color:var(--text-dim);letter-spacing:.06em;margin-top:2px;}
-.hdr-right{display:flex;align-items:center;gap:8px;}
-.hdr-home{
-  width:30px;height:30px;border-radius:8px;border:1px solid var(--border);
-  background:var(--surface2);color:var(--text-dim);display:grid;place-items:center;
-  text-decoration:none;font-family:var(--mono);font-size:16px;line-height:1;
-}
-.hdr-home:active{border-color:var(--accent);color:var(--accent);}
+#hdr{position:sticky;top:0;z-index:100;background:var(--surface);padding:12px;border-bottom:1px solid var(--border)}
+#hdr header.terreno-bar{margin:0}
+.note-meta{display:flex;align-items:center;gap:8px;padding:7px 12px;color:#adbbce;font:12px/1.4 system-ui,sans-serif}
+.note-meta [data-active-asset]{margin-right:auto;overflow-wrap:anywhere}
 .hdr-count{font-family:var(--mono);font-size:10px;color:var(--accent);background:var(--accent-lo);border:1px solid rgba(240,165,0,.3);border-radius:20px;padding:2px 10px;white-space:nowrap;}
 
 /* ── JORNADA BANNER ── */
@@ -94,7 +81,7 @@ select.j-input{appearance:none;background-image:linear-gradient(45deg,transparen
 /* ── CAPTURE ZONE ── */
 #capture{
   background:var(--surface);border-bottom:2px solid var(--border);
-  padding:12px 14px;position:sticky;top:52px;z-index:90;
+  padding:12px 14px;position:sticky;top:var(--bar-height,67px);z-index:90;
 }
 
 /* Tipo buttons */
@@ -430,13 +417,13 @@ select.j-input{appearance:none;background-image:linear-gradient(45deg,transparen
 .note-criticidad[data-crit="MEDIA"]{color:#f0a500;border-color:#f0a50040;background:rgba(240,165,0,.12);}
 .note-criticidad[data-crit="ALTA"]{color:#e07040;border-color:#e0704040;background:rgba(224,112,64,.12);}
 .note-criticidad[data-crit="CRITICA"]{color:#ff8a8a;border-color:#e03b3b40;background:rgba(224,59,59,.14);}
-#hdr{flex-wrap:wrap;gap:6px}
+
 #reader button,#reader select,#reader input,#reader-photo button{font:600 15px var(--sans);color:var(--accent);background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px;min-height:40px}
 #reader,#reader-photo{margin:auto;background:var(--bg);color:var(--text);width:min(100%,640px);height:94dvh;max-width:100%;max-height:100%;border:1px solid var(--border);border-radius:8px;overscroll-behavior:contain;overflow-wrap:anywhere}
 #reader::backdrop,#reader-photo::backdrop{background:#000b}
 body:has(#reader[open]){overflow:hidden}
 #reader header,#reader nav,#reader .meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#reader header{position:sticky;top:0;background:var(--surface);padding:8px 12px;border-bottom:2px solid var(--accent);z-index:1;font-size:18px}
+#reader header.terreno-bar{margin:0;position:sticky;top:0;background:var(--surface);padding:12px;border-bottom:1px solid var(--border);z-index:1}
 #reader-files,#reader-detail{padding:12px}
 #reader select,#reader input{flex:1;min-width:0;color:var(--text);font-size:16px}
 #reader input{width:100%;margin-top:8px}
@@ -459,42 +446,15 @@ body:has(#reader[open]){overflow:hidden}
 #reader-notes{white-space:pre-wrap;margin-top:12px}
 #reader-notes img,#reader-photo img{display:block;width:100%;margin-top:10px;object-fit:contain;max-height:80dvh}
 #reader-photo button{position:sticky;top:0}
-@media(max-width:380px){#hdr .hdr-logo{display:none}#hdr{padding:8px}#hdr .hdr-right{gap:4px}}
+
 </style>
+<link rel="stylesheet" href="cabecera.css?v=141">
 </head>
 <body>
 
 <!-- ── HEADER ── -->
-<header id="hdr">
-  <div class="hdr-left">
-    <svg class="hdr-logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-      <rect width="200" height="200" rx="14" fill="#1a1f2b" stroke="#f0a500" stroke-width="5"/>
-      <g transform="translate(100,88)">
-        <circle r="19" fill="none" stroke="#f0a500" stroke-width="5.5"/>
-        <circle r="10" fill="none" stroke="#f0a500" stroke-width="3.5"/>
-        <rect x="-2.8" y="-27" width="5.6" height="10" rx="2" fill="#f0a500" transform="rotate(0)"/>
-        <rect x="-2.8" y="-27" width="5.6" height="10" rx="2" fill="#f0a500" transform="rotate(45)"/>
-        <rect x="-2.8" y="-27" width="5.6" height="10" rx="2" fill="#f0a500" transform="rotate(90)"/>
-        <rect x="-2.8" y="-27" width="5.6" height="10" rx="2" fill="#f0a500" transform="rotate(135)"/>
-        <rect x="-2.8" y="-27" width="5.6" height="10" rx="2" fill="#f0a500" transform="rotate(180)"/>
-        <rect x="-2.8" y="-27" width="5.6" height="10" rx="2" fill="#f0a500" transform="rotate(225)"/>
-        <rect x="-2.8" y="-27" width="5.6" height="10" rx="2" fill="#f0a500" transform="rotate(270)"/>
-        <rect x="-2.8" y="-27" width="5.6" height="10" rx="2" fill="#f0a500" transform="rotate(315)"/>
-      </g>
-      <text x="100" y="148" text-anchor="middle" font-family="'Barlow Condensed','Arial Narrow',sans-serif" font-size="26" font-weight="700" fill="#f0a500" letter-spacing="6">ZALINEL</text>
-      <text x="100" y="165" text-anchor="middle" font-family="'Barlow Condensed','Arial Narrow',sans-serif" font-size="13" fill="#7a8ba0" letter-spacing="4">S P A</text>
-    </svg>
-    <div class="hdr-info">
-      <div class="hdr-title">Bitácora · <span data-active-asset></span></div>
-      <div class="hdr-sub" id="hdr-fecha-display">—</div>
-    </div>
-  </div>
-  <div class="hdr-right">
-    <a class="hdr-home" href="index.html?v=100" title="Inicio" aria-label="Volver al inicio">⌂</a>
-    <div class="hdr-count" id="hdr-count">0 notas</div>
-  </div>
-</header>
-
+<div id="hdr"><header class="terreno-bar"><a class="bar-key" href="./?v=141#bitacora" aria-label="Volver a Bitácora">‹</a><div><small class="brand-line">ZALINEL · TERRENO</small><h1 class="module-title">Bitácora</h1></div><button class="bar-key" type="button" id="note-reload" aria-label="Actualizar notas locales">↻</button></header></div>
+<div class="note-meta"><span data-active-asset></span><span id="hdr-fecha-display"></span><span class="hdr-count" id="hdr-count">0 notas</span></div>
 <!-- ── JORNADA BANNER ── -->
 <div id="jornada-banner" onclick="toggleJornada()">
   <div class="jornada-fields">
@@ -663,9 +623,9 @@ body:has(#reader[open]){overflow:hidden}
 <div id="toast"></div>
 
 <dialog id="reader" aria-label="Historial de Bitácora">
-  <header><strong>Buzón · <span data-active-asset></span></strong><button id="reader-close">Cerrar</button></header>
-  <div id="reader-files">
-    <nav><select id="reader-month" aria-label="Mes"><option value="">Todos los meses</option></select><button id="reader-refresh">Actualizar</button></nav>
+<header class="terreno-bar"><button type="button" class="bar-key" id="reader-close" aria-label="Volver a Bitácora">‹</button><div><small class="brand-line">ZALINEL · TERRENO</small><h1 class="module-title">Buzón</h1></div><button class="bar-key" type="button" id="reader-refresh" aria-label="Actualizar desde Dropbox">↻</button></header>
+  <div id="reader-files"><small data-active-asset></small>
+    <nav><select id="reader-month" aria-label="Mes"><option value="">Todos los meses</option></select></nav>
     <input type="search" id="reader-search" placeholder="Buscar en mensajes cargados" aria-label="Buscar en mensajes cargados">
     <details id="reader-filters">
       <summary id="reader-selection">Filtrar por tipo, criticidad e impacto</summary>
@@ -677,14 +637,13 @@ body:has(#reader[open]){overflow:hidden}
     <button id="reader-more" hidden>Ver más</button>
   </div>
   <div id="reader-detail" hidden>
-    <nav><button id="reader-back">‹ Buzón</button></nav>
     <p role="status" id="reader-count"></p>
     <div id="reader-notes"></div>
   </div>
 </dialog>
 <dialog id="reader-photo" aria-label="Foto ampliada"><button>Cerrar foto</button><img alt="Evidencia de Bitácora"></dialog>
 <script src="accesos.js?v=100"></script><script src="dropbox-core.js?v=100"></script><script src="entrada.js?v=100"></script>
-<script src="lector.js?v=100" defer></script>
+<script src="lector.js?v=141" defer></script>
 <script>
 // ── PROTECCIÓN CONTRA SALIDA ACCIDENTAL ──
 function hasDraft(){
@@ -746,7 +705,7 @@ const noteParams=new URLSearchParams(location.search);
 const inboxMode=noteParams.get('abrir')==='buzon';
 function returnToMenu(){
   document.documentElement.classList.add('verificando');
-  location.replace('./?v=100#bitacora');
+  location.replace('./?v=141#bitacora');
 }
 function selectedCreate(){
   const key='zalinel_terreno_prod_crear_nota_v1';
@@ -759,7 +718,7 @@ function selectedCreate(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
   if(!inboxMode&&!selectedCreate()){returnToMenu();return}
-  if(!inboxMode)history.replaceState(null,'',location.pathname+'?v=100');
+  if(!inboxMode)history.replaceState(null,'',location.pathname+'?v=141');
   entrarTerreno('bitacora',initBitacora);
 });
 function initBitacora({usuario,level}){
@@ -767,7 +726,7 @@ function initBitacora({usuario,level}){
   if(inboxMode){
     const reader=document.getElementById('reader');
     reader.addEventListener('close',returnToMenu,{once:true});
-    document.querySelectorAll('#capture,#feed,#jornada-banner,#jornada-panel,#export-panel,#hdr-count').forEach(el=>el.style.display='none');
+    document.querySelectorAll('#capture,#feed,#jornada-banner,#jornada-panel,#export-panel,#hdr,.note-meta').forEach(el=>el.style.display='none');
     reader.showModal();
     reader.dispatchEvent(new Event('buzon:abrir'));
     return;
@@ -779,6 +738,19 @@ function initBitacora({usuario,level}){
     }
   });
   noteOwner=usuario;
+  const hdr=document.getElementById('hdr');
+  new ResizeObserver(()=>document.documentElement.style.setProperty('--bar-height',hdr.offsetHeight+'px')).observe(hdr);
+  document.getElementById('note-reload').onclick=()=>{
+    if(noteSaveFailed){toast('Hay notas sin guardar. Expórtalas antes de actualizar.');return}
+    if(editingId){toast('Termina de editar la nota antes de actualizar');return}
+    try{
+      const saved=readLocalNotes();
+      if(!Array.isArray(saved))throw Error();
+      notas=saved;
+      renderFeed();updateHdrFecha();
+      toast('Notas locales actualizadas');
+    }catch{toast('No se pudieron actualizar las notas locales')}
+  };
   DEFAULT_EQUIPO='Taller productivo '+usuario.asset.name.split(' · ')[0];
   document.getElementById('j-equipo').options[0].text=DEFAULT_EQUIPO;
   document.getElementById('j-equipo').options[0].value=DEFAULT_EQUIPO;
@@ -1484,21 +1456,27 @@ function borrarNota(id) {
 // ════════════════════════════════════════
 // STORAGE
 // ════════════════════════════════════════
+let noteSaveFailed=false;
 function saveNotas() {
   try {
     localStorage.setItem(noteKey(STORAGE_KEY), JSON.stringify(notas));
+    noteSaveFailed=false;
   } catch(e) {
+    noteSaveFailed=true;
     toast('⚠ Almacenamiento lleno — exporta y limpia');
   }
 }
-function loadNotas() {
+function readLocalNotes() {
   // Try v2 key first, then fall back to v1 to preserve existing data
   let raw = localStorage.getItem(noteKey(STORAGE_KEY));
   if (!raw) raw = localStorage.getItem(noteKey('zalinel_bitacora_v38'));
   if (!raw) raw = localStorage.getItem(noteKey('zalinel_bitacora_v37'));
   if (!raw) raw = localStorage.getItem(noteKey('zalinel_bitacora_v30'));
   if (!raw) raw = localStorage.getItem(noteKey('zalinel_bitacora_v1'));
-  if (raw) { try { notas = JSON.parse(raw); } catch(e) { notas = []; } }
+  return raw ? JSON.parse(raw) : [];
+}
+function loadNotas() {
+  try{notas=readLocalNotes()}catch{notas=[]}
 }
 function loadJornada() {
   jornada = { nombre:'', equipo:DEFAULT_EQUIPO, responsable:'', turno:'' };

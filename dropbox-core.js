@@ -268,8 +268,8 @@ const program=/^programa__activo__zh780l-40__\d{4}-\d\d__pedidos\.json$/i;
 const listPrograms=()=>listFiles(folder,/^programa__activo__zh780l-40__\d{4}-\d\d__pedidos[^/\\]*\.json$/i);
 async function saveProgram(name,text,rev,action){
   await writeAccess('programa');
-  if(action==='eliminar'){
-    if(!rev)throw Error('Actualiza el pedido antes de eliminarlo.');
+  if(action==='eliminar'||action==='anular'){
+    if(!rev)throw Error('Actualiza el pedido antes de anularlo o eliminarlo.');
     await verifyAssetPermission('programa','Edición');
   }
   if(!AccesosTerreno.same(JSON.parse(text).contexto,active.asset.scope))throw Error('Programa de otro activo.');

@@ -63,7 +63,7 @@ Programa y Pulse usan el archivo mensual principal aunque existan copias
 en conflicto. Si solo quedan copias, no se crea un reemplazo automatico.
 El acceso depende de los permisos de la cuenta Dropbox vinculada.
 
-Nuevo pedido selecciona la fecha vigente en Santiago. El botón + conserva el día elegido. Eliminar pedido requiere Edición de Programa en el activo, confirmación explícita y una nueva consulta del padrón antes de escribir. La eliminación es definitiva e incluye las reprogramaciones del pedido. El guardado exige la revisión de Dropbox y verifica el contenido.
+Nuevo pedido selecciona la fecha vigente en Santiago. El botón + conserva el día elegido. Anular o eliminar un pedido requiere Edición de Programa en el activo, confirmación explícita y una nueva consulta del padrón antes de escribir. La eliminación es definitiva e incluye las reprogramaciones del pedido. Los avisos con autor se conservan en payload.avisos_terreno del mismo JSON mensual. Anular conserva el pedido y permite restaurarlo en Operation Suite. El guardado exige la revisión de Dropbox y verifica el contenido.
 
 ## Criterio de versionado
 
@@ -84,6 +84,8 @@ Cada activo usa el contexto completo, la modificación más reciente y, en empat
 Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas las canceladas, con los filtros aplicados. Vencidas sigue la próxima fecha pendiente de la Suite. Sin programar muestra tareas abiertas sin fecha ni próxima intervención fechada.
 
 ## Historial de Terreno
+
+- 1.6.0 · 22/12/2026 18:56 (Santiago de Chile). Programa incorpora anulación y avisos con nombre de usuario en la misma revisión de Dropbox. Sin migración de sesión. Prueba en Edge con Dropbox simulado, pendiente validación móvil.
 
 - 1.5.0 · 21/12/2026 22:03 (Santiago de Chile). Bitácora verifica el guardado, conserva borradores ante fallos y protege las exportaciones incompletas. Pruebas en Edge con datos simulados. Sin migración. Pendiente prueba en celular.
 

@@ -38,7 +38,7 @@ i{display:inline-block;border-radius:50%;height:6px;width:6px;background:var(--t
 #unscheduled{width:100%;font-size:13px}
 .head{margin:16px 0 10px}
 .item{width:100%;text-align:left;display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin:8px 0;border-left:3px solid var(--tone);padding:12px}
-.item strong{color:var(--tone);font-size:12px}.item span{grid-column:1}.item em{grid-column:2;grid-row:1/4;align-self:center;font:22px system-ui;color:var(--muted)}
+.item.done span{text-decoration:line-through}.item strong{color:var(--tone);font-size:12px}.item span{grid-column:1}.item em{grid-column:2;grid-row:1/4;align-self:center;font:22px system-ui;color:var(--muted)}
 dialog{width:min(94%,500px);max-height:88dvh;border:1px solid #544673;border-radius:18px;background:#131b28;color:inherit;padding:0 16px 16px;overscroll-behavior:contain}
 dialog::backdrop{background:#050710cf}
 dialog header{position:sticky;top:0;background:#131b28;padding:12px 0;margin:0}
@@ -56,7 +56,7 @@ article{border-top:1px solid var(--edge);padding:10px 0;font-size:14px}
 #dictate[aria-pressed=true]{background:#592235;color:#ff9aad;border-color:#ff809a}
 #confirmed{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#133a33;border:1px solid #53dfac;color:#dcfff4;border-radius:13px;padding:14px;width:min(94%,470px);white-space:pre-line;pointer-events:none;box-shadow:0 7px 28px #0008}
 </style>
-<header><a href="./?v=130" aria-label="Volver al inicio">‹</a><div><small>ZALINEL · TERRENO</small><h1>Cronograma</h1></div><button id="reload" aria-label="Actualizar desde Dropbox">↻</button></header>
+<header><a href="./?v=140" aria-label="Volver al inicio">‹</a><div><small>ZALINEL · TERRENO</small><h1>Cronograma</h1></div><button id="reload" aria-label="Actualizar desde Dropbox">↻</button></header>
 <p id="status" role="status"></p>
 <main hidden>
   <div class="row"><strong data-active-asset></strong><button id="now">Hoy</button></div>
@@ -101,6 +101,6 @@ article{border-top:1px solid var(--edge);padding:10px 0;font-size:14px}
   </form>
 </dialog>
 <div id="confirmed" role="status" hidden></div>
-<script src="accesos.js?v=130"></script><script src="dropbox-core.js?v=130"></script><script src="entrada.js?v=130"></script>
-<script src="cronograma-fechas.js?v=130"></script><script src="cronograma.js?v=130"></script>
+<script src="accesos.js?v=140"></script><script src="dropbox-core.js?v=140"></script><script src="entrada.js?v=140"></script>
+<script src="cronograma-fechas.js?v=140"></script><script src="cronograma.js?v=140"></script>
 </html>

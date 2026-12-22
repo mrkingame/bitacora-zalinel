@@ -37,7 +37,7 @@ function isManualScheduleStateOpen(item){
 function isManualSchedulePending(item, task){
   if(!item || !isIsoDate(item.fecha)) return false;
   if(!isManualScheduleStateOpen(item)) return false;
-  return !hasTaskExecutionOnDate(task, item.fecha);
+  return !isOccurrenceDone(task, item.fecha);
 }
 function pendingManualScheduleDates(t){
   return taskManualSchedules(t)
@@ -100,6 +100,43 @@ function alignDateToPattern(date, pattern){
   while(!targets.includes(out.getDay())){ out.setDate(out.getDate()+1); }
   return out;
 }
+// La agenda usa la fecha programada. El control de duplicados conserva la fecha real.
+const dateKey=value=>isIsoDate(value)?value:'';
+function historyDay(h){
+  const text=String(h?.observaciones||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  if(!h) return '';
+  if(!h.fecha_ejecucion_desconocida && !/ejecucion|ejecutad|realizad|marcado rapido|marcad/.test(text)) return '';
+  const original=dateKey(h.fecha_programada_original) ||
+    text.match(/^(?:ejecucion registrada|tarea vencida marcada como ejecutada).*?(?:fecha programada original:|programada el)\s*(\d{4}-\d\d-\d\d)/)?.[1];
+  if(original) return original;
+  return h.fecha_ejecucion_desconocida || /programad|pospuest|omitid|cancelad/.test(text) ? '' : dateKey(h.fecha);
+}
+function executionDays(task,records){
+  const days=new Set(), shifted=new Set();
+  for(const r of safeArray(records)){
+    if(!r || r.tarea_id!==task.id) continue;
+    const day=dateKey(r.fecha_programada_original)||dateKey(r.fecha);
+    if(day) days.add(day);
+    if(day && day!==r.fecha) shifted.add(r.fecha);
+  }
+  for(const h of safeArray(task.historial)){
+    const day=historyDay(h);
+    if(day && day!==h.fecha) shifted.add(h.fecha);
+    if(day && (day!==h.fecha || !shifted.has(day))) days.add(day);
+  }
+  for(const m of safeArray(task.programaciones_puntuales)){
+    if(['ejecutada','realizada'].includes(m?.estado) && dateKey(m.fecha)) days.add(m.fecha);
+  }
+  const last=dateKey(task.ultima_realizacion);
+  if(dateKey(task.fecha_programada) && !days.size && (task.frecuencia==='unica'||['correctivo','correctivo-programado'].includes(task.tipo)) && ['ejecutado','realizado'].includes(task.estado)) days.add(task.fecha_programada);
+  else if(last && !shifted.has(last) && ['realizado','ejecutado'].includes(task.estado)) days.add(last);
+  return days;
+}
+const completedByTask=new WeakMap();
+function completedDays(task){
+  if(!completedByTask.has(task)) completedByTask.set(task,executionDays(task,EXEC_DOC?.ejecuciones));
+  return completedByTask.get(task);
+}
 function taskDatesInRange(task, start, end){
   const dates=[];
   const addDate = (date)=>{
@@ -108,6 +145,9 @@ function taskDatesInRange(task, start, end){
     const key = isoDate(date);
     if(!dates.some(existing => isoDate(existing) === key)) dates.push(new Date(date));
   };
+  if(!isOperationSuiteEventTask(task)){
+    for(const day of completedDays(task)) addDate(new Date(day+'T12:00:00'));
+  }
   pendingManualScheduleDates(task).forEach(dateIso => addDate(new Date(dateIso+'T12:00:00')));
   const freq=task.frecuencia;
   if(freq==='unica'||normalizeTaskType(task.tipo)==='correctivo'){
@@ -187,14 +227,7 @@ function isExecutionHistoryEntry(entry){
 }
 function isOccurrenceDone(task, dateIso){
   if(isOperationSuiteEventTask(task)) return false;
-  if(!dateIso) return isDone(task);
-  if(hasTaskExecutionOnDate(task, dateIso)) return true;
-  if(safeArray(EXEC_DOC?.ejecuciones).some(r=>r.tarea_id===task.id&&r.fecha_programada_original===dateIso))return true;
-  const freq = String(task?.frecuencia || '');
-  if((freq === 'unica' || normalizeTaskType(task?.tipo) === 'correctivo') && isDone(task)){
-    return true;
-  }
-  return isDone(task) && String(task.ultima_realizacion || '') === dateIso;
+  return dateIso ? completedDays(task).has(dateIso) : isDone(task);
 }
 function taskStartMinutes(task){
   const start = timeToMinutes(task?.hora_inicio);

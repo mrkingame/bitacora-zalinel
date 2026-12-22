@@ -114,12 +114,6 @@ function render(){
   const sort=(a,b)=>a.dateIso.localeCompare(b.dateIso)||cal.compareScheduleEntries(a,b);
   const range=(a,b)=>subset.flatMap(t=>{
     const dates=cal.taskDatesInRange(t,a,b);
-    // Mantener visible el trabajo ejecutado aunque se haya cerrado una fecha puntual.
-    for(const r of logs){
-      if(r.tarea_id!==t.id||!r.fecha_programada_original)continue;
-      const day=date(r.fecha);
-      if(day>=a&&day<=b&&!dates.some(d=>iso(d)===r.fecha))dates.push(day);
-    }
     const due=cal.taskScheduleDate(t);
     if(due&&cal.isPendingLikeTask(t)&&date(due)>=a&&date(due)<=b&&!dates.some(d=>iso(d)===due))
       dates.push(date(due));
@@ -170,6 +164,7 @@ function render(){
   for(const e of groups[view]){
     const t=e.task,b=button(list,'',()=>detail(e));
     b.className='item';tone(b,colors[e.status]);
+    b.classList.toggle('done',e.status==='Ejecutada');
     add(b,'strong',e.status+' · '+kind(t));add(b,'span',t.componente||t.descripcion||t.id);
     add(b,'small',[t.id,short(e.dateIso),t.hora_inicio,t.duracion_estimada_min?t.duracion_estimada_min+' min':''].filter(Boolean).join(' · '));add(b,'em','›');
   }

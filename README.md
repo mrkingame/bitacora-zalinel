@@ -81,6 +81,8 @@ Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas
 
 ## Historial de Terreno
 
+- 1.4.0 · 21/12/2026 21:05 (Santiago de Chile). Cronograma tacha cada ejecución en su fecha programada. La fecha real queda en el historial y sigue controlando el registro diario. Prueba aislada con PM-027 y cambio de año. Sin migración.
+
 - 1.3.0 · 21/12/2026 20:58 (Santiago de Chile). Eliminación de pedidos con Edición y fecha actual en Nuevo pedido. Pruebas móviles con Dropbox simulado, revisión concurrente y revocación de permiso.
 
 - 1.2.0 · 19/12/2026 12:15 (Santiago de Chile). Cronograma reconoce las frecuencias semestral (182 días) y anual (365 días) de la Suite 0.52.0; antes se mostraban cada 7 días. Al ejecutar, la próxima intervención parte del día programado y no de la fecha del celular, igual que la Suite 0.52.2; así una ejecución atrasada ya no duplica la siguiente.

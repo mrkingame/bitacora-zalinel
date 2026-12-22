@@ -385,7 +385,7 @@ select.j-input{appearance:none;background-image:linear-gradient(45deg,transparen
   background:var(--surface2);border:1px solid var(--accent);color:var(--accent);
   font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.06em;
   text-transform:uppercase;padding:9px 20px;border-radius:30px;
-  opacity:0;transition:all .2s;z-index:999;pointer-events:none;white-space:nowrap;
+  opacity:0;transition:all .2s;z-index:999;pointer-events:none;width:max-content;max-width:92vw;text-align:center;overflow-wrap:anywhere;
 }
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
@@ -453,7 +453,7 @@ body:has(#reader[open]){overflow:hidden}
 <body>
 
 <!-- ── HEADER ── -->
-<div id="hdr"><header class="terreno-bar"><a class="bar-key" href="./?v=141#bitacora" aria-label="Volver a Bitácora">‹</a><div><small class="brand-line">ZALINEL · TERRENO</small><h1 class="module-title">Bitácora</h1></div><button class="bar-key" type="button" id="note-reload" aria-label="Actualizar notas locales">↻</button></header></div>
+<div id="hdr"><header class="terreno-bar"><a class="bar-key" href="./?v=150#bitacora" aria-label="Volver a Bitácora">‹</a><div><small class="brand-line">ZALINEL · TERRENO</small><h1 class="module-title">Bitácora</h1></div><button class="bar-key" type="button" id="note-reload" aria-label="Actualizar notas locales">↻</button></header></div>
 <div class="note-meta"><span data-active-asset></span><span id="hdr-fecha-display"></span><span class="hdr-count" id="hdr-count">0 notas</span></div>
 <!-- ── JORNADA BANNER ── -->
 <div id="jornada-banner" onclick="toggleJornada()">
@@ -620,7 +620,7 @@ body:has(#reader[open]){overflow:hidden}
 <!-- Hidden file input for edit photo addition -->
 <input type="file" id="edit-foto-input" accept="image/*" capture="environment" multiple style="display:none" onchange="handleEditFoto(event)">
 
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 
 <dialog id="reader" aria-label="Historial de Bitácora">
 <header class="terreno-bar"><button type="button" class="bar-key" id="reader-close" aria-label="Volver a Bitácora">‹</button><div><small class="brand-line">ZALINEL · TERRENO</small><h1 class="module-title">Buzón</h1></div><button class="bar-key" type="button" id="reader-refresh" aria-label="Actualizar desde Dropbox">↻</button></header>
@@ -647,13 +647,12 @@ body:has(#reader[open]){overflow:hidden}
 <script>
 // ── PROTECCIÓN CONTRA SALIDA ACCIDENTAL ──
 function hasDraft(){
-  return !!(editingId || capturaFotos.length ||
+  return !!(editingId || photoJobs || capturaFotos.length ||
       [...document.querySelectorAll('#capture textarea,#capture input:not([type=file])')].some(field=>field.value.trim()));
 }
 window.addEventListener('beforeunload', (e) => {
   if (!noteOwner) return;
-  saveNotas();
-  if (notas.length > 0 || hasDraft()) {
+  if (hasDraft() || writingNotes || unrecorded) {
     e.preventDefault();
     e.returnValue = '';
   }
@@ -705,7 +704,7 @@ const noteParams=new URLSearchParams(location.search);
 const inboxMode=noteParams.get('abrir')==='buzon';
 function returnToMenu(){
   document.documentElement.classList.add('verificando');
-  location.replace('./?v=141#bitacora');
+  location.replace('./?v=150#bitacora');
 }
 function selectedCreate(){
   const key='zalinel_terreno_prod_crear_nota_v1';
@@ -718,7 +717,7 @@ function selectedCreate(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
   if(!inboxMode&&!selectedCreate()){returnToMenu();return}
-  if(!inboxMode)history.replaceState(null,'',location.pathname+'?v=141');
+  if(!inboxMode)history.replaceState(null,'',location.pathname+'?v=150');
   entrarTerreno('bitacora',initBitacora);
 });
 function initBitacora({usuario,level}){
@@ -741,7 +740,7 @@ function initBitacora({usuario,level}){
   const hdr=document.getElementById('hdr');
   new ResizeObserver(()=>document.documentElement.style.setProperty('--bar-height',hdr.offsetHeight+'px')).observe(hdr);
   document.getElementById('note-reload').onclick=()=>{
-    if(noteSaveFailed){toast('Hay notas sin guardar. Expórtalas antes de actualizar.');return}
+    if(writingNotes||exporting){toast('Espera a que termine la operación');return}
     if(editingId){toast('Termina de editar la nota antes de actualizar');return}
     try{
       const saved=readLocalNotes();
@@ -822,8 +821,13 @@ function saveJornada() {
   jornada.equipo   = document.getElementById('j-equipo').value || DEFAULT_EQUIPO;
   jornada.responsable = document.getElementById('j-responsable').value.trim();
   delete jornada.operador;
-  localStorage.setItem(noteKey(JORNADA_KEY), JSON.stringify(jornada));
-  localStorage.setItem(noteKey(RESPONSABLE_KEY), jornada.responsable);
+  try{
+    localStorage.setItem(noteKey(JORNADA_KEY), JSON.stringify(jornada));
+  }catch{
+    loadJornada();
+    toast('No se guardó la jornada. Revisa el espacio disponible.');
+    return;
+  }
   fillJornadaForm();
   updateJornadaDisplay();
   toggleJornada();
@@ -941,31 +945,34 @@ function resetTagRow() {
 // ════════════════════════════════════════
 // PHOTOS — CAPTURE
 // ════════════════════════════════════════
-function handleFotoCapture(e) {
-  Array.from(e.target.files).forEach(file => {
-    const reader = new FileReader();
-    reader.onload = ev => {
-      compressImage(ev.target.result, 1200, 0.82, compressed => {
-        capturaFotos.push(compressed);
-        renderFotoCapture();
-      });
-    };
-    reader.readAsDataURL(file);
-  });
-  e.target.value = '';
+let photoJobs=0;
+async function addPhotos(input,photos,redraw){
+  const files=Array.from(input.files);
+  input.value='';
+  photoJobs++;
+  try{
+    for(const file of files){
+      const url=URL.createObjectURL(file);
+      try{
+        const img=new Image();
+        img.src=url;
+        await img.decode();
+        const scale=Math.min(1,1200/img.naturalWidth);
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+        canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        const data=canvas.toDataURL('image/jpeg',0.82);
+        if(!data.startsWith('data:image/'))throw Error();
+        photos.push(data);
+        redraw();
+      }catch{toast('No se pudo cargar una foto. Vuelve a seleccionarla.')}
+      finally{URL.revokeObjectURL(url)}
+    }
+  }finally{photoJobs--}
 }
-
-function compressImage(dataUrl, maxW, quality, cb) {
-  const img = new Image();
-  img.onload = () => {
-    let w = img.width, h = img.height;
-    if (w > maxW) { h = h * maxW / w; w = maxW; }
-    const canvas = document.createElement('canvas');
-    canvas.width = w; canvas.height = h;
-    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-    cb(canvas.toDataURL('image/jpeg', quality));
-  };
-  img.src = dataUrl;
+function handleFotoCapture(e){
+  return addPhotos(e.target,capturaFotos,renderFotoCapture);
 }
 
 function renderFotoCapture() {
@@ -1154,8 +1161,10 @@ function renderVoiceTranscript(interimText = '') {
 
 // GUARDAR NOTA
 // ════════════════════════════════════════
-function guardarNota() {
+function guardarNota(){return withNotesLock(createNote)}
+function createNote() {
   syncJornadaAuto();
+  if (editingId || photoJobs) return toast(editingId?'Termina la edición pendiente':'Espera a que termine la carga de fotos');
   if (!tipoActivo) {
     flash('Debe elegir un tipo de nota antes de continuar');
     document.getElementById('tipo-row')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1185,8 +1194,7 @@ function guardarNota() {
     fotos:   [...capturaFotos],
     incidente: incidenteData,
   };
-  notas.unshift(nota);
-  saveNotas();
+  if(!saveNotas([nota,...notas]))return;
   renderFeed();
 
   // Reset — require a fresh type choice for the next note
@@ -1200,7 +1208,7 @@ function guardarNota() {
   resetIncidente();
   resetTipo();
 
-  toast(`${nota.tipo} · ${nota.hora}`);
+  toast('Nota guardada en este dispositivo · '+nota.hora);
   document.getElementById('nota-texto')?.focus();
   document.getElementById('feed').scrollIntoView({ behavior: 'smooth' });
 }
@@ -1319,8 +1327,8 @@ function buildEditPanel(n) {
 // EDIT — OPEN / CLOSE
 // ════════════════════════════════════════
 function editarNota(id) {
-  // If another note is being edited, close it first
-  if (editingId && editingId !== id) cancelEdit(editingId);
+  if(writingNotes)return toast('Espera a que termine la operación');
+  if(editingId && editingId!==id)return toast('Termina la edición pendiente');
 
   const card = document.getElementById(`note-${id}`);
   if (!card) return;
@@ -1332,6 +1340,7 @@ function editarNota(id) {
 
   card.classList.add('editing');
   editingId = id;
+  editPhotos=[...(notas.find(x=>x.id===id).fotos||[])];
 
   // Resize textarea to fit content
   const ta = document.getElementById(`edit-text-${id}`);
@@ -1344,7 +1353,12 @@ function editarNota(id) {
 function cancelEdit(id) {
   const card = document.getElementById(`note-${id}`);
   if (card) card.classList.remove('editing');
-  if (editingId === id) editingId = null;
+  if (editingId === id) {
+    editingId=null;
+    editPhotos=null;
+    const saved=notas.find(x=>x.id===id);
+    if(saved && card)card.outerHTML=renderNota(saved);
+  }
 }
 
 // ════════════════════════════════════════
@@ -1354,47 +1368,21 @@ function cancelEdit(id) {
 // ════════════════════════════════════════
 // EDIT — PHOTOS
 // ════════════════════════════════════════
-let editFotoTargetId = null;
-
+let editPhotos=null;
 function openEditFotoInput(noteId) {
-  editFotoTargetId = noteId;
-  document.getElementById('edit-foto-input').click();
+  if(noteId===editingId)document.getElementById('edit-foto-input').click();
 }
-
 function handleEditFoto(e) {
-  if (!editFotoTargetId) return;
-  const id = editFotoTargetId;
-  Array.from(e.target.files).forEach(file => {
-    const reader = new FileReader();
-    reader.onload = ev => {
-      compressImage(ev.target.result, 1200, 0.82, compressed => {
-        const n = notas.find(x => x.id === id);
-        if (!n) return;
-        n.fotos = n.fotos || [];
-        n.fotos.push(compressed);
-        saveNotas();
-        // Re-render just the fotos grid and the note body (not full feed)
-        refreshEditFotosGrid(id, n.fotos);
-        refreshNoteBody(id, n);
-        toast('Foto agregada');
-      });
-    };
-    reader.readAsDataURL(file);
+  const id=editingId, photos=editPhotos;
+  if(!photos)return;
+  return addPhotos(e.target,photos,()=>{
+    if(editPhotos===photos)refreshEditFotosGrid(id,photos);
   });
-  e.target.value = '';
-  editFotoTargetId = null;
 }
-
 function removeEditFoto(noteId, fotoIdx) {
-  const n = notas.find(x => x.id === noteId);
-  if (!n) return;
-  n.fotos.splice(fotoIdx, 1);
-  saveNotas();
-  // Re-build the fotos grid in the edit panel
-  refreshEditFotosGrid(noteId, n.fotos);
-  // Also refresh the read-only body
-  refreshNoteBody(noteId, n);
-  toast('Foto eliminada');
+  if(editingId!==noteId||!editPhotos)return;
+  editPhotos.splice(fotoIdx,1);
+  refreshEditFotosGrid(noteId,editPhotos);
 }
 
 function refreshEditFotosGrid(noteId, fotos) {
@@ -1407,76 +1395,85 @@ function refreshEditFotosGrid(noteId, fotos) {
     </div>`).join('');
 }
 
-function refreshNoteBody(noteId, n) {
-  const body = document.getElementById(`body-${noteId}`);
-  if (!body) return;
-  const fotosHtml = n.fotos && n.fotos.length
-    ? `<div class="note-fotos">${n.fotos.map(f =>
-        `<img class="note-foto" src="${escAttr(f)}" onclick="openLightboxFromImg(this)">`
-      ).join('')}</div>` : '';
-  const tagsHtml = n.tags && n.tags.length
-    ? `<div class="note-tags">${n.tags.map(t =>
-        `<span class="note-tag" data-tag="${esc(t)}">${esc(t)}</span>`
-      ).join('')}</div>` : '';
-  body.innerHTML = `
-    <div class="note-texto">${esc(n.texto)}</div>
-    ${tagsHtml}
-    ${fotosHtml}`;
+function saveEdit(id){
+  return withNotesLock(()=>{
+    if(id!==editingId||!editPhotos)return;
+    if(photoJobs)return toast('Espera a que termine la carga de fotos');
+    const texto=document.getElementById('edit-text-'+id).value.trim();
+    if(!texto&&!editPhotos.length)return toast('Escribe algo o agrega una foto');
+    const next=notas.map(n=>n.id===id?{...n,texto,fotos:editPhotos}:n);
+    if(!saveNotas(next))return;
+    editingId=editPhotos=null;
+    renderFeed();
+    toast('Nota actualizada en este dispositivo');
+  });
+}
+function borrarNota(id){
+  if(writingNotes)return toast('Espera a que termine la operación');
+  if(editingId)return toast('Termina la edición pendiente');
+  if(!confirm('¿Borrar esta nota del dispositivo?'))return;
+  return withNotesLock(()=>{
+    if(!saveNotas(notas.filter(n=>n.id!==id)))return;
+    renderFeed();
+    toast('Nota eliminada del dispositivo');
+  });
 }
 
-// ════════════════════════════════════════
-// EDIT — SAVE
-// ════════════════════════════════════════
-function saveEdit(id) {
-  const n = notas.find(x => x.id === id);
-  if (!n) return;
-
-  const ta = document.getElementById(`edit-text-${id}`);
-  n.texto = ta ? ta.value.trim() : n.texto;
-  // fotos already updated in-place by removeEditFoto / handleEditFoto
-
-  saveNotas();
-  cancelEdit(id);
-  renderFeed();
-  toast('Nota actualizada');
+// Una sola escritura por usuario y activo. No guardar al salir de la página.
+let writingNotes=false, exporting=false;
+function assertNoteSession(){
+  const user=AccesosTerreno.sesion();
+  if(!noteOwner||user?.id!==noteOwner.id||user.revision!==noteOwner.revision||
+    !AccesosTerreno.same(user.asset?.scope,noteOwner.asset.scope))
+    throw Error('Cambió la sesión. Vuelve a entrar desde Inicio.');
 }
-
-// ════════════════════════════════════════
-// DELETE
-// ════════════════════════════════════════
-function borrarNota(id) {
-  if (!confirm('¿Borrar esta nota?')) return;
-  notas = notas.filter(n => n.id !== id);
-  if (editingId === id) editingId = null;
-  saveNotas();
-  renderFeed();
-  toast('Nota eliminada');
+async function withNotesLock(action,upload=false){
+  if(writingNotes||exporting)return toast('Hay una operación en curso. Espera y reintenta.');
+  const run=()=>{
+    assertNoteSession();
+    const stored=readLocalNotes();
+    if(JSON.stringify(stored)!==JSON.stringify(notas))
+      throw Error('Las notas cambiaron en otra ventana. Conserva tu texto y actualiza con ↻.');
+    return action();
+  };
+  writingNotes=true;
+  exporting=upload;
+  try{
+    // En navegadores antiguos se mantiene la comprobación de versión local.
+    if(!navigator.locks)return await run();
+    return await navigator.locks.request(noteKey(STORAGE_KEY),{ifAvailable:true},lock=>{
+      if(!lock)throw Error('Bitácora está ocupada en otra ventana. Reintenta en unos segundos.');
+      return run();
+    });
+  }catch(err){toast(err.message||'No se pudo confirmar la operación. Revisa las notas.')}
+  finally{writingNotes=exporting=false}
 }
-
-// ════════════════════════════════════════
-// STORAGE
-// ════════════════════════════════════════
-let noteSaveFailed=false;
-function saveNotas() {
-  try {
-    localStorage.setItem(noteKey(STORAGE_KEY), JSON.stringify(notas));
-    noteSaveFailed=false;
-  } catch(e) {
-    noteSaveFailed=true;
-    toast('⚠ Almacenamiento lleno — exporta y limpia');
+function saveNotas(next){
+  try{
+    const key=noteKey(STORAGE_KEY), text=JSON.stringify(next);
+    if(new Set(next.map(n=>String(n.id))).size!==next.length)throw Error('Identificador repetido. Reintenta.');
+    localStorage.setItem(key,text);
+    if(localStorage.getItem(key)!==text)throw Error('No se confirmó el guardado. Actualiza con ↻.');
+    notas=next;
+    return true;
+  }catch(err){
+    toast(err.name==='QuotaExceededError'?'Sin espacio. No se guardó el cambio. Conserva el borrador.':err.message);
+    return false;
   }
 }
-function readLocalNotes() {
+function readLocalNotes(){
   // Try v2 key first, then fall back to v1 to preserve existing data
   let raw = localStorage.getItem(noteKey(STORAGE_KEY));
-  if (!raw) raw = localStorage.getItem(noteKey('zalinel_bitacora_v38'));
-  if (!raw) raw = localStorage.getItem(noteKey('zalinel_bitacora_v37'));
-  if (!raw) raw = localStorage.getItem(noteKey('zalinel_bitacora_v30'));
-  if (!raw) raw = localStorage.getItem(noteKey('zalinel_bitacora_v1'));
-  return raw ? JSON.parse(raw) : [];
+  if (raw===null) raw = localStorage.getItem(noteKey('zalinel_bitacora_v38'));
+  if (raw===null) raw = localStorage.getItem(noteKey('zalinel_bitacora_v37'));
+  if (raw===null) raw = localStorage.getItem(noteKey('zalinel_bitacora_v30'));
+  if (raw===null) raw = localStorage.getItem(noteKey('zalinel_bitacora_v1'));
+  const rows=raw===null?[]:JSON.parse(raw);
+  if(!Array.isArray(rows)||new Set(rows.map(n=>String(n?.id))).size!==rows.length||rows.some(n=>!n||!n.id||typeof n.fecha!=='string'||(n.fotos!=null&&!Array.isArray(n.fotos))))throw Error('Notas locales incompatibles. No se sobrescribirán.');
+  return rows;
 }
 function loadNotas() {
-  try{notas=readLocalNotes()}catch{notas=[]}
+  try{notas=readLocalNotes()}catch{toast('No se pudieron leer las notas. No se sobrescribirán.')}
 }
 function loadJornada() {
   jornada = { nombre:'', equipo:DEFAULT_EQUIPO, responsable:'', turno:'' };
@@ -1486,7 +1483,7 @@ function loadJornada() {
   } catch(e) {}
   try {
     const responsable = localStorage.getItem(noteKey(RESPONSABLE_KEY));
-    if (responsable !== null) jornada.responsable = responsable;
+    if (responsable !== null && !jornada.responsable) jornada.responsable = responsable;
   } catch(e) {}
   responsableAnterior = jornada.responsable || jornada.operador || '';
   jornada.responsable = noteOwner.nombre?.trim() || noteOwner.usuario;
@@ -1573,72 +1570,89 @@ ${notasHTML}
 </div></body></html>`;
 }
 
-async function exportHTML() {
+async function exportHTML(){
+  if(editingId)return toast('Guarda o cancela la edición antes de exportar');
+  if(writingNotes)return toast('Hay una operación en curso');
+  const btn=document.querySelector('.exp-html');
+  btn.disabled=true;
+  btn.textContent='↑ Subiendo…';
+  try{await withNotesLock(exportSavedNotes,true)}
+  finally{btn.disabled=false;btn.textContent='⬇ Exportar'}
+}
+async function exportSavedNotes() {
   syncJornadaAuto();
   const exportIndex = loadExportIndex();
+  const recovering=!!unrecorded;
+  if(unrecorded){
+    if(unrecorded.previous!==JSON.stringify(exportIndex.notes))
+      throw Error('El índice cambió. Verifica el buzón antes de volver a exportar.');
+    saveExportIndex(unrecorded.index);
+    exportIndex.notes=unrecorded.index.notes;
+    unrecorded=null;
+  }
   const legacyExportedIds = getExportedIds();
   const nuevas = [];
   const archivosActualizados = new Set();
 
-  notas.forEach(n => {
-    const id = String(n.id);
-    const firma = noteExportSignature(n);
+  const versions=new Map();
+  for(const n of notas){
+    const id=String(n.id);
+    const firma=await exportDigest(n);
+    versions.set(id,firma);
     const rec = exportIndex.notes[id];
     if (rec && rec.filename) {
-      if (rec.signature !== firma) archivosActualizados.add(rec.filename);
-      return;
+      if (rec.signature !== firma && rec.signature !== noteExportSignature(n)) archivosActualizados.add(rec.filename);
+      continue;
     }
-    if (!legacyExportedIds.has(n.id) && !legacyExportedIds.has(id)) nuevas.push(n);
-  });
+    if (!legacyExportedIds.has(id)) nuevas.push(n);
+  }
 
   if (nuevas.length === 0 && archivosActualizados.size === 0) {
-    toast('✓ Todo ya está exportado');
+    toast(recovering?'Confirmación local recuperada sin repetir el envío':'No hay cambios pendientes según el historial local');
     return;
   }
 
-  const btn = document.querySelector('.exp-html');
-  if (btn) { btn.disabled = true; btn.textContent = '↑ Subiendo…'; }
-
-  let notasExportadas = 0;
-  let archivosReescritos = 0;
-
-  for (const filename of archivosActualizados) {
-    const notasArchivo = getNotesForExportFile(filename, exportIndex);
-    if (!notasArchivo.length) continue;
-    const html = buildExportHTMLDocument(notasArchivo, filename, new Date());
-    const result = await download(filename, html, 'text/html;charset=utf-8', { overwrite: true });
-    if (result && result.ok && result.method === 'dropbox') {
-      const confirmedFilename = result.name || filename;
-      notasArchivo.forEach(n => {
-        exportIndex.notes[String(n.id)] = { filename: confirmedFilename, signature: noteExportSignature(n), path: result.path || '' };
-      });
-      archivosReescritos++;
-    }
+  const batches=[];
+  let incomplete=0;
+  for(const filename of archivosActualizados){
+    const group=getNotesForExportFile(filename,exportIndex);
+    const expected=Object.values(exportIndex.notes).filter(r=>r.filename===filename).length;
+    if(group.length!==expected){incomplete++;continue}
+    batches.push({filename,group,overwrite:true});
   }
-
-  if (nuevas.length) {
-    const filename = buildFilename();
-    const html = buildExportHTMLDocument(nuevas, filename, new Date());
-    const result = await download(filename, html, 'text/html;charset=utf-8', { overwrite: false });
-    if (result && result.ok && result.method === 'dropbox') {
-      const confirmedFilename = result.name || filename;
-      nuevas.forEach(n => {
-        exportIndex.notes[String(n.id)] = { filename: confirmedFilename, signature: noteExportSignature(n), path: result.path || '' };
-      });
-      markAsExported(nuevas.map(n => n.id));
-      notasExportadas = nuevas.length;
+  if(nuevas.length)batches.push({filename:buildFilename(),group:nuevas,overwrite:false});
+  let confirmed=0;
+  for(const {filename,group,overwrite} of batches){
+    assertNoteSession();
+    // Registrar exactamente la versión enviada, aunque cambie la nota durante la petición.
+    const snapshot=structuredClone(group);
+    const signatures=snapshot.map(n=>versions.get(String(n.id)));
+    const previous=JSON.stringify(exportIndex.notes);
+    // Comprobar espacio para el recibo antes de enviar. No marcar el lote como enviado.
+    saveExportIndex({...exportIndex,reserva:' '.repeat(512+snapshot.length*1024)},true);
+    const html=buildExportHTMLDocument(snapshot,filename,new Date());
+    const result=await download(filename,html,'text/html;charset=utf-8',{overwrite});
+    if(!result?.ok||result.method!=='dropbox'){
+      saveExportIndex(exportIndex,true);
+      continue;
     }
+    snapshot.forEach((n,i)=>{
+      exportIndex.notes[String(n.id)]={filename:result.name||filename,signature:signatures[i],path:result.path||''};
+    });
+    unrecorded={index:exportIndex,previous};
+    saveExportIndex(exportIndex);
+    unrecorded=null;
+    confirmed+=snapshot.length;
   }
-
-  saveExportIndex(exportIndex);
-  if (btn) { btn.disabled = false; btn.textContent = '⬇ Exportar'; }
-
-  const partes = [];
-  if (notasExportadas) partes.push(`${notasExportadas} nota${notasExportadas > 1 ? 's' : ''} nueva${notasExportadas > 1 ? 's' : ''}`);
-  if (archivosReescritos) partes.push(`${archivosReescritos} archivo${archivosReescritos > 1 ? 's' : ''} actualizado${archivosReescritos > 1 ? 's' : ''}`);
-  if (archivosReescritos < archivosActualizados.size || notasExportadas < nuevas.length)
-    toast('Hay notas pendientes · Revisa Dropbox en Inicio');
-  else toast('✓ Dropbox confirmó · ' + partes.join(' · '));
+  const summary=confirmed?'Dropbox confirmó '+confirmed+' nota(s). ':'';
+  if(incomplete)return toast(summary+'Faltan notas locales del archivo compartido. No se reemplazó. Revisa Dropbox.');
+  for(const n of notas){
+    const id=String(n.id),rec=exportIndex.notes[id];
+    const digest=await exportDigest(n);
+    if(versions.get(id)!==digest || (rec ? rec.signature!==digest && rec.signature!==noteExportSignature(n) : !legacyExportedIds.has(id)))
+      return toast(summary+'Quedan cambios pendientes. Revisa Dropbox.');
+  }
+  toast(summary||'Sin cambios pendientes');
 }
 
 function exportJSON() {
@@ -1680,11 +1694,14 @@ function exportJSON() {
 // CLEAR
 // ════════════════════════════════════════
 function clearAll() {
+  if(writingNotes)return toast('Espera a que termine la operación');
+  if(editingId)return toast('Termina la edición pendiente');
   if (!confirm(`¿Borrar las ${notas.length} notas? No se puede deshacer.`)) return;
-  notas = [];
-  saveNotas();
-  renderFeed();
-  toast('Jornada reiniciada');
+  return withNotesLock(()=>{
+    if(!saveNotas([]))return;
+    renderFeed();
+    toast('Notas eliminadas del dispositivo');
+  });
 }
 
 // ════════════════════════════════════════
@@ -1738,23 +1755,37 @@ function buildFilename() {
 const EXPORTED_KEY = 'zalinel_bitacora_exported';
 const EXPORT_INDEX_KEY = 'zalinel_bitacora_export_index_v1';
 
-function getExportedIds() {
-  try { return new Set(JSON.parse(localStorage.getItem(noteKey(EXPORTED_KEY)) || '[]')); } catch(e) { return new Set(); }
+function getExportedIds(){
+  const ids=JSON.parse(localStorage.getItem(noteKey(EXPORTED_KEY))??'[]');
+  if(!Array.isArray(ids))throw Error('Revisa el historial de exportación antes de continuar.');
+  return new Set(ids.map(String));
 }
-function markAsExported(ids) {
-  const all = getExportedIds();
-  ids.forEach(id => all.add(id));
-  try { localStorage.setItem(noteKey(EXPORTED_KEY), JSON.stringify([...all])); } catch(e) {}
+function loadExportIndex(){
+  const raw=localStorage.getItem(noteKey(EXPORT_INDEX_KEY));
+  if(raw===null)return {version:1,notes:{}};
+  const data=JSON.parse(raw);
+  if(!data?.notes||typeof data.notes!=='object'||Array.isArray(data.notes)||
+     Object.values(data.notes).some(r=>!r?.filename||typeof r.signature!=='string'))
+    throw Error('Historial de exportación incompleto. No se sobrescribió.');
+  delete data.reserva;
+  return data;
 }
-function loadExportIndex() {
-  try {
-    const data = JSON.parse(localStorage.getItem(noteKey(EXPORT_INDEX_KEY)) || 'null');
-    if (data && data.notes) return data;
-  } catch(e) {}
-  return { version: 1, notes: {} };
+let unrecorded=null;
+async function exportDigest(n){
+  if(!globalThis.crypto?.subtle)throw Error('Abre Terreno mediante HTTPS para verificar la exportación.');
+  const bytes=new TextEncoder().encode(noteExportSignature(n));
+  const hash=await crypto.subtle.digest('SHA-256',bytes);
+  return 'sha256:'+Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
 }
-function saveExportIndex(index) {
-  try { localStorage.setItem(noteKey(EXPORT_INDEX_KEY), JSON.stringify(index)); } catch(e) {}
+function saveExportIndex(index,reserving=false){
+  try{
+    const key=noteKey(EXPORT_INDEX_KEY),value=JSON.stringify(index);
+    localStorage.setItem(key,value);
+    if(localStorage.getItem(key)!==value)throw Error();
+  }catch{
+    if(reserving)throw Error('Sin espacio para la confirmación local. No se envió este archivo.');
+    throw Error('Dropbox recibió el archivo pero faltó guardar la confirmación local. Revisa el buzón antes de reintentar.');
+  }
 }
 function noteExportSignature(n) {
   return JSON.stringify({
@@ -1811,7 +1842,7 @@ function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
   clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+  t._timer = setTimeout(() => t.classList.remove('show'), msg.length>48?6500:2600);
 }
 function flash(msg) {
   const ta = document.getElementById('nota-texto');

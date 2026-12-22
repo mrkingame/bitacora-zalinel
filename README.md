@@ -46,6 +46,10 @@ se descartan en la lista y se recuperan al abrir el detalle. Solo lectura.
 Bitacora exporta HTML hacia Dropbox en `/ZALINEL SUITE/data/bitacora` cuando DBX esta enlazado.
 Si Dropbox no confirma la subida, la nota queda pendiente para reintentar.
 
+Las notas se confirman tras verificar la escritura local. La edición de texto y fotos se aplica al guardar. Web Locks coordina las pestañas del mismo origen por usuario y activo. Sin Web Locks se comprueban los datos antes y después de escribir, sin exclusión mutua. Actualizar con ↻ conserva el borrador de una nota nueva.
+
+La exportación requiere HTTPS. El índice conserva las firmas anteriores y usa SHA-256 para nuevos recibos. Si falta una nota local de un HTML compartido, no se sustituye ese archivo. Si Dropbox responde y falla el registro local, reintentar en la misma pestaña recupera el recibo. Si la pestaña se cerró o la respuesta no llegó, comprobar el buzón antes de repetir. La protección por revisión de archivos remotos de Bitácora queda pendiente.
+
 ## Pulse y Programa
 
 Operation Suite integra Pulse. El listado usa metadatos de Dropbox. La selección individual consulta un turno y el programa del mes. Los filtros por nombre usan la fecha de turno al final del archivo. Ver indicadores descarga solo candidatos del periodo y valida fechas del JSON. Actualizar limpia la caché en memoria.
@@ -80,6 +84,8 @@ Cada activo usa el contexto completo, la modificación más reciente y, en empat
 Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas las canceladas, con los filtros aplicados. Vencidas sigue la próxima fecha pendiente de la Suite. Sin programar muestra tareas abiertas sin fecha ni próxima intervención fechada.
 
 ## Historial de Terreno
+
+- 1.5.0 · 21/12/2026 22:03 (Santiago de Chile). Bitácora verifica el guardado, conserva borradores ante fallos y protege las exportaciones incompletas. Pruebas en Edge con datos simulados. Sin migración. Pendiente prueba en celular.
 
 - 1.4.1 · 21/12/2026 21:21 (Santiago de Chile). Cabecera común de Cronograma en Bitácora, Buzón, Visor turno y Programa. Usar cabecera.css y terreno-bar en nuevos módulos, con regreso al nivel anterior y actualización de la vista sin perder borradores.
 

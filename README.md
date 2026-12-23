@@ -63,7 +63,15 @@ Programa y Pulse usan el archivo mensual principal aunque existan copias
 en conflicto. Si solo quedan copias, no se crea un reemplazo automatico.
 El acceso depende de los permisos de la cuenta Dropbox vinculada.
 
-Nuevo pedido selecciona la fecha vigente en Santiago. El botón + conserva el día elegido. Anular o eliminar un pedido requiere Edición de Programa en el activo, confirmación explícita y una nueva consulta del padrón antes de escribir. La eliminación es definitiva e incluye las reprogramaciones del pedido. Los avisos con autor se conservan en payload.avisos_terreno del mismo JSON mensual. Anular conserva el pedido y permite restaurarlo en Operation Suite. El guardado exige la revisión de Dropbox y verifica el contenido.
+Programa ofrece Semana, Mes y Hoy. Mes muestra los pedidos por día, permite navegar por meses y seleccionar una fecha para consultar, crear o editar pedidos según el permiso. Hoy abre la vista diaria en la fecha vigente y permite avanzar o retroceder por día. El historial se filtra por la vista activa.
+
+Nuevo pedido selecciona la fecha vigente en Santiago salvo al tocar un día en Mes. En ese caso muestra y utiliza la fecha seleccionada. El botón + conserva el día elegido. Anular o eliminar un pedido requiere Edición de Programa en el activo, confirmación explícita y una nueva consulta del padrón antes de escribir. La eliminación es definitiva e incluye las reprogramaciones del pedido. Los avisos con autor se conservan en payload.avisos_terreno del mismo JSON mensual. Anular conserva el pedido y permite restaurarlo en Operation Suite. El guardado exige la revisión de Dropbox y verifica el contenido.
+
+## Avisos de Programa
+
+Terreno consulta la revisión de los JSON de Programa cada 15 segundos mientras una pantalla esté visible, descarga solo revisiones nuevas y muestra avisos de colores. La primera consulta establece una línea base; cada usuario y activo conserva sus avisos pendientes por navegador. No modifica datos de Programa ni cambia el permiso de escritura del módulo abierto. El botón Revisé los cambios confirma solo los avisos mostrados.
+
+Push con Terreno cerrado requiere desplegar el servicio de notificaciones por separado (ver documentación de la entrega). Con program-push-config.js vacío está desactivado de forma explícita. El service worker no intercepta solicitudes ni administra la caché. El administrador genera un código de activación de un solo uso para cada usuario; la notificación de bloqueo no contiene datos de producción.
 
 ## Criterio de versionado
 
@@ -85,6 +93,7 @@ Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas
 
 ## Historial de Terreno
 
+- 1.8.0 · 23/12/2026 17:56 (Santiago de Chile). Programa incorpora calendario mensual interactivo, unifica Día/Hoy y añade avisos automáticos en Terreno y soporte push optativo. Sin cambios del contrato JSON ni de la lógica de escritura de pedidos. Probado en Edge con datos simulados. Push nativo deshabilitado hasta configurar el servicio y validarlo en Android.
 - 1.7.0 · 23/12/2026 06:32 (Santiago de Chile). Cronograma conserva duracion_dias por tarea o programación puntual. El rango incluye ambos extremos y se registra el inicio como fecha programada original. Sin cambios de sesión.
 - 1.6.0 · 22/12/2026 18:56 (Santiago de Chile). Programa incorpora anulación y avisos con nombre de usuario en la misma revisión de Dropbox. Sin migración de sesión. Prueba en Edge con Dropbox simulado, pendiente validación móvil.
 

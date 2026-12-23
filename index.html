@@ -182,7 +182,7 @@ h1{
         </div>
         <div class="module-arrow" aria-hidden="true">›</div>
       </a>
-      <a class="module-card" href="turnos.html?v=141" style="border-left-color:#39e3ad">
+      <a class="module-card" href="turnos.html?v=180" style="border-left-color:#39e3ad">
         <div class="module-icon" style="color:#39e3ad;background:#163330;border-color:#29625b"><i data-lucide="activity"></i></div>
         <div>
           <div class="module-label">Visor turno</div>
@@ -190,24 +190,24 @@ h1{
         </div>
         <div class="module-arrow" aria-hidden="true">›</div>
       </a>
-      <a class="module-card" href="programa.html?v=160" style="border-left-color:#ff9666">
+      <a class="module-card" href="programa.html?v=180" style="border-left-color:#ff9666">
         <div class="module-icon" style="color:#ff9666;background:#342621;border-color:#734631"><i data-lucide="calendar-days"></i></div>
         <div><div class="module-label">Programa</div><div class="module-copy">Pedidos del día y de la semana</div></div>
         <div class="module-arrow">›</div>
       </a>
-      <a class="module-card" href="cronograma.html?v=170" style="border-left-color:#ba9aff">
+      <a class="module-card" href="cronograma.html?v=180" style="border-left-color:#ba9aff">
         <div class="module-icon" style="color:#ba9aff;background:#28213b;border-color:#554078"><i data-lucide="calendar-check"></i></div>
         <div><div class="module-label">Cronograma</div><div class="module-copy">Agenda de mantención</div></div>
         <div class="module-arrow">›</div>
       </a>
     </section>
     <section id="noteMenu" class="module-grid" aria-label="Opciones de Bitácora" hidden>
-      <a class="module-card" id="noteCreate" href="bitacora.html?v=150">
+      <a class="module-card" id="noteCreate" href="bitacora.html?v=180">
         <span class="module-icon"><i data-lucide="square-pen"></i></span>
         <span class="module-label">Crear nota en bitácora</span>
         <span class="module-arrow" aria-hidden="true">›</span>
       </a>
-      <a class="module-card" href="bitacora.html?abrir=buzon&v=150" style="border-left-color:var(--accent)">
+      <a class="module-card" href="bitacora.html?abrir=buzon&v=180" style="border-left-color:var(--accent)">
         <span class="module-icon" style="color:var(--accent);background:#30291c;border-color:#665029"><i data-lucide="inbox"></i></span>
         <span class="module-label">Leer notas en buzón</span>
         <span class="module-arrow" aria-hidden="true">›</span>
@@ -218,8 +218,8 @@ h1{
   </main>
 
   <footer class="footer">
-    <div class="footer-brand">ZALINEL SpA · Mobile Suite · <strong>v1.7.0</strong></div>
-    Último cambio · <time datetime="2026-12-23T06:32-03:00">23/12/2026 · 06:32 (Chile)</time>
+    <div class="footer-brand">ZALINEL SpA · Mobile Suite · <strong>v1.8.0</strong></div>
+    Último cambio · <time datetime="2026-12-23T17:56-03:00">23/12/2026 · 17:56 (Chile)</time>
   </footer>
 </div>
 <dialog id="alta" aria-labelledby="altaTitle">
@@ -245,7 +245,7 @@ h1{
 </dialog>
 <script src="lucide.js"></script>
 <script>window.lucide?.createIcons()</script>
-<script src="accesos.js?v=110"></script><script src="dropbox-core.js?v=130"></script>
+<script src="accesos.js?v=110"></script><script src="dropbox-core.js?v=180"></script><script src="program-alert-core.js?v=180"></script><script src="program-push-config.js?v=180"></script><script src="program-push.js?v=180"></script><script src="program-watch.js?v=180"></script>
 <script>
 const dbx=window.ZalinelDropbox,A=window.AccesosTerreno,el=id=>document.getElementById(id);
 const grid=document.querySelector('.module-grid'),form=el('login'),feedback=el('feedback');
@@ -348,6 +348,7 @@ function display(user,message=''){
   el('link').hidden=linked;
   feedback.textContent=message||(user?user.nombre+' · '+user.usuario:'');
   currentUser=user;
+  window.ZalinelProgramWatch?.start(user);
   const select=el('activeAsset');
   select.replaceChildren();
   if(user){

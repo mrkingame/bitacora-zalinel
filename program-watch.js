@@ -12,33 +12,67 @@
  const state=()=>{try{return JSON.parse(localStorage.getItem(key)||'null')||{initialized:false,files:{},pending:[],startedAt:new Date().toISOString()}}catch{throw Error('No se pudo leer el estado de avisos.')}};
  function save(s){localStorage.setItem(key,JSON.stringify(s))}
  const button=(parent,label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;parent.append(b);return b};
- const settingsPage=()=>/\/(?:programa\.html|index\.html)?$/.test(location.pathname);
+ let bell,panel,badge,diagnosis,check,signature='',serial=0;
  function ensureUI(){
-   if(host?.isConnected)return;
-   const style=document.createElement('style');
-   style.textContent='.zpa{box-sizing:border-box;margin:10px auto;padding:10px 12px;width:min(calc(100% - 20px),540px);border:1px solid #43516a;border-radius:12px;background:#182331;color:#eaf2fc;font:14px/1.4 system-ui}.zpa[hidden]{display:none!important}.zpa[data-tone=blue]{background:#112c47;border-color:#50a9ff}.zpa[data-tone=amber]{background:#392c17;border-color:#ffc346}.zpa[data-tone=red]{background:#3b2027;border-color:#ff857f}.zpa h3{font-size:15px;margin:0 0 5px}.zpa p{margin:4px 0;color:inherit}.zpa ul{max-height:140px;overflow:auto;padding-left:20px;margin:7px 0}.zpa li{margin-bottom:4px}.zpa .zpa-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:7px 0}.zpa button,.zpa a{cursor:pointer;background:#243449;color:inherit;border:1px solid #60718a;border-radius:7px;padding:8px;min-height:38px;font:inherit;text-decoration:none}.zpa button:disabled{cursor:default;color:#b8cbe0;font-size:12px;background:none;border:none;padding:0;min-height:0}.zpa small{color:#b8cbe0}.zpa dialog{background:#182331;color:#eaf2fc;border:1px solid #60718a;border-radius:12px;width:min(90%,390px);padding:16px}.zpa input{width:100%;box-sizing:border-box}';
-   document.head.append(style);
-   host=document.createElement('aside');host.className='zpa';host.hidden=true;host.setAttribute('aria-label','Avisos de Programa');host.setAttribute('aria-live','polite');
-   const target=document.querySelector('#reader[open] .terreno-bar')||document.querySelector('.topbar')||document.querySelector('.terreno-bar')||document.querySelector('header');
-   if(target)target.insertAdjacentElement('afterend',host);else document.body.prepend(host);
+   if(!bell){
+     panel=document.createElement('dialog');
+     panel.className='zpa';panel.id='program-notices';panel.setAttribute('aria-label','Avisos de Programa');
+     const close=button(panel,'×',()=>panel.close());
+     close.className='zp-close';close.setAttribute('aria-label','Cerrar avisos');
+     host=document.createElement('div');panel.append(host);
+     bell=button(document.body,'',()=>{render();if(!bell.hidden&&!panel.open){panel.showModal();bell.setAttribute('aria-expanded','true')}});
+     bell.className='zp-bell';bell.setAttribute('aria-haspopup','dialog');bell.setAttribute('aria-controls',panel.id);
+     bell.setAttribute('aria-expanded','false');
+     panel.onclose=()=>bell.setAttribute('aria-expanded','false');
+     bell.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 6 2 7H3c0-1 2-2 2-7Zm5 10q2 3 4 0"/></svg><span aria-live="polite"></span>';
+     badge=bell.lastElementChild;
+   }
+   const reader=document.querySelector('#reader[open]');
+   const bar=reader?.querySelector('.terreno-bar')||document.querySelector('#home-tools,.terreno-bar:not(#noteBar)')||document.body;
+   if(bell.parentNode!==bar)bar.append(bell);
+   if(panel.parentNode!==(reader||document.body))(reader||document.body).append(panel);
+ }
+ async function diagnose(count){
+   const run=++serial;
+   const d=await Push.diagnostic(active);
+   if(run!==serial||!active||bell.hidden)return;
+   const ok=d.permission==='granted'&&d.subscribed&&d.receipt&&d.worker==='activo'&&allowedAt&&Push.configured()&&Push.supported();
+   const permission={granted:'permitido',default:'sin autorizar',denied:'bloqueado',unsupported:'no disponible'}[d.permission];
+   bell.dataset.status=ok?'green':Push.supported()&&Push.configured()?'amber':'gray';
+   bell.title='Avisos de Programa · '+count+' pendientes · '+(ok?'Configurados localmente':'Revisar activación');
+   bell.setAttribute('aria-label',bell.title);
+   diagnosis.textContent='Navegador · '+permission+'\nServicio local · '+d.worker+'\nSuscripción · '+(d.subscribed===null?'sin verificar':d.subscribed?'presente':'ausente')+'\nAlta del servidor · '+(d.receipt?'guardada':'sin constancia')+'\n'+
+     (d.permission==='denied'?'Habilita los avisos en los permisos del sitio. ':'')+'Revisa también los permisos de Android. La prueba local no comprueba el servidor.';
+   check.disabled=pushBusy||d.permission!=='granted'||d.worker!=='activo';
+ }
+ async function tryLocal(){
+   if(pushBusy||check.disabled||!active)return;
+   const run=cycle;pushBusy=true;pushMessage='Solicitando prueba local…';render();
+   try{await Push.testLocal();if(run===cycle)pushMessage='El navegador aceptó la prueba. Si no la ves, revisa los avisos del dispositivo.'}
+   catch{if(run===cycle)pushMessage='Falló la prueba local. Revisa los permisos e inténtalo de nuevo.'}
+   finally{pushBusy=false;render()}
  }
  function render(){
-   ensureUI();
-   if(!active||!permitted(localUser())||key!==userKey(localUser())){host.hidden=true;return}
+   if(!active)return;
+   if(!permitted(localUser())||key!==userKey(localUser())){stop();return}
+   ensureUI();bell.hidden=host.hidden=false;
    let s;try{s=state()}catch(e){error=e.message;s={pending:[]}}
    const list=allowedAt?s.pending||[]:[],tones=list.map(e=>C.tone(e.action));const tone=['red','amber','blue'].find(t=>tones.includes(t))||'';
-   host.hidden=!list.length&&!error&&!settingsPage();
-   if(host.hidden)return;
-   host.dataset.tone=tone;
-   if(host.querySelector('dialog[open]'))return;
+   const count=list.length?String(list.length):error?'!':'';
+   if(badge.textContent!==count)badge.textContent=count;
+   bell.dataset.tone=panel.dataset.tone=tone;
+   diagnose(list.length);
+   const next=JSON.stringify([list,error,pushMessage,pushBusy,!!allowedAt,!!Push.device(),g.Notification?.permission]);
+   if(signature===next||host.querySelector('dialog[open]'))return;
+   signature=next;
    host.replaceChildren();
    const title=document.createElement('h3');title.textContent=list.length?'Programa · '+list.length+(list.length===1?' cambio pendiente':' cambios pendientes'):'Avisos de Programa';host.append(title);
    if(list.length){
      const ul=document.createElement('ul');
-     for(const e of C.ordered(list)){const item=document.createElement('li');item.textContent=C.message(e);ul.append(item)}
+     for(const e of C.ordered(list)){const item=document.createElement('li');item.dataset.tone=C.tone(e.action);item.textContent=C.message(e);ul.append(item)}
      host.append(ul);
      const actions=document.createElement('div');actions.className='zpa-actions';
-     const link=document.createElement('a');link.href='programa.html?v=181';link.textContent='Ver Programa';if(!location.pathname.endsWith('/programa.html'))actions.append(link);
+     const link=document.createElement('a');link.target='_blank';link.rel='noopener';link.href='programa.html?v=182';link.textContent='Ver Programa';if(!location.pathname.endsWith('/programa.html'))actions.append(link);
      // Marcar solo los avisos que el usuario acaba de ver, no otros recibidos simultáneamente.
      const ids=new Set(list.map(e=>e.key)),scope=key;
      const review=button(actions,'Revisé los cambios',async()=>{
@@ -46,23 +80,26 @@
        review.disabled=true;
        try{
          await locked(async()=>{const v=state();v.pending=v.pending.filter(e=>!ids.has(e.key));save(v)});
-         if(scope===key){render();const msg=document.createElement('small');msg.textContent='Revisión guardada en este dispositivo.';host.hidden=false;host.append(msg);
+         if(scope===key){render();const msg=document.createElement('small');msg.setAttribute('role','status');msg.textContent='Revisión guardada en este dispositivo.';host.hidden=false;host.append(msg);
            setTimeout(()=>{if(msg.isConnected){msg.remove();render()}},2400)}
        }catch{error='No se guardó la revisión local. Vuelve a intentarlo.';render()}
      });
      host.append(actions);
-   }else if(settingsPage()){const p=document.createElement('small');p.textContent='Revisión cada 15 s mientras Terreno está visible.';host.append(p)}
+   }else{const p=document.createElement('small');p.textContent='Revisión cada 15 s mientras Terreno está visible.';host.append(p)}
    if(pushMessage){const msg=document.createElement('p');msg.setAttribute('role','status');msg.textContent=pushMessage;host.append(msg)}
    if(error){const p=document.createElement('p');p.textContent=error;host.append(p)}
-   if(settingsPage()){
+   {
+     diagnosis=document.createElement('p');diagnosis.className='zp-info';host.append(diagnosis);
      const actions=document.createElement('div');actions.className='zpa-actions';
      const d=Push.device();
      if(d){
        const b=button(actions,'Desactivar push',async()=>{if(pushBusy)return;const run=cycle;pushBusy=true;pushMessage='Desactivando avisos…';render();try{const result=await Push.disable();if(cycle===run)pushMessage=result}catch(err){if(cycle===run)pushMessage=err.message}finally{pushBusy=false;render()}});b.disabled=pushBusy;
      }else{
-       const label=!Push.configured()?'Avisos con la app cerrada · Inactivos':!Push.supported()?'Push no disponible':'Activar avisos con Terreno cerrado';
-       const b=button(actions,label,()=>openEnroll());b.disabled=!allowedAt||!Push.configured()||!Push.supported()||pushBusy;
+       const denied=g.Notification?.permission==='denied';
+       const label=denied?'Permiso bloqueado':!Push.configured()?'Avisos con la app cerrada · Inactivos':!Push.supported()?'Push no disponible':'Activar avisos';
+       const b=button(actions,label,()=>openEnroll());b.disabled=denied||!allowedAt||!Push.configured()||!Push.supported()||pushBusy;
      }
+     check=button(actions,'Prueba local',tryLocal);check.disabled=true;
      host.append(actions);
    }
  }
@@ -73,12 +110,12 @@
    const cancel=button(form,'Cancelar',()=>{if(!pushBusy)dlg.close()});const submit=button(form,'Activar',()=>{});submit.type='submit';submit.onclick=null;
    form.onsubmit=async e=>{
      e.preventDefault();if(pushBusy||!active||!allowedAt||!permitted(localUser())||key!==userKey(localUser()))return;
-     pushBusy=true;input.disabled=submit.disabled=cancel.disabled=true;p.textContent='Activando…';const u=active,run=cycle;pushMessage='';
+     pushBusy=true;input.disabled=submit.disabled=cancel.disabled=true;p.setAttribute('role','status');p.textContent='Activando…';const u=active,run=cycle;pushMessage='';
      try{await Push.setup(u,input.value);if(run!==cycle||!permitted(localUser())||userKey(localUser())!==userKey(u)){if(Push.sameUser(u))await Push.disable();throw Error('Cambió la sesión.')}pushMessage='Avisos activados para este dispositivo.';dlg.close()}
      catch(err){p.textContent=err.message}
      finally{pushBusy=false;input.value='';input.disabled=submit.disabled=cancel.disabled=false;render()}
    };
-   dlg.addEventListener('close',()=>{dlg.remove();render()});dlg.addEventListener('cancel',e=>{if(pushBusy)e.preventDefault()});dlg.append(form);host.append(dlg);dlg.showModal();input.focus();
+   dlg.addEventListener('close',()=>{dlg.remove();render()});dlg.addEventListener('cancel',e=>{if(pushBusy)e.preventDefault()});dlg.setAttribute('aria-label','Activar avisos');dlg.append(form);host.append(dlg);dlg.showModal();input.focus();
  }
  async function locked(fn,skip=false){
    const scope=key;if(!scope)return;
@@ -132,7 +169,7 @@
    catch{error='No se pudieron comprobar los cambios de Programa; se reintentará.'}
    finally{busy=false;render()}
  }
- function stop(){pushMessage='';cycle++;if(timer)clearInterval(timer);timer=null;active=null;key='';allowedAt=0;error='';if(host){host.querySelector('dialog[open]')?.close();host.replaceChildren();host.hidden=true}}
+ function stop(){pushMessage='';cycle++;if(timer)clearInterval(timer);timer=null;active=null;key='';allowedAt=0;error='';signature='';serial++;if(host){bell.hidden=true;panel.close();host.querySelector('dialog[open]')?.close();host.replaceChildren();host.hidden=true}}
  function start(user){
    if(Push.device()&&(!Push.sameUser(user)||!db.hasSession()||(user?.asset&&A.same(user.asset.scope,C.CTX)&&!permitted(user))))Push.disable().catch(()=>{});
    if(!permitted(user)){stop();return}
@@ -145,6 +182,8 @@
    }else if(e.key===key)render()
  });
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+ document.getElementById('reader')?.addEventListener('buzon:abrir',render);
+ g.addEventListener('focus',()=>{if(active)render()});
  g.addEventListener('pagehide',()=>{if(timer)clearInterval(timer);timer=null});
  g.addEventListener('pageshow',()=>{if(active&&!timer){timer=setInterval(poll,PERIOD);poll()}});
  g.ZalinelProgramWatch={start,stop,poll};

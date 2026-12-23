@@ -13,7 +13,7 @@ self.addEventListener('push',event=>{
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
  event.waitUntil((async()=>{
-   const url=new URL('programa.html?v=181',ROOT).href;
+   const url=new URL('programa.html?v=182',ROOT).href;
    for(const c of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
      if(c.url.startsWith(ROOT)&&new URL(c.url).pathname===new URL(url).pathname){await c.focus();return}
    }

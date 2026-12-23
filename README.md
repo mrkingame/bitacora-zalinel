@@ -9,11 +9,14 @@ La version operativa vigente se toma desde:
 - `index.html` como inicio movil de ZALINEL Terreno
 - `bitacora.html` como modulo Bitacora Terreno
 
-## Instalacion en celular
+## Instalación y avisos en Android
 
-1. Abrir la URL del repo en Chrome (Android)
-2. Menu del browser → "Agregar a pantalla de inicio"
-3. La app queda como icono en el menu del celular
+1. Abre [Terreno](https://mrkingame.github.io/bitacora-zalinel/) en Chrome y toca **Instalar**. Si no aparece el diálogo del navegador, revisa el menú de Chrome y busca **Instalar aplicación** o **Agregar a pantalla principal → Instalar**. El botón se oculta al ejecutar Terreno en modo independiente.
+2. Con acceso a Programa, abre la campana. El contador indica cambios pendientes. Gris indica que el servicio no está disponible, ámbar indica que hay que revisar la activación y verde que el dispositivo tiene permiso, suscripción y constancia local de alta para esa cuenta. El indicador no consulta el estado actual del servidor.
+3. Si ya tienes el alta, conserva la sesión y pulsa **Prueba local**. Si no ves el aviso, revisa los permisos del sitio en Chrome y los de la aplicación en Android. Si lo ves, falta verificar por separado el envío desde el servidor. Instalar la aplicación no garantiza la entrega.
+4. Para una prueba completa usa un dispositivo de ensayo, sin datos operativos. Comprueba el alta, un aviso de fondo, la apertura de Programa con un borrador y la baja. El diagnóstico local no muestra claves ni direcciones de suscripción.
+
+Referencias de instalación de [Chrome](https://web.dev/articles/install-criteria) y [gestión del diálogo](https://web.dev/learn/pwa/installation-prompt).
 
 ## Dropbox
 
@@ -69,10 +72,10 @@ Nuevo pedido selecciona la fecha vigente en Santiago salvo al tocar un día en M
 
 ## Revisión del piloto 1.8.1
 
-La URL pública del piloto está configurada únicamente en esta rama de revisión. No contiene secretos. Antes de publicar, comprobar lo siguiente con una copia aislada por HTTPS y el origen autorizado exacto en el Worker. No abrir la copia desde file://.
+La URL pública del piloto se configura en program-push-config.js. No contiene secretos. Antes de publicar, comprobar lo siguiente con una copia aislada por HTTPS y el origen autorizado exacto en el Worker. No abrir la copia desde file://.
 
 1. Confirmar TLS, /health con ok verdadero y CORS para GET /v1/public-key y las solicitudes OPTIONS de POST y DELETE. El origen de producción es https://mrkingame.github.io, sin ruta. Un origen de ensayo distinto requiere su propia autorización en el piloto.
-2. Usar Chrome Android y un perfil de prueba con acceso a Programa. Comprobar que un perfil sin permiso no ofrece el alta. En Inicio, pulsar Activar avisos, ingresar un código personal vigente y conceder permiso. Verificar el mensaje de alta y el estado administrativo. No compartir códigos, tokens ni capturas de las solicitudes.
+2. Usar Chrome Android y un perfil de prueba con acceso a Programa. Comprobar que un perfil sin permiso no ofrece el alta. En Inicio, abrir la campana, pulsar Activar avisos, ingresar un código personal vigente y conceder permiso. Verificar el mensaje de alta y el estado administrativo. No compartir códigos, tokens ni capturas de las solicitudes.
 3. Con Terreno cerrado normalmente y el teléfono bloqueado, provocar un cambio ficticio autorizado. Debe aparecer «Cambio en Programa» sin cantidades, formato ni autor. Al tocarlo se abre Programa. Repetir con un borrador abierto y comprobar que se conserva.
 4. Desactivar push, comprobar la baja administrativa y repetir el cambio. Si solo se confirmó la baja local, reintentar con conexión. Si el servidor no reconoce la baja, consultar a administración. Los avisos internos de la app abierta continúan funcionando.
 
@@ -102,6 +105,7 @@ Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas
 
 ## Historial de Terreno
 
+- 1.8.2 · 23/12/2026 19:09 (Santiago de Chile). Instalación desde portada, campana con pendientes, diagnóstico y prueba local. Revisión en Edge con servicios simulados. Pendiente Android físico.
 - 1.8.1 · 23/12/2026 18:36 (Santiago de Chile). Piloto HTTPS para avisos con Terreno cerrado. Alta mediante código personal, baja confirmada y notificación genérica. Revisión local sin modificar las sesiones ni los pedidos. Pendiente validación de extremo a extremo en Android.
 - 1.8.0 · 23/12/2026 17:56 (Santiago de Chile). Programa incorpora calendario mensual interactivo, unifica Día/Hoy y añade avisos automáticos en Terreno y soporte push optativo. Sin cambios del contrato JSON ni de la lógica de escritura de pedidos. Probado en Edge con datos simulados. Push nativo deshabilitado hasta configurar el servicio y validarlo en Android.
 - 1.7.0 · 23/12/2026 06:32 (Santiago de Chile). Cronograma conserva duracion_dias por tarea o programación puntual. El rango incluye ambos extremos y se registra el inicio como fecha programada original. Sin cambios de sesión.

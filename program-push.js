@@ -19,13 +19,35 @@
    return r.json();
  }
  function applicationKey(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0))}
- async function registration(){return navigator.serviceWorker.register(new URL('program-sw.js',location.href),{scope:'./',updateViaCache:'none'})}
+ let registering;
+ function registration(){
+   return registering??=navigator.serviceWorker.register(new URL('program-sw.js',location.href),{scope:'./',updateViaCache:'none'})
+     .catch(err=>{registering=null;throw err});
+ }
+ if(g.isSecureContext&&navigator.serviceWorker)registration().catch(()=>{});
+ async function diagnostic(user){
+   const info={worker:'no disponible',permission:g.Notification?.permission||'unsupported',subscribed:null,receipt:!!device()&&sameUser(user)};
+   if(!g.isSecureContext||!navigator.serviceWorker)return info;
+   try{
+     const reg=await (registering||navigator.serviceWorker.getRegistration(new URL('./',location.href)));
+     info.worker=reg?.active?'activo':reg?'iniciando':'sin registro';
+     if(reg?.pushManager)info.subscribed=!!(await reg.pushManager.getSubscription());
+   }catch{info.worker='sin verificar'}
+   return info;
+ }
+ async function testLocal(){
+   if(g.Notification?.permission!=='granted')throw Error('Revisa el permiso del navegador.');
+   const reg=await registration();
+   if(!reg.active)throw Error('Espera a que se active el servicio local.');
+   await reg.showNotification('Prueba local de Terreno',{body:'Aviso de prueba de este navegador.',tag:'zalinel-prueba-local',icon:'icon-192.png',data:{module:'programa'}});
+ }
+
  async function setup(user,code){
    if(!configured()||!supported())throw Error('Notificaciones push no disponibles en este dispositivo.');
    if(!user?.id||!user.revision||!code?.trim())throw Error('Ingresa el código de activación.');
    // Solicitud de permiso iniciada únicamente por el botón de activación.
    if(Notification.permission==='denied')throw Error('Habilita las notificaciones en los ajustes del navegador.');
-   if(await Notification.requestPermission()!=='granted')throw Error('No se concedió permiso de notificaciones.');
+   if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw Error('No se concedió permiso de notificaciones.');
    if(device())throw Error('Desactiva primero los avisos existentes.');
    await registration();const reg=await navigator.serviceWorker.ready;
    const {publicKey}=await api('/v1/public-key');
@@ -65,5 +87,5 @@
 
  }
  function sameUser(user){const d=device();return !d||!!(user&&d.userId===user.id&&d.revision===user.revision)}
- g.ZalinelProgramPush={configured,supported,device,setup,disable,sameUser};
+ g.ZalinelProgramPush={configured,supported,device,setup,disable,sameUser,diagnostic,testLocal};
 })(window);

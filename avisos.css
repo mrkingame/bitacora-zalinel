@@ -1,0 +1,34 @@
+#home-tools{display:flex;align-items:center;gap:7px;margin-top:9px}
+#home-tools #feedback{flex:1;min-width:0;margin:0}
+button.zp-bell,#install-app,#reader button.zp-bell{
+ display:inline-flex;position:relative;flex:none;align-items:center;justify-content:center;gap:5px;
+ margin:0;padding:0 10px;height:44px;width:auto;min-width:44px;cursor:pointer;
+ background:#182131;color:#d6e5f9;border:1px solid #35455e;border-radius:12px;font:600 13px system-ui;
+}
+button.zp-bell[hidden],#install-app[hidden],dialog.zpa:not([open]),#install-help:not([open]){display:none!important}
+.zp-bell:after{content:"";position:absolute;bottom:4px;right:5px;width:8px;height:8px;background:#97a5ba;border-radius:50%}
+.zp-bell[data-status=green]:after{background:#4ae097}
+.zp-bell[data-status=amber]:after{background:#ffbe43}
+.zp-bell span:not(:empty){position:absolute;top:-6px;right:-5px;min-width:19px;border-radius:20px;color:#101620;background:#ffbe43;font:700 12px/19px system-ui}
+.zp-bell[data-tone=red] span{background:#ff8989}
+.zp-bell[data-tone=blue] span{background:#78c1ff}
+dialog.zpa,dialog.zpa dialog,#install-help{
+ box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:16px;width:min(92vw,396px);height:fit-content;
+ max-height:85dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #42516b;border-radius:18px;
+ background:#141d2b;color:#edf3ff;text-align:left;font:14px/1.45 system-ui;overflow-wrap:anywhere
+}
+dialog.zpa::backdrop,#install-help::backdrop{background:#040812ae}
+dialog.zpa h3,#install-help h3{margin:0 44px 8px 0;font:700 16px/1.5 system-ui}
+dialog.zpa p{margin:8px 0;color:inherit}
+dialog.zpa .zp-info{white-space:pre-line;font:13px/1.6 system-ui;color:#c6d3e7}
+dialog.zpa ul{max-height:25dvh;overflow:auto;padding:0;list-style:none}
+dialog.zpa li{padding:7px 10px;margin-bottom:5px;background:#202c3d;border-left:3px solid #78c1ff}
+dialog.zpa li[data-tone=red]{border-color:#ff8989}
+dialog.zpa li[data-tone=amber]{border-color:#ffbe43}
+dialog.zpa .zpa-actions{display:flex;flex-wrap:wrap;gap:7px}
+dialog.zpa button,dialog.zpa a,#install-help button{box-sizing:border-box;cursor:pointer;background:#243449;color:#edf3ff;border:1px solid #526683;border-radius:10px;padding:10px;min-height:44px;width:auto;font:600 13px/1.5 system-ui;text-decoration:none}
+dialog.zpa .zp-close{float:right;position:sticky;top:0;margin:-8px -8px 0 0;width:44px;font-size:20px;line-height:1}
+dialog.zpa button:disabled{opacity:.6;cursor:default}
+dialog.zpa input{display:block;box-sizing:border-box;width:100%;min-height:44px;font-size:16px;margin-top:8px}
+dialog.zpa form button+button{margin-left:8px}
+@media(max-width:390px){header.terreno-bar .module-title{font-size:15px}header.terreno-bar{gap:4px}}

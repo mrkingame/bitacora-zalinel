@@ -7,7 +7,7 @@ window.entrarTerreno=async function(key,init){
     window.ZalinelProgramWatch?.stop();
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
     const link=document.createElement('a');
-    link.href='./?v=181';link.textContent='Volver al inicio';link.style.color='#ffbf38';
+    link.href='./?v=182';link.textContent='Volver al inicio';link.style.color='#ffbf38';
     document.body.replaceChildren(document.createTextNode(message+' '),link);
     document.body.style.cssText='display:block;padding:32px;color:white;background:#111722;font:16px/1.6 system-ui';
     document.documentElement.classList.remove('verificando');

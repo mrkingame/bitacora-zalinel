@@ -448,12 +448,13 @@ body:has(#reader[open]){overflow:hidden}
 #reader-photo button{position:sticky;top:0}
 
 </style>
+<link rel="stylesheet" href="avisos.css?v=182">
 <link rel="stylesheet" href="cabecera.css?v=141">
 </head>
 <body>
 
 <!-- ── HEADER ── -->
-<div id="hdr"><header class="terreno-bar"><a class="bar-key" href="./?v=181#bitacora" aria-label="Volver a Bitácora">‹</a><div><small class="brand-line">ZALINEL · TERRENO</small><h1 class="module-title">Bitácora</h1></div><button class="bar-key" type="button" id="note-reload" aria-label="Actualizar notas locales">↻</button></header></div>
+<div id="hdr"><header class="terreno-bar"><a class="bar-key" href="./?v=182#bitacora" aria-label="Volver a Bitácora">‹</a><div><small class="brand-line">ZALINEL · TERRENO</small><h1 class="module-title">Bitácora</h1></div><button class="bar-key" type="button" id="note-reload" aria-label="Actualizar notas locales">↻</button></header></div>
 <div class="note-meta"><span data-active-asset></span><span id="hdr-fecha-display"></span><span class="hdr-count" id="hdr-count">0 notas</span></div>
 <!-- ── JORNADA BANNER ── -->
 <div id="jornada-banner" onclick="toggleJornada()">
@@ -642,7 +643,7 @@ body:has(#reader[open]){overflow:hidden}
   </div>
 </dialog>
 <dialog id="reader-photo" aria-label="Foto ampliada"><button>Cerrar foto</button><img alt="Evidencia de Bitácora"></dialog>
-<script src="accesos.js?v=100"></script><script src="dropbox-core.js?v=181"></script><script src="program-alert-core.js?v=181"></script><script src="program-push-config.js?v=181"></script><script src="program-push.js?v=181"></script><script src="program-watch.js?v=181"></script><script src="entrada.js?v=181"></script>
+<script src="accesos.js?v=100"></script><script src="dropbox-core.js?v=182"></script><script src="program-alert-core.js?v=182"></script><script src="program-push-config.js?v=182"></script><script src="program-push.js?v=182"></script><script src="program-watch.js?v=182"></script><script src="entrada.js?v=182"></script>
 <script src="lector.js?v=141" defer></script>
 <script>
 // ── PROTECCIÓN CONTRA SALIDA ACCIDENTAL ──
@@ -704,7 +705,7 @@ const noteParams=new URLSearchParams(location.search);
 const inboxMode=noteParams.get('abrir')==='buzon';
 function returnToMenu(){
   document.documentElement.classList.add('verificando');
-  location.replace('./?v=181#bitacora');
+  location.replace('./?v=182#bitacora');
 }
 function selectedCreate(){
   const key='zalinel_terreno_prod_crear_nota_v1';
@@ -717,7 +718,7 @@ function selectedCreate(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
   if(!inboxMode&&!selectedCreate()){returnToMenu();return}
-  if(!inboxMode)history.replaceState(null,'',location.pathname+'?v=181');
+  if(!inboxMode)history.replaceState(null,'',location.pathname+'?v=182');
   entrarTerreno('bitacora',initBitacora);
 });
 function initBitacora({usuario,level}){

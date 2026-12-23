@@ -54,16 +54,92 @@ function taskManualScheduleForDate(task, dateIso){
   return pendingManualScheduleEntries(task).find(item => item.fecha === dateIso) || null;
 }
 function taskScheduleDate(t){
-  const candidates = [...pendingManualScheduleDates(t), taskBaseScheduleDate(t)].filter(isIsoDate).sort();
+  let base=taskBaseScheduleDate(t);
+  if(!base&&isIsoDate(t.fecha_programada)&&spanDays(t,t.fecha_programada)>1&&!isOccurrenceDone(t,t.fecha_programada))base=t.fecha_programada;
+  const candidates = [...pendingManualScheduleDates(t), base].filter(isIsoDate).sort();
   return candidates[0] || '';
 }
 function isPendingLikeTask(t){
   return !!t && !isDone(t) && t.estado !== 'cancelado';
 }
-function isOverdueTask(t){
+// Reglas compartidas con CronogramaGuard. dateIso siempre identifica el inicio.
+const weekdays=Array.from({length:7},(_,i)=>dayIndexName(i));
+function scheduled(task,day){
+  if(task.estado==='cancelado') return false;
+  const freq=task.frecuencia;
+  const start=dateKey(task.fecha_programada);
+  const next=String(task.proxima_intervencion||'').match(/\d{4}-\d\d-\d\d/)?.[0];
+  if(['correctivo','correctivo-programado'].includes(task.tipo)||!Object.hasOwn(FREQ_DAYS,freq))
+    return day===(start||next);
+  // La próxima intervención explícita fija la cadencia futura tras un atraso.
+  const anchor=next && next<=day && (!start || next>=start) ? next : start;
+  if(day===next && next!==start && anchor===next) return true;
+  const pattern=String(task.dia_semana||'todos').trim();
+  const names=pattern==='laboral'?weekdays.slice(1,6):pattern==='fin-semana'?['sabado','domingo']:pattern.split(',').map(v=>v.trim());
+  const matches=date=>pattern==='todos'||names.includes(weekdays[date.getUTCDay()]);
+  const current=new Date(day+'T00:00:00Z');
+  if(!matches(current)) return false;
+  const first=new Date((anchor||day.slice(0,8)+'01')+'T00:00:00Z');
+  for(let i=0;i<7&&!matches(first);i++) first.setUTCDate(first.getUTCDate()+1);
+  const diff=(current-first)/86400000;
+  return diff>=0 && diff%FREQ_DAYS[freq]===0;
+}
+function occurrence(task,day,days){
+  const manual=safeArray(task.programaciones_puntuales).map(m=>typeof m==='string'?{fecha:m}:m)
+    .find(m=>m?.fecha===day && !['omitida','cancelada','ejecutada','realizada'].includes(m.estado));
+  const single=task.frecuencia==='unica'||['correctivo','correctivo-programado'].includes(task.tipo);
+  const closed=single && ['ejecutado','realizado'].includes(task.estado) && !manual;
+  const done=days.has(day);
+  const pending=task.estado!=='cancelado' && !done && !closed && (!!manual||scheduled(task,day));
+  return {done,pending,hour:manual?.hora_inicio||task.hora_inicio||''};
+}
+// Tareas de varios días: la ocurrencia sigue siendo su día de inicio; duracion_dias dice cuántos días corridos ocupa.
+const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
+const wholeDays=value=>Math.min(366,Math.max(1,Math.floor(Number(value))||1));
+function spanDays(task,start){
+  const manual=safeArray(task?.programaciones_puntuales).find(m=>m?.fecha===start&&m.duracion_dias&&!['omitida','cancelada'].includes(m.estado));
+  if(manual) return wholeDays(manual.duracion_dias);
+  return Math.min(wholeDays(task?.duracion_dias),Object.hasOwn(FREQ_DAYS,task?.frecuencia)?FREQ_DAYS[task.frecuencia]:366);
+}
+function spans(task,from,to,days){
+  const longest=Math.max(spanDays(task,''),...safeArray(task.programaciones_puntuales).map(m=>wholeDays(m?.duracion_dias)));
+  const found=[];
+  if(longest<2) return found;
+  for(let start=addDays(from,1-longest);start<=to;start=addDays(start,1)){
+    const length=spanDays(task,start);
+    const end=addDays(start,length-1);
+    if(length<2||end<from) continue;
+    const item=occurrence(task,start,days);
+    if(item.done||item.pending) found.push({start,end,length,done:item.done,pending:item.pending});
+  }
+  return found;
+}
+const covering=(task,day,days)=>spans(task,day,day,days).find(s=>s.pending)||null;
+
+function agenda(task,a,b){
+  const from=isoDate(a),to=isoDate(b),days=completedDays(task);
+  const ranges=isOperationSuiteEventTask(task)?[]:spans(task,from,to,days);
+  const byStart=new Map(ranges.map(r=>[r.start,r]));
+  const dates=taskDatesInRange(task,a,b).map(isoDate);
+  const due=taskScheduleDate(task);
+  if(due&&isPendingLikeTask(task)&&due>=from&&due<=to)dates.push(due);
+  for(const start of dates){
+    if(byStart.has(start))continue;
+    if(spanDays(task,start)>1&&!isOperationSuiteEventTask(task)&&task.estado!=='cancelado')continue;
+    byStart.set(start,{start,end:start});
+  }
+  const rows=[];
+  for(const {start,end} of byStart.values()){
+    const entry=buildScheduleEntry(task,new Date(start+'T12:00:00'));
+    for(let visible=start<from?from:start;visible<=end&&visible<=to;visible=addDays(visible,1))
+      rows.push({...entry,visible});
+  }
+  return rows;
+}
+function isOverdueTask(t,today=isoDate(new Date())){
   if(isOperationSuiteEventTask(t)) return false;
   const date = taskScheduleDate(t);
-  return isPendingLikeTask(t) && !!date && date < isoDate(new Date());
+  return isPendingLikeTask(t) && !!date && !isOccurrenceDone(t,date) && addDays(date,spanDays(t,date)-1)<today;
 }
 function timeToMinutes(hhmm){
   const m = String(hhmm||'').match(/^(\d{1,2}):(\d{2})$/);
@@ -199,14 +275,15 @@ function taskDatesInRange(task, start, end){
 }
 function buildScheduleEntry(task, date){
   const dateIso = isoDate(date);
+  const endIso=addDays(dateIso,spanDays(task,dateIso)-1);
   const manual = taskManualScheduleForDate(task, dateIso);
   if(manual?.hora_inicio){
     const displayTask = { ...task, hora_inicio: manual.hora_inicio };
     const start = timeToMinutes(manual.hora_inicio);
     if(start !== null) displayTask.hora_fin = minutesToTime(start + taskDurationMinutes(task));
-    return { task: displayTask, sourceTask: task, dateIso, manualSchedule: manual };
+    return { task: displayTask, sourceTask: task, dateIso, endIso, manualSchedule: manual };
   }
-  return { task, sourceTask: task, dateIso, manualSchedule: manual };
+  return { task, sourceTask: task, dateIso, endIso, manualSchedule: manual };
 }
 function hasTaskExecutionOnDate(task, dateIso){
   if(!task || !dateIso) return false;
@@ -279,6 +356,6 @@ function markManualScheduleDate(task, dateIso, estado='ejecutada'){
   });
   return changed;
 }
-return {computeNextIntervention,markManualScheduleDate,hasTaskExecutionOnDate,isoDate,taskDatesInRange,buildScheduleEntry,compareScheduleEntries,isOccurrenceDone,
+return {agenda,spanDays,spans,covering,completedDays,computeNextIntervention,markManualScheduleDate,hasTaskExecutionOnDate,isoDate,taskDatesInRange,buildScheduleEntry,compareScheduleEntries,isOccurrenceDone,
   isOperationSuiteEventTask,isOverdueTask,taskScheduleDate,isPendingLikeTask,normalizeTaskType};
 }

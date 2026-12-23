@@ -85,6 +85,7 @@ Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas
 
 ## Historial de Terreno
 
+- 1.7.0 · 23/12/2026 06:32 (Santiago de Chile). Cronograma conserva duracion_dias por tarea o programación puntual. El rango incluye ambos extremos y se registra el inicio como fecha programada original. Sin cambios de sesión.
 - 1.6.0 · 22/12/2026 18:56 (Santiago de Chile). Programa incorpora anulación y avisos con nombre de usuario en la misma revisión de Dropbox. Sin migración de sesión. Prueba en Edge con Dropbox simulado, pendiente validación móvil.
 
 - 1.5.0 · 21/12/2026 22:03 (Santiago de Chile). Bitácora verifica el guardado, conserva borradores ante fallos y protege las exportaciones incompletas. Pruebas en Edge con datos simulados. Sin migración. Pendiente prueba en celular.

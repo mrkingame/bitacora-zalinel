@@ -85,6 +85,7 @@ function activate(src,keep){
   if(!keep){$('query').value='';view='day'}
   render();
 }
+const period=e=>e.endIso&&e.endIso!==e.dateIso?short(e.dateIso)+' – '+short(e.endIso):short(e.dateIso);
 function state(t,iso){
   if(cal.isOperationSuiteEventTask(t)||t.origen==='operation_suite_evento_programado')return 'Evento OP';
   if(t.estado==='cancelado')return 'Cancelada';
@@ -112,23 +113,21 @@ function render(){
     return !$('state').value||$('state').value===e.status;
   };
   const sort=(a,b)=>a.dateIso.localeCompare(b.dateIso)||cal.compareScheduleEntries(a,b);
-  const range=(a,b)=>subset.flatMap(t=>{
-    const dates=cal.taskDatesInRange(t,a,b);
-    const due=cal.taskScheduleDate(t);
-    if(due&&cal.isPendingLikeTask(t)&&date(due)>=a&&date(due)<=b&&!dates.some(d=>iso(d)===due))
-      dates.push(date(due));
-    return dates.map(d=>cal.buildScheduleEntry(t,d));
-  }).filter(accept).sort(sort);
+  const range=(a,b)=>subset.flatMap(t=>cal.agenda(t,a,b)).filter(accept).sort(sort);
   const entries=range(start,end),week=[];
   for(let i=0;i<7;i++){
     const day=offset(monday,i),key=iso(day);
-    if(day.getMonth()===month&&day.getFullYear()===year)week.push(...entries.filter(e=>e.dateIso===key));
+    if(day.getMonth()===month&&day.getFullYear()===year)week.push(...entries.filter(e=>e.visible===key));
     else week.push(...range(new Date(key+'T00:00:00'),new Date(key+'T23:59:59')));
   }
   const overdue=subset.filter(t=>cal.isOverdueTask(t)&&t.origen!=='operation_suite_evento_programado').map(t=>cal.buildScheduleEntry(t,date(cal.taskScheduleDate(t)))).filter(accept).sort(sort);
   const unscheduled=subset.filter(t=>cal.isPendingLikeTask(t)&&!cal.isOperationSuiteEventTask(t)&&!cal.taskScheduleDate(t)&&!t.fecha_programada)
     .map(task=>({task,sourceTask:task,dateIso:''})).filter(accept);
-  const groups={late:overdue,today:week.filter(e=>e.dateIso===renderDay),week,free:unscheduled,day:entries.filter(e=>e.dateIso===iso(selected))};
+  // En la semana contar una vez cada ocurrencia, en el calendario mostrar todos sus días.
+  const weekly=new Map();
+  for(const e of week)weekly.set(JSON.stringify([e.task.id,e.dateIso]),e);
+  const groups={late:overdue,today:week.filter(e=>e.visible===renderDay),week:[...weekly.values()],
+    free:unscheduled,day:entries.filter(e=>e.visible===iso(selected))};
   const labels={day:short(iso(selected)),late:'Vencidas',week:'Esta semana',today:'Hoy · '+short(renderDay),free:'Sin programar'};
   groups.pending=[...overdue,...groups.today].filter(eligible).filter((e,i,all)=>all.findIndex(a=>a.task.id===e.task.id)===i);
   labels.pending='Por ejecutar';
@@ -150,7 +149,7 @@ function render(){
   for(let i=0;i<(start.getDay()+6)%7;i++)add(grid,'span');
   for(let i=1;i<=end.getDate();i++){
     const d=new Date(year,month,i,12),key=iso(d);
-    const rows=entries.filter(e=>e.dateIso===key);
+    const rows=entries.filter(e=>e.visible===key);
     const b=button(grid,i,()=>{selected=d;show('day')},['day','today'].includes(view)&&key===iso(selected));
     if(key===renderDay)b.className='today';
     b.setAttribute('aria-label',short(key)+' · '+rows.length+' actividades');
@@ -166,7 +165,7 @@ function render(){
     b.className='item';tone(b,colors[e.status]);
     b.classList.toggle('done',e.status==='Ejecutada');
     add(b,'strong',e.status+' · '+kind(t));add(b,'span',t.componente||t.descripcion||t.id);
-    add(b,'small',[t.id,short(e.dateIso),t.hora_inicio,t.duracion_estimada_min?t.duracion_estimada_min+' min':''].filter(Boolean).join(' · '));add(b,'em','›');
+    add(b,'small',[t.id,period(e),t.hora_inicio,t.duracion_estimada_min?t.duracion_estimada_min+' min':''].filter(Boolean).join(' · '));add(b,'em','›');
   }
 }
 function show(id){
@@ -192,7 +191,7 @@ function detail(e){
       add(el,'dt',k);add(el,'dd',describe(v));
     }
   };
-  rows(dl,[['Fecha',short(e.dateIso)],['Inicio',t.hora_inicio],['Término',t.hora_fin],['Duración',t.duracion_estimada_min?t.duracion_estimada_min+' min':''],
+  rows(dl,[['Fecha',period(e)],['Inicio',t.hora_inicio],['Término',t.hora_fin],['Duración',t.duracion_estimada_min?t.duracion_estimada_min+' min':''],
     ['Criticidad',t.criticidad],['Frecuencia',t.frecuencia?.replaceAll('_',' ')],['Momento',t.momento],['Última ejecución',t.ultima_realizacion],['Próxima',t.proxima_intervencion]]);
   for(const [label,v] of [['Descripción',t.descripcion],['Notas',t.notas],['Procedimiento asociado',t.procedimiento_titulo||t.procedimiento_ref]]){
     if(v){add(info,'h3',label);add(info,'p',v)}
@@ -270,7 +269,8 @@ function eligible(e){
   if(!e.dateIso||!['programado','pendiente','diferido'].includes(t.estado)||!cal.isPendingLikeTask(t)||cal.isOperationSuiteEventTask(t)||t.origen==='operation_suite_evento_programado'||
      cal.isOccurrenceDone(t,e.dateIso)||cal.hasTaskExecutionOnDate(t,renderDay))return false;
   if(cal.isOverdueTask(t))return cal.taskScheduleDate(t)===e.dateIso;
-  return e.dateIso===renderDay;
+  return e.dateIso===renderDay || (e.dateIso<renderDay&&renderDay<=e.endIso&&
+    cal.covering(t,renderDay,cal.completedDays(t))?.start===e.dateIso);
 }
 function record(e,now,note){
   const doc=structuredClone(loaded.snapshot.doc);
@@ -293,7 +293,7 @@ function record(e,now,note){
   exec.record_id='ejecuciones_'+slug+'_'+month;
   doc.execFileName='Ejecuciones_'+slug+'_'+month+'.json';
   task.ejecuciones_ids=[...asList(task.ejecuciones_ids),id];
-  task.historial=[...asList(task.historial),{fecha:day,realizado_por:who,
+  task.historial=[...asList(task.historial),{fecha:day,fecha_programada_original:e.dateIso,realizado_por:who,
     observaciones:'Ejecución registrada en Terreno · Programada el '+e.dateIso+(note?' · '+note:'')}];
   task.ultima_realizacion=day;
   if(cal.markManualScheduleDate(task,e.dateIso)){
@@ -316,7 +316,7 @@ function openExecution(e){
   $('exec-title').textContent=e.task.componente||e.task.descripcion||e.task.id;
   $('exec-meta').textContent=account.asset.name+' · '+e.task.id+' · '+kind(e.task);
   $('exec-person').textContent=account.nombre;
-  $('exec-due').textContent=short(e.dateIso);
+  $('exec-due').textContent=period(e);
   $('exec-time').textContent='Hoy · '+new Date().toTimeString().slice(0,5);
   $('exec-note').value='';$('exec-error').textContent='';
   $('submit-exec').disabled=false;$('check-exec').hidden=true;

@@ -15,7 +15,7 @@
      if(r.status!==204)throw Error('Revocación sin confirmar.');
      return null;
    }
-   if(options.method==='POST'&&r.status!==201)throw Error('Alta sin confirmar.');
+   if(options.method==='POST'&&r.status!==(path==='/v1/subscriptions'?201:200))throw Error('Alta sin confirmar.');
    return r.json();
  }
  function applicationKey(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0))}
@@ -42,7 +42,7 @@
    await reg.showNotification('Prueba local de Terreno',{body:'Aviso de prueba de este navegador.',tag:'zalinel-prueba-local',icon:'icon-192.png',data:{module:'programa'}});
  }
 
- async function setup(user,code){
+ async function setup(user,code,prefs){
    if(!configured()||!supported())throw Error('Notificaciones push no disponibles en este dispositivo.');
    if(!user?.id||!user.revision||!code?.trim())throw Error('Ingresa el código de activación.');
    // Solicitud de permiso iniciada únicamente por el botón de activación.
@@ -55,11 +55,22 @@
    if(sub&&!await sub.unsubscribe())throw Error('Revisa la suscripción anterior en el navegador.');
    sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:applicationKey(publicKey)});
    try{
-     const result=await api('/v1/subscriptions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code.trim(),userId:user.id,subscription:sub.toJSON()})});
+     const result=await api('/v1/subscriptions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code.trim(),userId:user.id,prefs,subscription:sub.toJSON()})});
      if(!result?.id||!result.revokeToken)throw Error('Alta sin confirmar. Solicita otro código.');
-     try{localStorage.setItem(KEY,JSON.stringify({id:result.id,token:result.revokeToken,userId:user.id,revision:user.revision}))}
+     try{localStorage.setItem(KEY,JSON.stringify({id:result.id,token:result.revokeToken,userId:user.id,revision:user.revision,prefs:result.prefs||{programa:true,bitacora:false}}))}
      catch(e){try{await api('/v1/subscriptions/'+encodeURIComponent(result.id),{method:'DELETE',headers:{Authorization:'Bearer '+result.revokeToken}})}catch{}throw e}
    }catch(e){await sub.unsubscribe().catch(()=>{});throw e}
+ }
+ async function preference(user,module,enabled){
+   const d=device();
+   if(!d||!sameUser(user))throw Error('Revisa la sesión.');
+   const prefs=await api('/v1/subscriptions/'+encodeURIComponent(d.id),{
+     method:'POST',headers:{Authorization:'Bearer '+d.token,'Content-Type':'application/json'},
+     body:JSON.stringify({module,enabled})
+   });
+   if(device()?.id!==d.id||prefs?.[module]!==enabled||typeof prefs.programa!=='boolean'||typeof prefs.bitacora!=='boolean')
+     throw Error('Sin confirmación. Reintenta.');
+   localStorage.setItem(KEY,JSON.stringify({...d,prefs:{programa:prefs.programa,bitacora:prefs.bitacora}}));
  }
  async function disable(){
    const old=device();let localOk=false,serverOk=false,unknown=false;
@@ -87,5 +98,5 @@
 
  }
  function sameUser(user){const d=device();return !d||!!(user&&d.userId===user.id&&d.revision===user.revision)}
- g.ZalinelProgramPush={configured,supported,device,setup,disable,sameUser,diagnostic,testLocal};
+ g.ZalinelProgramPush={configured,supported,device,setup,disable,sameUser,diagnostic,testLocal,preference};
 })(window);

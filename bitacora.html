@@ -448,13 +448,13 @@ body:has(#reader[open]){overflow:hidden}
 #reader-photo button{position:sticky;top:0}
 
 </style>
-<link rel="stylesheet" href="avisos.css?v=182">
+<link rel="stylesheet" href="avisos.css?v=190">
 <link rel="stylesheet" href="cabecera.css?v=141">
 </head>
 <body>
 
 <!-- ── HEADER ── -->
-<div id="hdr"><header class="terreno-bar"><a class="bar-key" href="./?v=182#bitacora" aria-label="Volver a Bitácora">‹</a><div><small class="brand-line">ZALINEL · TERRENO</small><h1 class="module-title">Bitácora</h1></div><button class="bar-key" type="button" id="note-reload" aria-label="Actualizar notas locales">↻</button></header></div>
+<div id="hdr"><header class="terreno-bar"><a class="bar-key" href="./?v=190#bitacora" aria-label="Volver a Bitácora">‹</a><div><small class="brand-line">ZALINEL · TERRENO</small><h1 class="module-title">Bitácora</h1></div><button class="bar-key" type="button" id="note-reload" aria-label="Actualizar notas locales">↻</button></header></div>
 <div class="note-meta"><span data-active-asset></span><span id="hdr-fecha-display"></span><span class="hdr-count" id="hdr-count">0 notas</span></div>
 <!-- ── JORNADA BANNER ── -->
 <div id="jornada-banner" onclick="toggleJornada()">
@@ -643,7 +643,7 @@ body:has(#reader[open]){overflow:hidden}
   </div>
 </dialog>
 <dialog id="reader-photo" aria-label="Foto ampliada"><button>Cerrar foto</button><img alt="Evidencia de Bitácora"></dialog>
-<script src="accesos.js?v=100"></script><script src="dropbox-core.js?v=182"></script><script src="program-alert-core.js?v=182"></script><script src="program-push-config.js?v=182"></script><script src="program-push.js?v=182"></script><script src="program-watch.js?v=182"></script><script src="entrada.js?v=182"></script>
+<script src="accesos.js?v=100"></script><script src="dropbox-core.js?v=190"></script><script src="program-alert-core.js?v=190"></script><script src="program-push-config.js?v=190"></script><script src="program-push.js?v=190"></script><script src="program-watch.js?v=190"></script><script src="entrada.js?v=190"></script>
 <script src="lector.js?v=141" defer></script>
 <script>
 // ── PROTECCIÓN CONTRA SALIDA ACCIDENTAL ──
@@ -705,7 +705,7 @@ const noteParams=new URLSearchParams(location.search);
 const inboxMode=noteParams.get('abrir')==='buzon';
 function returnToMenu(){
   document.documentElement.classList.add('verificando');
-  location.replace('./?v=182#bitacora');
+  location.replace('./?v=190#bitacora');
 }
 function selectedCreate(){
   const key='zalinel_terreno_prod_crear_nota_v1';
@@ -718,7 +718,7 @@ function selectedCreate(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
   if(!inboxMode&&!selectedCreate()){returnToMenu();return}
-  if(!inboxMode)history.replaceState(null,'',location.pathname+'?v=182');
+  if(!inboxMode)history.replaceState(null,'',location.pathname+'?v=190');
   entrarTerreno('bitacora',initBitacora);
 });
 function initBitacora({usuario,level}){
@@ -1494,7 +1494,7 @@ function loadJornada() {
 // ════════════════════════════════════════
 // EXPORT HTML
 // ════════════════════════════════════════
-function buildExportHTMLDocument(exportNotes, filename, now) {
+function buildExportHTMLDocument(exportNotes, filename, now, stamp) {
   const tipoColors = {
     'OBSERVACIÓN': '#7a8ba0',
     'ANOMALÍA':    '#e03b3b',
@@ -1550,6 +1550,7 @@ function buildExportHTMLDocument(exportNotes, filename, now) {
 <html lang="es"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script type="application/json" id="zalinel-bit-contexto">${JSON.stringify(noteOwner.asset.scope).replace(/</g,'\\u003c')}<\/script>
+<meta name="zalinel-bit-v1" content="${stamp}">
 <title>Bitácora — ${esc(jornada.nombre || 'Terreno')}</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f6f8;padding:16px;color:#111;}
 .wrap{max-width:860px;margin:0 auto;}
@@ -1631,7 +1632,16 @@ async function exportSavedNotes() {
     const previous=JSON.stringify(exportIndex.notes);
     // Comprobar espacio para el recibo antes de enviar. No marcar el lote como enviado.
     saveExportIndex({...exportIndex,reserva:' '.repeat(512+snapshot.length*1024)},true);
-    const html=buildExportHTMLDocument(snapshot,filename,new Date());
+    // La identidad del lote no depende del nombre, hora de envío ni orden de las notas.
+    const pairs=snapshot.map((n,i)=>[String(n.id),signatures[i]]).sort(([a],[b])=>a<b?-1:a>b?1:0);
+    const fingerprint=async values=>{
+      const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(values)));
+      return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+    };
+    const groupId=await fingerprint([noteOwner.id,pairs.map(([id])=>id)]);
+    const stamp=[overwrite?'edit':'new',groupId,await fingerprint(pairs)].join(':');
+    assertNoteSession();
+    const html=buildExportHTMLDocument(snapshot,filename,new Date(),stamp);
     const result=await download(filename,html,'text/html;charset=utf-8',{overwrite});
     if(!result?.ok||result.method!=='dropbox'){
       saveExportIndex(exportIndex,true);

@@ -7,7 +7,10 @@
  let pushMessage='';
  let active=null,key='',timer=null,busy=false,allowedAt=0,error='',host=null,pushBusy=false,cycle=0;
  const localUser=()=>A.sesion();
- const permitted=u=>!!(u?.asset&&db.hasSession()&&A.same(u.asset.scope,C.CTX)&&['Lectura','Edición'].includes(A.nivel(u,'programa')));
+ let channels={};
+ const levels={programa:['Lectura','Edición'],bitacora:['Lectura','Total']};
+ const local=(u,m)=>levels[m].includes(A.nivel(u,m));
+ const permitted=u=>!!(u?.asset&&db.hasSession()&&A.same(u.asset.scope,C.CTX)&&(local(u,'programa')||local(u,'bitacora')));
  const userKey=u=>PREFIX+JSON.stringify([u.id,u.revision,u.asset.scope.activo_id]);
  const state=()=>{try{return JSON.parse(localStorage.getItem(key)||'null')||{initialized:false,files:{},pending:[],startedAt:new Date().toISOString()}}catch{throw Error('No se pudo leer el estado de avisos.')}};
  function save(s){localStorage.setItem(key,JSON.stringify(s))}
@@ -16,7 +19,7 @@
  function ensureUI(){
    if(!bell){
      panel=document.createElement('dialog');
-     panel.className='zpa';panel.id='program-notices';panel.setAttribute('aria-label','Avisos de Programa');
+     panel.className='zpa';panel.id='program-notices';panel.setAttribute('aria-label','Avisos de Terreno');
      const close=button(panel,'×',()=>panel.close());
      close.className='zp-close';close.setAttribute('aria-label','Cerrar avisos');
      host=document.createElement('div');panel.append(host);
@@ -36,10 +39,11 @@
    const run=++serial;
    const d=await Push.diagnostic(active);
    if(run!==serial||!active||bell.hidden)return;
-   const ok=d.permission==='granted'&&d.subscribed&&d.receipt&&d.worker==='activo'&&allowedAt&&Push.configured()&&Push.supported();
+   const prefs=Push.device()?.prefs||{programa:true};
+   const ok=Object.keys(channels).some(m=>channels[m]&&prefs[m])&&d.permission==='granted'&&d.subscribed&&d.receipt&&d.worker==='activo'&&allowedAt&&Push.configured()&&Push.supported();
    const permission={granted:'permitido',default:'sin autorizar',denied:'bloqueado',unsupported:'no disponible'}[d.permission];
    bell.dataset.status=ok?'green':Push.supported()&&Push.configured()?'amber':'gray';
-   bell.title='Avisos de Programa · '+count+' pendientes · '+(ok?'Configurados localmente':'Revisar activación');
+   bell.title='Avisos de Terreno · '+count+' pendientes · '+(ok?'Configurados localmente':'Revisar activación');
    bell.setAttribute('aria-label',bell.title);
    diagnosis.textContent='Navegador · '+permission+'\nServicio local · '+d.worker+'\nSuscripción · '+(d.subscribed===null?'sin verificar':d.subscribed?'presente':'ausente')+'\nAlta del servidor · '+(d.receipt?'guardada':'sin constancia')+'\n'+
      (d.permission==='denied'?'Habilita los avisos en los permisos del sitio. ':'')+'Revisa también los permisos de Android. La prueba local no comprueba el servidor.';
@@ -57,22 +61,22 @@
    if(!permitted(localUser())||key!==userKey(localUser())){stop();return}
    ensureUI();bell.hidden=host.hidden=false;
    let s;try{s=state()}catch(e){error=e.message;s={pending:[]}}
-   const list=allowedAt?s.pending||[]:[],tones=list.map(e=>C.tone(e.action));const tone=['red','amber','blue'].find(t=>tones.includes(t))||'';
+   const list=allowedAt&&channels.programa&&local(localUser(),'programa')?s.pending||[]:[],tones=list.map(e=>C.tone(e.action));const tone=['red','amber','blue'].find(t=>tones.includes(t))||'';
    const count=list.length?String(list.length):error?'!':'';
    if(badge.textContent!==count)badge.textContent=count;
    bell.dataset.tone=panel.dataset.tone=tone;
    diagnose(list.length);
-   const next=JSON.stringify([list,error,pushMessage,pushBusy,!!allowedAt,!!Push.device(),g.Notification?.permission]);
+   const next=JSON.stringify([list,error,pushMessage,pushBusy,!!allowedAt,!!Push.device(),channels,Push.device()?.prefs,g.Notification?.permission]);
    if(signature===next||host.querySelector('dialog[open]'))return;
    signature=next;
    host.replaceChildren();
-   const title=document.createElement('h3');title.textContent=list.length?'Programa · '+list.length+(list.length===1?' cambio pendiente':' cambios pendientes'):'Avisos de Programa';host.append(title);
+   const title=document.createElement('h3');title.textContent=list.length?'Programa · '+list.length+(list.length===1?' cambio pendiente':' cambios pendientes'):'Avisos de Terreno';host.append(title);
    if(list.length){
      const ul=document.createElement('ul');
      for(const e of C.ordered(list)){const item=document.createElement('li');item.dataset.tone=C.tone(e.action);item.textContent=C.message(e);ul.append(item)}
      host.append(ul);
      const actions=document.createElement('div');actions.className='zpa-actions';
-     const link=document.createElement('a');link.target='_blank';link.rel='noopener';link.href='programa.html?v=182';link.textContent='Ver Programa';if(!location.pathname.endsWith('/programa.html'))actions.append(link);
+     const link=document.createElement('a');link.target='_blank';link.rel='noopener';link.href='programa.html?v=190';link.textContent='Ver Programa';if(!location.pathname.endsWith('/programa.html'))actions.append(link);
      // Marcar solo los avisos que el usuario acaba de ver, no otros recibidos simultáneamente.
      const ids=new Set(list.map(e=>e.key)),scope=key;
      const review=button(actions,'Revisé los cambios',async()=>{
@@ -85,7 +89,7 @@
        }catch{error='No se guardó la revisión local. Vuelve a intentarlo.';render()}
      });
      host.append(actions);
-   }else{const p=document.createElement('small');p.textContent='Revisión cada 15 s mientras Terreno está visible.';host.append(p)}
+   }else{const p=document.createElement('small');p.textContent='Los avisos push se configuran por módulo.';host.append(p)}
    if(pushMessage){const msg=document.createElement('p');msg.setAttribute('role','status');msg.textContent=pushMessage;host.append(msg)}
    if(error){const p=document.createElement('p');p.textContent=error;host.append(p)}
    {
@@ -93,7 +97,22 @@
      const actions=document.createElement('div');actions.className='zpa-actions';
      const d=Push.device();
      if(d){
-       const b=button(actions,'Desactivar push',async()=>{if(pushBusy)return;const run=cycle;pushBusy=true;pushMessage='Desactivando avisos…';render();try{const result=await Push.disable();if(cycle===run)pushMessage=result}catch(err){if(cycle===run)pushMessage=err.message}finally{pushBusy=false;render()}});b.disabled=pushBusy;
+       const prefs=d.prefs||{programa:true,bitacora:false};
+       for(const [module,label] of [['programa','Programa'],['bitacora','Bitácora']]){
+         if(!channels[module]||!local(localUser(),module)||!Push.sameUser(active))continue;
+         const toggle=button(actions,label+(prefs[module]?' · Sí':' · No'),async()=>{
+           if(pushBusy||!allowedAt||!channels[module]||!local(localUser(),module)||!Push.sameUser(localUser()))return;
+           const run=cycle;pushBusy=true;pushMessage='Guardando preferencias…';render();
+           try{
+             await Push.preference(active,module,!prefs[module]);
+             if(run===cycle)pushMessage=label+(prefs[module]?' desactivado':' activado')+' en el servidor.';
+           }catch{if(run===cycle)pushMessage='Sin confirmación. Revisa el acceso y reintenta.'}
+           finally{pushBusy=false;render()}
+         });
+         toggle.disabled=pushBusy||!allowedAt;
+         toggle.setAttribute('aria-pressed',String(!!prefs[module]));
+       }
+       const b=button(actions,'Desactivar todo',async()=>{if(pushBusy)return;const run=cycle;pushBusy=true;pushMessage='Desactivando avisos…';render();try{const result=await Push.disable();if(cycle===run)pushMessage=result}catch(err){if(cycle===run)pushMessage=err.message}finally{pushBusy=false;render()}});b.disabled=pushBusy;
      }else{
        const denied=g.Notification?.permission==='denied';
        const label=denied?'Permiso bloqueado':!Push.configured()?'Avisos con la app cerrada · Inactivos':!Push.supported()?'Push no disponible':'Activar avisos';
@@ -106,12 +125,12 @@
  function openEnroll(){
    if(pushBusy||!active||!allowedAt||!permitted(localUser())||key!==userKey(localUser()))return;
    const dlg=document.createElement('dialog'),form=document.createElement('form'),label=document.createElement('label'),input=document.createElement('input'),p=document.createElement('p');
-   label.textContent='Código de activación entregado por administración';input.type='password';input.autocomplete='off';input.maxLength=100;input.required=true;label.append(input);form.append(label,p);
+   label.textContent='Código de activación para '+[channels.programa?'Programa':'',channels.bitacora?'Bitácora':''].filter(Boolean).join(' y ');input.type='password';input.autocomplete='off';input.maxLength=100;input.required=true;label.append(input);form.append(label,p);
    const cancel=button(form,'Cancelar',()=>{if(!pushBusy)dlg.close()});const submit=button(form,'Activar',()=>{});submit.type='submit';submit.onclick=null;
    form.onsubmit=async e=>{
      e.preventDefault();if(pushBusy||!active||!allowedAt||!permitted(localUser())||key!==userKey(localUser()))return;
      pushBusy=true;input.disabled=submit.disabled=cancel.disabled=true;p.setAttribute('role','status');p.textContent='Activando…';const u=active,run=cycle;pushMessage='';
-     try{await Push.setup(u,input.value);if(run!==cycle||!permitted(localUser())||userKey(localUser())!==userKey(u)){if(Push.sameUser(u))await Push.disable();throw Error('Cambió la sesión.')}pushMessage='Avisos activados para este dispositivo.';dlg.close()}
+     try{await Push.setup(u,input.value,{...channels});if(run!==cycle||!permitted(localUser())||userKey(localUser())!==userKey(u)){if(Push.sameUser(u))await Push.disable();throw Error('Cambió la sesión.')}pushMessage='Avisos activados para este dispositivo.';dlg.close()}
      catch(err){p.textContent=err.message}
      finally{pushBusy=false;input.value='';input.disabled=submit.disabled=cancel.disabled=false;render()}
    };
@@ -127,7 +146,7 @@
    const row=doc.usuarios.find(r=>r.id===u.id&&r.estado==='Activo'&&r.credencial?.sal===u.revision);
    const scope=doc.catalogoTerreno.find(a=>A.same(a.scope,C.CTX));
    const permissions=row?.permisos_por_activo?.[scope?.id]??(row?.permisos_por_activo?null:row?.permisos);
-   return !!(scope&&(!scope.allowed||scope.allowed.includes('programa'))&&row&&['Lectura','Edición'].includes(permissions?.programa))
+   return Object.fromEntries(Object.keys(levels).map(m=>[m,!!(scope&&(!scope.allowed||scope.allowed.includes(m))&&row&&local(u,m)&&levels[m].includes(permissions?.[m]))]))
  }
  async function poll(){
    if(busy||document.hidden||!active)return;
@@ -141,10 +160,12 @@
        allowedAt=0;
        const ok=await verifyRemote(u);
        if(!valid()||document.hidden)return;
-       if(!ok){stop();if(Push.device())await Push.disable();return}
+       channels=ok;
+       if(!ok.programa&&!ok.bitacora){stop();if(Push.device())await Push.disable();return}
        allowedAt=Date.now()
      }
      if(!valid()||document.hidden)return;
+     if(!channels.programa){error='';return}
      const s=state(),files=await db.listPrograms(),events=[],months=[];let allOk=true,changed=!s.initialized;
      for(const f of files.filter(f=>C.NAME.test(f.name))){
        if(!valid()||document.hidden)return;
@@ -169,7 +190,7 @@
    catch{error='No se pudieron comprobar los cambios de Programa; se reintentará.'}
    finally{busy=false;render()}
  }
- function stop(){pushMessage='';cycle++;if(timer)clearInterval(timer);timer=null;active=null;key='';allowedAt=0;error='';signature='';serial++;if(host){bell.hidden=true;panel.close();host.querySelector('dialog[open]')?.close();host.replaceChildren();host.hidden=true}}
+ function stop(){channels={};pushMessage='';cycle++;if(timer)clearInterval(timer);timer=null;active=null;key='';allowedAt=0;error='';signature='';serial++;if(host){bell.hidden=true;panel.close();host.querySelector('dialog[open]')?.close();host.replaceChildren();host.hidden=true}}
  function start(user){
    if(Push.device()&&(!Push.sameUser(user)||!db.hasSession()||(user?.asset&&A.same(user.asset.scope,C.CTX)&&!permitted(user))))Push.disable().catch(()=>{});
    if(!permitted(user)){stop();return}
@@ -179,7 +200,7 @@
  g.addEventListener('storage',e=>{
    if(e.key===A.sessionKey||e.key==='zalinel_dropbox_refresh_token'||!e.key){
      const u=localUser();if(!permitted(u)||!active||userKey(u)!==key){stop();if(Push.device()&&(!Push.sameUser(u)||!db.hasSession()||(u?.asset&&A.same(u.asset.scope,C.CTX)&&!permitted(u))))Push.disable().catch(()=>{})}
-   }else if(e.key===key)render()
+   }else if(e.key===key||e.key==='zalinel_push_device_v1')render()
  });
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
  document.getElementById('reader')?.addEventListener('buzon:abrir',render);

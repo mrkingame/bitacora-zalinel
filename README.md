@@ -105,6 +105,7 @@ Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas
 
 ## Historial de Terreno
 
+- 1.9.0 · Candidata local del 23/12/2026 19:38 (Santiago de Chile). Avisos push independientes de Programa y Bitácora. Piloto ZH780L-40 para Lectura o Total de Bitácora. Las altas anteriores conservan Programa y pueden habilitar Bitácora desde la campana. Requiere el Worker compatible. El contador de la campana sigue siendo de Programa.
 - 1.8.2 · 23/12/2026 19:09 (Santiago de Chile). Instalación desde portada, campana con pendientes, diagnóstico y prueba local. Revisión en Edge con servicios simulados. Pendiente Android físico.
 - 1.8.1 · 23/12/2026 18:36 (Santiago de Chile). Piloto HTTPS para avisos con Terreno cerrado. Alta mediante código personal, baja confirmada y notificación genérica. Revisión local sin modificar las sesiones ni los pedidos. Pendiente validación de extremo a extremo en Android.
 - 1.8.0 · 23/12/2026 17:56 (Santiago de Chile). Programa incorpora calendario mensual interactivo, unifica Día/Hoy y añade avisos automáticos en Terreno y soporte push optativo. Sin cambios del contrato JSON ni de la lógica de escritura de pedidos. Probado en Edge con datos simulados. Push nativo deshabilitado hasta configurar el servicio y validarlo en Android.

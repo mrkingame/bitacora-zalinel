@@ -67,6 +67,15 @@ Programa ofrece Semana, Mes y Hoy. Mes muestra los pedidos por día, permite nav
 
 Nuevo pedido selecciona la fecha vigente en Santiago salvo al tocar un día en Mes. En ese caso muestra y utiliza la fecha seleccionada. El botón + conserva el día elegido. Anular o eliminar un pedido requiere Edición de Programa en el activo, confirmación explícita y una nueva consulta del padrón antes de escribir. La eliminación es definitiva e incluye las reprogramaciones del pedido. Los avisos con autor se conservan en payload.avisos_terreno del mismo JSON mensual. Anular conserva el pedido y permite restaurarlo en Operation Suite. El guardado exige la revisión de Dropbox y verifica el contenido.
 
+## Revisión del piloto 1.8.1
+
+La URL pública del piloto está configurada únicamente en esta rama de revisión. No contiene secretos. Antes de publicar, comprobar lo siguiente con una copia aislada por HTTPS y el origen autorizado exacto en el Worker. No abrir la copia desde file://.
+
+1. Confirmar TLS, /health con ok verdadero y CORS para GET /v1/public-key y las solicitudes OPTIONS de POST y DELETE. El origen de producción es https://mrkingame.github.io, sin ruta. Un origen de ensayo distinto requiere su propia autorización en el piloto.
+2. Usar Chrome Android y un perfil de prueba con acceso a Programa. Comprobar que un perfil sin permiso no ofrece el alta. En Inicio, pulsar Activar avisos, ingresar un código personal vigente y conceder permiso. Verificar el mensaje de alta y el estado administrativo. No compartir códigos, tokens ni capturas de las solicitudes.
+3. Con Terreno cerrado normalmente y el teléfono bloqueado, provocar un cambio ficticio autorizado. Debe aparecer «Cambio en Programa» sin cantidades, formato ni autor. Al tocarlo se abre Programa. Repetir con un borrador abierto y comprobar que se conserva.
+4. Desactivar push, comprobar la baja administrativa y repetir el cambio. Si solo se confirmó la baja local, reintentar con conexión. Si el servidor no reconoce la baja, consultar a administración. Los avisos internos de la app abierta continúan funcionando.
+
 ## Avisos de Programa
 
 Terreno consulta la revisión de los JSON de Programa cada 15 segundos mientras una pantalla esté visible, descarga solo revisiones nuevas y muestra avisos de colores. La primera consulta establece una línea base; cada usuario y activo conserva sus avisos pendientes por navegador. No modifica datos de Programa ni cambia el permiso de escritura del módulo abierto. El botón Revisé los cambios confirma solo los avisos mostrados.
@@ -93,6 +102,7 @@ Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas
 
 ## Historial de Terreno
 
+- 1.8.1 · 23/12/2026 18:36 (Santiago de Chile). Piloto HTTPS para avisos con Terreno cerrado. Alta mediante código personal, baja confirmada y notificación genérica. Revisión local sin modificar las sesiones ni los pedidos. Pendiente validación de extremo a extremo en Android.
 - 1.8.0 · 23/12/2026 17:56 (Santiago de Chile). Programa incorpora calendario mensual interactivo, unifica Día/Hoy y añade avisos automáticos en Terreno y soporte push optativo. Sin cambios del contrato JSON ni de la lógica de escritura de pedidos. Probado en Edge con datos simulados. Push nativo deshabilitado hasta configurar el servicio y validarlo en Android.
 - 1.7.0 · 23/12/2026 06:32 (Santiago de Chile). Cronograma conserva duracion_dias por tarea o programación puntual. El rango incluye ambos extremos y se registra el inicio como fecha programada original. Sin cambios de sesión.
 - 1.6.0 · 22/12/2026 18:56 (Santiago de Chile). Programa incorpora anulación y avisos con nombre de usuario en la misma revisión de Dropbox. Sin migración de sesión. Prueba en Edge con Dropbox simulado, pendiente validación móvil.

@@ -4,6 +4,7 @@
  'use strict';
  const C=g.ZalinelProgramAlerts,A=g.AccesosTerreno,db=g.ZalinelDropbox,Push=g.ZalinelProgramPush;
  const PERIOD=15000,PERMISSION_PERIOD=300000, PREFIX='zalinel_program_watch_v1:';
+ let pushMessage='';
  let active=null,key='',timer=null,busy=false,allowedAt=0,error='',host=null,pushBusy=false,cycle=0;
  const localUser=()=>A.sesion();
  const permitted=u=>!!(u?.asset&&db.hasSession()&&A.same(u.asset.scope,C.CTX)&&['Lectura','Edición'].includes(A.nivel(u,'programa')));
@@ -37,7 +38,7 @@
      for(const e of C.ordered(list)){const item=document.createElement('li');item.textContent=C.message(e);ul.append(item)}
      host.append(ul);
      const actions=document.createElement('div');actions.className='zpa-actions';
-     const link=document.createElement('a');link.href='programa.html?v=180';link.textContent='Ver Programa';if(!location.pathname.endsWith('/programa.html'))actions.append(link);
+     const link=document.createElement('a');link.href='programa.html?v=181';link.textContent='Ver Programa';if(!location.pathname.endsWith('/programa.html'))actions.append(link);
      // Marcar solo los avisos que el usuario acaba de ver, no otros recibidos simultáneamente.
      const ids=new Set(list.map(e=>e.key)),scope=key;
      const review=button(actions,'Revisé los cambios',async()=>{
@@ -51,12 +52,13 @@
      });
      host.append(actions);
    }else if(settingsPage()){const p=document.createElement('small');p.textContent='Revisión cada 15 s mientras Terreno está visible.';host.append(p)}
+   if(pushMessage){const msg=document.createElement('p');msg.setAttribute('role','status');msg.textContent=pushMessage;host.append(msg)}
    if(error){const p=document.createElement('p');p.textContent=error;host.append(p)}
    if(settingsPage()){
      const actions=document.createElement('div');actions.className='zpa-actions';
      const d=Push.device();
-     if(d&&Push.sameUser(active)){
-       const b=button(actions,'Desactivar push',async()=>{if(pushBusy)return;pushBusy=true;try{await Push.disable();error=''}catch(err){error=err.message}finally{pushBusy=false;render()}});b.disabled=pushBusy;
+     if(d){
+       const b=button(actions,'Desactivar push',async()=>{if(pushBusy)return;const run=cycle;pushBusy=true;pushMessage='Desactivando avisos…';render();try{const result=await Push.disable();if(cycle===run)pushMessage=result}catch(err){if(cycle===run)pushMessage=err.message}finally{pushBusy=false;render()}});b.disabled=pushBusy;
      }else{
        const label=!Push.configured()?'Avisos con la app cerrada · Inactivos':!Push.supported()?'Push no disponible':'Activar avisos con Terreno cerrado';
        const b=button(actions,label,()=>openEnroll());b.disabled=!allowedAt||!Push.configured()||!Push.supported()||pushBusy;
@@ -65,14 +67,14 @@
    }
  }
  function openEnroll(){
-   if(pushBusy||!active||!permitted(localUser()))return;
+   if(pushBusy||!active||!allowedAt||!permitted(localUser())||key!==userKey(localUser()))return;
    const dlg=document.createElement('dialog'),form=document.createElement('form'),label=document.createElement('label'),input=document.createElement('input'),p=document.createElement('p');
-   label.textContent='Código de activación entregado por administración';input.type='text';input.autocomplete='off';input.required=true;label.append(input);form.append(label,p);
+   label.textContent='Código de activación entregado por administración';input.type='password';input.autocomplete='off';input.maxLength=100;input.required=true;label.append(input);form.append(label,p);
    const cancel=button(form,'Cancelar',()=>{if(!pushBusy)dlg.close()});const submit=button(form,'Activar',()=>{});submit.type='submit';submit.onclick=null;
    form.onsubmit=async e=>{
-     e.preventDefault();if(pushBusy||!active||!permitted(localUser()))return;
-     pushBusy=true;input.disabled=submit.disabled=cancel.disabled=true;p.textContent='Activando…';const u=active;
-     try{await Push.setup(u,input.value);if(!permitted(localUser())||userKey(localUser())!==userKey(u)){await Push.disable();throw Error('Cambió la sesión.')}dlg.close()}
+     e.preventDefault();if(pushBusy||!active||!allowedAt||!permitted(localUser())||key!==userKey(localUser()))return;
+     pushBusy=true;input.disabled=submit.disabled=cancel.disabled=true;p.textContent='Activando…';const u=active,run=cycle;pushMessage='';
+     try{await Push.setup(u,input.value);if(run!==cycle||!permitted(localUser())||userKey(localUser())!==userKey(u)){if(Push.sameUser(u))await Push.disable();throw Error('Cambió la sesión.')}pushMessage='Avisos activados para este dispositivo.';dlg.close()}
      catch(err){p.textContent=err.message}
      finally{pushBusy=false;input.value='';input.disabled=submit.disabled=cancel.disabled=false;render()}
    };
@@ -130,16 +132,16 @@
    catch{error='No se pudieron comprobar los cambios de Programa; se reintentará.'}
    finally{busy=false;render()}
  }
- function stop(){cycle++;if(timer)clearInterval(timer);timer=null;active=null;key='';allowedAt=0;error='';if(host){host.querySelector('dialog[open]')?.close();host.replaceChildren();host.hidden=true}}
+ function stop(){pushMessage='';cycle++;if(timer)clearInterval(timer);timer=null;active=null;key='';allowedAt=0;error='';if(host){host.querySelector('dialog[open]')?.close();host.replaceChildren();host.hidden=true}}
  function start(user){
-   if(!Push.sameUser(user)){Push.disable().catch(()=>{})}
+   if(Push.device()&&(!Push.sameUser(user)||!db.hasSession()||(user?.asset&&A.same(user.asset.scope,C.CTX)&&!permitted(user))))Push.disable().catch(()=>{});
    if(!permitted(user)){stop();return}
    const scope=userKey(user);if(active&&scope===key){render();return}
    stop();active=user;key=scope;render();poll();timer=setInterval(poll,PERIOD)
  }
  g.addEventListener('storage',e=>{
    if(e.key===A.sessionKey||e.key==='zalinel_dropbox_refresh_token'||!e.key){
-     const u=localUser();if(!permitted(u)||!active||userKey(u)!==key){stop();if(!Push.sameUser(u)||!db.hasSession())Push.disable().catch(()=>{})}
+     const u=localUser();if(!permitted(u)||!active||userKey(u)!==key){stop();if(Push.device()&&(!Push.sameUser(u)||!db.hasSession()||(u?.asset&&A.same(u.asset.scope,C.CTX)&&!permitted(u))))Push.disable().catch(()=>{})}
    }else if(e.key===key)render()
  });
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0e1117">
 <link rel="manifest" href="manifest.json">
 <style>html.verificando body{display:none!important}html.verificando:before{content:"Verificando acceso…";display:block;padding:32px;background:#111722;color:white;font:16px system-ui}</style>
-<script>document.documentElement.classList.add('verificando')</script><title>Bitacora de Terreno V6.0</title>
+<script>document.documentElement.classList.add('verificando')</script><title>Bitácora | Zalinel Terreno</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap');
 
@@ -447,6 +447,34 @@ body:has(#reader[open]){overflow:hidden}
 #reader-notes img,#reader-photo img{display:block;width:100%;margin-top:10px;object-fit:contain;max-height:80dvh}
 #reader-photo button{position:sticky;top:0}
 
+#hdr{padding:7px 12px}#hdr .brand-line{display:none}#hdr .module-title{font-size:19px}
+.note-meta{padding:6px 12px;flex-wrap:wrap;font-size:11px}#jornada-banner{padding:6px 12px;background:var(--surface)}
+#jornada-banner .jornada-field:first-child{display:none}#jornada-banner #j-equipo-display{color:var(--text-dim)!important}
+#capture{position:relative;top:auto;padding:12px;z-index:1}
+#nota-texto{min-height:145px;max-height:280px;font-size:17px;line-height:1.55;resize:vertical}#nota-texto::placeholder{color:#8292a7}
+#tipo-toggle{display:flex;align-items:center;gap:8px;width:100%;text-align:left;min-height:44px;padding:7px 11px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--text);font:600 15px var(--sans);cursor:pointer;margin-bottom:8px}
+#tipo-toggle::after{content:'▾';margin-left:auto;color:var(--text-dim)}#tipo-toggle[aria-expanded=true]::after{content:'▴'}#tipo-toggle.is-set{border-color:var(--accent)}
+#tipo-toggle small{font:12px var(--sans);color:var(--text-dim);margin-left:auto}
+#tipo-row{display:grid;grid-template-columns:1fr;gap:6px;overflow:visible;margin:6px 0 10px}#tipo-row[hidden]{display:none!important}
+#tipo-row .tipo-btn{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;align-items:center;gap:1px 8px;text-align:left;min-height:52px;white-space:normal;padding:7px 10px;border:1px solid var(--border);border-radius:7px;letter-spacing:0;font-family:var(--sans);font-size:15px}
+#tipo-row .tipo-btn strong{color:#d4dce8}#tipo-row .tipo-btn[data-tipo="SEGURIDAD"] strong{color:#ff8a8a}#tipo-row .tipo-btn:nth-child(2) .tipo-icon{color:var(--t-anomalia)}#tipo-row .tipo-btn:nth-child(3) .tipo-icon{color:var(--t-desv)}#tipo-row .tipo-btn:nth-child(4) .tipo-icon{color:var(--t-accion)}#tipo-row .tipo-btn:nth-child(5) .tipo-icon{color:var(--t-cond)}#tipo-row .tipo-btn:nth-child(6) .tipo-icon{color:var(--t-idea)}
+#tipo-row .tipo-btn .tipo-icon{grid-row:1/3;font-size:21px;text-align:center}#tipo-row .tipo-btn .tipo-desc{grid-column:2;color:#a1afc2;font-size:12px;font-weight:400}
+#capture .metadata-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 4px}
+#capture .metadata-toggle{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:44px;padding:7px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);cursor:pointer;overflow:hidden;font-family:var(--sans)}
+#capture .metadata-toggle .meta-label{font-size:11px;font-weight:700;display:flex;justify-content:space-between;width:100%;gap:3px;white-space:nowrap}
+#capture .meta-label::after{content:'▾';color:var(--text-dim)}#capture .metadata-toggle[aria-expanded=true] .meta-label::after{content:'▴'}
+#capture .metadata-toggle[aria-expanded=true],#capture .metadata-toggle.is-set{border-color:var(--accent)}
+#capture .metadata-value{font-size:11px;color:#a1afc2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#capture .metadata-toggle.is-set .metadata-value{color:var(--accent)}
+#capture .metadata-panel{padding:9px;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin:4px 0}
+#capture .metadata-panel[hidden],#capture .metadata-toggle[hidden]{display:none!important}
+#capture .metadata-panel .criticidad-row,#capture .metadata-panel .impacto-row{margin:0;flex-wrap:wrap;overflow:visible}
+#capture .metadata-panel #tags-row{margin:0}#capture .metadata-panel .criticidad-label,#capture .metadata-panel .impacto-label{display:none}
+#capture .metadata-panel .criticidad-btn,#capture .metadata-panel .impacto-btn{min-height:40px}#capture .tag-divider{display:none}
+#tag-custom{display:block;flex:1 1 100%;width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:9px;font-size:16px;min-height:36px;outline:none}#tag-custom:focus{border-color:var(--accent)}
+#capture .meta-clear{background:transparent;color:#a1afc2;border:0;min-height:36px;padding:4px 8px;cursor:pointer;text-decoration:underline;font-size:12px}
+#capture.seguridad-mode .metadata-bar{grid-template-columns:minmax(0,1fr)}#capture .capture-actions{margin-top:8px}
+@media(max-width:360px){#capture .metadata-toggle{padding:6px 5px}#capture .metadata-value{font-size:10px}}
+
 </style>
 <link rel="stylesheet" href="avisos.css?v=190">
 <link rel="stylesheet" href="cabecera.css?v=141">
@@ -454,7 +482,7 @@ body:has(#reader[open]){overflow:hidden}
 <body>
 
 <!-- ── HEADER ── -->
-<div id="hdr"><header class="terreno-bar"><a class="bar-key" href="./?v=190#bitacora" aria-label="Volver a Bitácora">‹</a><div><small class="brand-line">ZALINEL · TERRENO</small><h1 class="module-title">Bitácora</h1></div><button class="bar-key" type="button" id="note-reload" aria-label="Actualizar notas locales">↻</button></header></div>
+<div id="hdr"><header class="terreno-bar"><a class="bar-key" href="./?v=1100#bitacora" aria-label="Volver a Bitácora">‹</a><div><small class="brand-line">ZALINEL · TERRENO</small><h1 class="module-title">Bitácora</h1></div><button class="bar-key" type="button" id="note-reload" aria-label="Actualizar notas locales">↻</button></header></div>
 <div class="note-meta"><span data-active-asset></span><span id="hdr-fecha-display"></span><span class="hdr-count" id="hdr-count">0 notas</span></div>
 <!-- ── JORNADA BANNER ── -->
 <div id="jornada-banner" onclick="toggleJornada()">
@@ -499,22 +527,24 @@ body:has(#reader[open]){overflow:hidden}
 <!-- ── CAPTURE ZONE ── -->
 <section id="capture">
   <!-- Tipos -->
-  <div class="tipo-row" id="tipo-row">
-    <button class="tipo-btn"        data-tipo="OBSERVACIÓN" onclick="selTipo('OBSERVACIÓN')">OBSERVACIÓN</button>
-    <button class="tipo-btn"        data-tipo="ANOMALÍA"    onclick="selTipo('ANOMALÍA')">ANOMALÍA</button>
-    <button class="tipo-btn"        data-tipo="DESVIACIÓN"  onclick="selTipo('DESVIACIÓN')">DESVIACIÓN</button>
-    <button class="tipo-btn"        data-tipo="ACCIÓN"      onclick="selTipo('ACCIÓN')">ACCIÓN</button>
-    <button class="tipo-btn"        data-tipo="CONDICIÓN"   onclick="selTipo('CONDICIÓN')">CONDICIÓN</button>
-    <button class="tipo-btn"        data-tipo="IDEA"        onclick="selTipo('IDEA')">IDEA</button>
-    <button class="tipo-btn"        data-tipo="SEGURIDAD"   onclick="selTipo('SEGURIDAD')">SEGURIDAD</button>
+  <button type="button" id="tipo-toggle" aria-expanded="false" aria-controls="tipo-row" onclick="toggleTipos()"><span id="tipo-selected">Seleccionar tipo</span><small>Requerido</small></button>
+  <div class="tipo-row" id="tipo-row" hidden>
+    <button class="tipo-btn"        data-tipo="OBSERVACIÓN" onclick="selTipo('OBSERVACIÓN')"><span class="tipo-icon" aria-hidden="true">◉</span><strong>Observación</strong><span class="tipo-desc">Registrar un hecho o estado.</span></button>
+    <button class="tipo-btn"        data-tipo="ANOMALÍA"    onclick="selTipo('ANOMALÍA')"><span class="tipo-icon" aria-hidden="true">⚠</span><strong>Anomalía</strong><span class="tipo-desc">Falla o comportamiento anormal.</span></button>
+    <button class="tipo-btn"        data-tipo="DESVIACIÓN"  onclick="selTipo('DESVIACIÓN')"><span class="tipo-icon" aria-hidden="true">↗</span><strong>Desviación</strong><span class="tipo-desc">Parámetro fuera del estándar.</span></button>
+    <button class="tipo-btn"        data-tipo="ACCIÓN"      onclick="selTipo('ACCIÓN')"><span class="tipo-icon" aria-hidden="true">✓</span><strong>Acción</strong><span class="tipo-desc">Intervención o medida realizada.</span></button>
+    <button class="tipo-btn"        data-tipo="CONDICIÓN"   onclick="selTipo('CONDICIÓN')"><span class="tipo-icon" aria-hidden="true">◈</span><strong>Condición</strong><span class="tipo-desc">Estado o deterioro detectado.</span></button>
+    <button class="tipo-btn"        data-tipo="IDEA"        onclick="selTipo('IDEA')"><span class="tipo-icon" aria-hidden="true">✦</span><strong>Idea</strong><span class="tipo-desc">Propuesta de mejora o hipótesis.</span></button>
+    <button class="tipo-btn"        data-tipo="SEGURIDAD"   onclick="selTipo('SEGURIDAD')"><span class="tipo-icon" aria-hidden="true">⛨</span><strong>Seguridad</strong><span class="tipo-desc">Incidente, casi accidente o riesgo.</span></button>
   </div>
 
   <!-- Textarea -->
-  <textarea id="nota-texto" placeholder="Escribe la nota…" rows="3"
+  <textarea id="nota-texto" placeholder="¿Qué ocurrió? Escribe tu nota…" rows="5"
     oninput="autoResize(this)"
     onkeydown="if(event.ctrlKey&&event.key==='Enter'){guardarNota();}"></textarea>
 
-  <!-- Tags — two groups with a visual divider -->
+  <div class="metadata-bar" aria-label="Clasificación opcional"><button type="button" class="metadata-toggle" id="meta-tags" aria-expanded="false" aria-controls="panel-tags" onclick="toggleMetadata('tags')"><span class="meta-label">Etiquetas</span><span class="metadata-value">Opcional</span></button><button type="button" class="metadata-toggle" id="meta-crit" aria-expanded="false" aria-controls="panel-crit" onclick="toggleMetadata('crit')"><span class="meta-label">Criticidad</span><span class="metadata-value">Opcional</span></button><button type="button" class="metadata-toggle" id="meta-impact" aria-expanded="false" aria-controls="panel-impact" onclick="toggleMetadata('impact')"><span class="meta-label">Impacto</span><span class="metadata-value">Opcional</span></button></div>
+<div class="metadata-panel" id="panel-tags" hidden>  <!-- Tags — two groups with a visual divider -->
   <div id="tags-row">
     <!-- Estado -->
     <span class="tag-chip" data-group="estado" data-tag="urgente"       onclick="togTag(this)">urgente</span>
@@ -532,16 +562,16 @@ body:has(#reader[open]){overflow:hidden}
       onkeydown="if(event.key==='Enter'||event.key===','){addCustomTag(this.value.trim());this.value='';event.preventDefault();}">
   </div>
 
-  <!-- Criticidad -->
+<button type="button" class="meta-clear" onclick="clearMetadata('tags')">Quitar selección</button></div><div class="metadata-panel" id="panel-crit" hidden>  <!-- Criticidad -->
   <div class="criticidad-row">
     <span class="criticidad-label">Criticidad:</span>
     <button class="criticidad-btn" data-criticidad="BAJA" onclick="selCriticidad(this)">Baja</button>
-    <button class="criticidad-btn sel" data-criticidad="MEDIA" onclick="selCriticidad(this)">Media</button>
+    <button class="criticidad-btn" data-criticidad="MEDIA" onclick="selCriticidad(this)">Media</button>
     <button class="criticidad-btn" data-criticidad="ALTA" onclick="selCriticidad(this)">Alta</button>
     <button class="criticidad-btn" data-criticidad="CRITICA" onclick="selCriticidad(this)">Critica</button>
   </div>
 
-  <!-- Impacto -->
+<button type="button" class="meta-clear" onclick="clearMetadata('crit')">Quitar selección</button></div><div class="metadata-panel" id="panel-impact" hidden>  <!-- Impacto -->
   <div class="impacto-row">
     <span class="impacto-label">Impacto:</span>
     <button class="impacto-btn" data-impacto="PRODUCCIÓN"    onclick="selImpacto(this)">Producción</button>
@@ -549,6 +579,7 @@ body:has(#reader[open]){overflow:hidden}
     <button class="impacto-btn" data-impacto="MANTENIMIENTO" onclick="selImpacto(this)">Mantención</button>
   </div>
 
+<button type="button" class="meta-clear" onclick="clearMetadata('impact')">Quitar selección</button></div>
   <!-- Modo seguridad estructurado -->
   <div id="incidente-panel">
     <div class="incidente-field">
@@ -647,9 +678,15 @@ body:has(#reader[open]){overflow:hidden}
 <script src="lector.js?v=141" defer></script>
 <script>
 // ── PROTECCIÓN CONTRA SALIDA ACCIDENTAL ──
+function normalDraft(){
+  return !!(document.getElementById('nota-texto')?.value.trim() || document.getElementById('tag-custom')?.value.trim() || document.querySelector('#tags-row .tag-chip.sel') || impactoActivo);
+}
+function incidentDetailsDraft(){
+  return ['inc-ubicacion','inc-personas','inc-accion'].some(id=>document.getElementById(id)?.value.trim()) || document.getElementById('inc-tipo')?.value!=='Condición insegura' || document.getElementById('inc-gravedad')?.value!=='Baja';
+}
+function incidentDraft(){return !!(document.getElementById('inc-descripcion')?.value.trim() || incidentDetailsDraft())}
 function hasDraft(){
-  return !!(editingId || photoJobs || capturaFotos.length ||
-      [...document.querySelectorAll('#capture textarea,#capture input:not([type=file])')].some(field=>field.value.trim()));
+  return !!(editingId || photoJobs || capturaFotos.length || tipoActivo || criticidadActiva || normalDraft() || incidentDraft());
 }
 window.addEventListener('beforeunload', (e) => {
   if (!noteOwner) return;
@@ -673,7 +710,7 @@ let tipoActivo    = null;
 let impactoActivo = null;
 let jornada       = { nombre:'', equipo:DEFAULT_EQUIPO, responsable:'', turno:'' };
 let editingId     = null;
-let criticidadActiva = 'MEDIA';
+let criticidadActiva = null;
 let voiceRecognition = null;
 let voiceListening = false;
 let voiceBaseText = '';
@@ -705,7 +742,7 @@ const noteParams=new URLSearchParams(location.search);
 const inboxMode=noteParams.get('abrir')==='buzon';
 function returnToMenu(){
   document.documentElement.classList.add('verificando');
-  location.replace('./?v=190#bitacora');
+  location.replace('./?v=1100#bitacora');
 }
 function selectedCreate(){
   const key='zalinel_terreno_prod_crear_nota_v1';
@@ -718,7 +755,7 @@ function selectedCreate(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
   if(!inboxMode&&!selectedCreate()){returnToMenu();return}
-  if(!inboxMode)history.replaceState(null,'',location.pathname+'?v=190');
+  if(!inboxMode)history.replaceState(null,'',location.pathname+'?v=1100');
   entrarTerreno('bitacora',initBitacora);
 });
 function initBitacora({usuario,level}){
@@ -837,7 +874,7 @@ function saveJornada() {
 function updateJornadaDisplay() {
   document.getElementById('j-nombre-display').textContent = jornada.nombre || 'Jornada';
   const equipoEl = document.getElementById('j-equipo-display');
-  equipoEl.textContent = [jornada.equipo, jornada.responsable || jornada.operador, jornada.turno].filter(Boolean).join(' · ') || 'Sin definir';
+  equipoEl.textContent = [jornada.equipo !== DEFAULT_EQUIPO ? jornada.equipo : '', jornada.responsable || jornada.operador, jornada.turno].filter(Boolean).join(' · ') || 'Sin definir';
 }
 function updateHdrFecha() {
   const d = new Date();
@@ -852,13 +889,19 @@ setInterval(updateHdrFecha, 60000);
 // TIPO SELECTOR
 // ════════════════════════════════════════
 function selTipo(tipo) {
+  // Transferencia conservadora: no sobrescribe otro borrador ni borra detalles de seguridad.
+  const plain=document.getElementById('nota-texto'),incident=document.getElementById('inc-descripcion');
+  if(tipo==='SEGURIDAD' && tipoActivo!=='SEGURIDAD' && plain.value.trim() && !incidentDraft()){
+    incident.value=plain.value;plain.value='';
+  }else if(tipo!=='SEGURIDAD' && tipoActivo==='SEGURIDAD' && incident.value.trim() && !plain.value.trim() && !incidentDetailsDraft()){
+    plain.value=incident.value;incident.value='';
+  }
   tipoActivo = tipo;
   document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('active'));
   document.querySelector(`.tipo-btn[data-tipo="${tipo}"]`).classList.add('active');
+  refreshTipo();
   updateSeguridadMode();
   if(tipo === 'SEGURIDAD') {
-    impactoActivo = null;
-    document.querySelectorAll('.impacto-btn').forEach(b => b.classList.remove('sel'));
     document.getElementById('inc-descripcion')?.focus();
   } else {
     document.getElementById('nota-texto').focus();
@@ -868,6 +911,7 @@ function selTipo(tipo) {
 function resetTipo() {
   tipoActivo = null;
   document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('active'));
+  refreshTipo();
   updateSeguridadMode();
 }
 
@@ -875,8 +919,27 @@ function updateSeguridadMode(){
   const isSeguridad = tipoActivo === 'SEGURIDAD';
   document.getElementById('capture')?.classList.toggle('seguridad-mode', isSeguridad);
   document.getElementById('incidente-panel')?.classList.toggle('show', isSeguridad);
+  for (const id of ['tags','impact']) document.getElementById('meta-'+id).hidden = isSeguridad;
+  closeMetadata();
 }
 
+
+const META_IDS=['tags','crit','impact'];let activeMetadata=null;
+function refreshMetadata(){
+ const count=document.querySelectorAll('#tags-row .tag-chip.sel').length;
+ const crit=criticidadActiva?({BAJA:'Baja',MEDIA:'Media',ALTA:'Alta',CRITICA:'Crítica'})[criticidadActiva]:'';
+ const impact=impactoActivo?([...document.querySelectorAll('.impacto-btn')].find(b=>b.dataset.impacto===impactoActivo)?.textContent.trim()||impactoActivo):'';
+ const values={tags:count?count+' seleccionada'+(count===1?'':'s'):'',crit,impact};
+ for(const id of META_IDS){const b=document.getElementById('meta-'+id);b.classList.toggle('is-set',!!values[id]);b.querySelector('.metadata-value').textContent=values[id]||'Opcional'}
+}
+function closeMetadata(){
+ if(activeMetadata==='tags'){const f=document.getElementById('tag-custom');if(f.value.trim()){addCustomTag(f.value.trim());f.value=''}}
+ activeMetadata=null;for(const id of META_IDS){document.getElementById('panel-'+id).hidden=true;document.getElementById('meta-'+id).setAttribute('aria-expanded','false')}refreshMetadata();
+}
+function toggleMetadata(id){const was=activeMetadata===id;closeMetadata();if(was||document.getElementById('meta-'+id).hidden)return;activeMetadata=id;document.getElementById('panel-'+id).hidden=false;document.getElementById('meta-'+id).setAttribute('aria-expanded','true')}
+function clearMetadata(id){if(id==='tags')resetTagRow();if(id==='crit')resetCriticidad();if(id==='impact')resetImpacto();closeMetadata()}
+function toggleTipos(force){const list=document.getElementById('tipo-row'),open=typeof force==='boolean'?force:list.hidden;list.hidden=!open;document.getElementById('tipo-toggle').setAttribute('aria-expanded',String(open));if(open){closeMetadata();document.activeElement?.blur()}}
+function refreshTipo(){const btn=document.getElementById('tipo-toggle'),sel=document.querySelector('#tipo-row .tipo-btn.active');btn.classList.toggle('is-set',!!sel);document.getElementById('tipo-selected').textContent=sel?sel.querySelector('.tipo-icon').textContent+' '+sel.querySelector('strong').textContent:'Seleccionar tipo';btn.querySelector('small').textContent=sel?'Cambiar':'Requerido';toggleTipos(false)}
 function selImpacto(btn) {
   const val = btn.dataset.impacto;
   if (impactoActivo === val) {
@@ -887,29 +950,32 @@ function selImpacto(btn) {
     document.querySelectorAll('.impacto-btn').forEach(b => b.classList.remove('sel'));
     btn.classList.add('sel');
   }
+  closeMetadata();
 }
 
 function resetImpacto() {
   impactoActivo = null;
   document.querySelectorAll('.impacto-btn').forEach(b => b.classList.remove('sel'));
+  refreshMetadata();
 }
 
 function selCriticidad(btn) {
   const val = btn.dataset.criticidad;
-  criticidadActiva = val;
-  document.querySelectorAll('.criticidad-btn').forEach(b => b.classList.remove('sel'));
-  btn.classList.add('sel');
+  criticidadActiva = criticidadActiva === val ? null : val;
+  document.querySelectorAll('.criticidad-btn').forEach(b => b.classList.toggle('sel', b.dataset.criticidad === criticidadActiva));
+  closeMetadata();
 }
 
 function resetCriticidad() {
-  criticidadActiva = 'MEDIA';
-  document.querySelectorAll('.criticidad-btn').forEach(b => b.classList.toggle('sel', b.dataset.criticidad === 'MEDIA'));
+  criticidadActiva = null;
+  document.querySelectorAll('.criticidad-btn').forEach(b => b.classList.remove('sel'));
+  refreshMetadata();
 }
 
 // ════════════════════════════════════════
 // TAGS — CAPTURE
 // ════════════════════════════════════════
-function togTag(chip) { chip.classList.toggle('sel'); }
+function togTag(chip) { chip.classList.toggle('sel'); refreshMetadata(); }
 
 function addCustomTag(tag) {
   if (!tag) return;
@@ -921,11 +987,12 @@ function addCustomTag(tag) {
     chip.dataset.tag = tag;
     chip.dataset.group = 'custom';
     chip.textContent = tag;
-    chip.onclick = () => chip.classList.toggle('sel');
+    chip.onclick = () => togTag(chip);
     row.insertBefore(chip, row.querySelector('#tag-custom'));
   } else {
     existing.classList.add('sel');
   }
+  refreshMetadata();
 }
 
 function getSelectedTags() {
@@ -941,6 +1008,7 @@ function resetTagRow() {
     else c.classList.remove('sel');
   });
   document.getElementById('tag-custom').value = '';
+  refreshMetadata();
 }
 
 // ════════════════════════════════════════
@@ -1168,7 +1236,8 @@ function createNote() {
   if (editingId || photoJobs) return toast(editingId?'Termina la edición pendiente':'Espera a que termine la carga de fotos');
   if (!tipoActivo) {
     flash('Debe elegir un tipo de nota antes de continuar');
-    document.getElementById('tipo-row')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    toggleTipos(true);
+    document.getElementById('tipo-toggle')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     return;
   }
   const incidenteData = collectIncidente();
@@ -1188,10 +1257,10 @@ function createNote() {
     hora:    `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`,
     timestamp: now.toISOString(),
     tipo:    tipoActivo,
-    impacto: impactoActivo,
+    impacto: incidenteData ? null : impactoActivo,
     criticidad: criticidadActiva,
     texto:   texto,
-    tags:    getSelectedTags(),
+    tags:    incidenteData ? [] : getSelectedTags(),
     fotos:   [...capturaFotos],
     incidente: incidenteData,
   };
@@ -1199,17 +1268,21 @@ function createNote() {
   renderFeed();
 
   // Reset — require a fresh type choice for the next note
-  document.getElementById('nota-texto').value = '';
-  document.getElementById('nota-texto').style.height = 'auto';
+  closeMetadata();
+  const preserved = incidenteData ? normalDraft() : incidentDraft();
+  if(incidenteData){
+    resetIncidente();
+  }else{
+    document.getElementById('nota-texto').value = '';
+    document.getElementById('nota-texto').style.height = 'auto';
+    resetTagRow();
+    resetImpacto();
+  }
   capturaFotos = [];
   document.getElementById('foto-preview-capture').innerHTML = '';
-  resetTagRow();
-  resetImpacto();
   resetCriticidad();
-  resetIncidente();
   resetTipo();
-
-  toast('Nota guardada en este dispositivo · '+nota.hora);
+  toast('Nota guardada en este dispositivo · '+nota.hora+(preserved ? ' · Otro borrador conservado' : ''));
   document.getElementById('nota-texto')?.focus();
   document.getElementById('feed').scrollIntoView({ behavior: 'smooth' });
 }
@@ -1510,10 +1583,10 @@ function buildExportHTMLDocument(exportNotes, filename, now, stamp) {
     const color = tipoColors[n.tipo] || '#aaa';
     const esSeguridad = n.tipo === 'SEGURIDAD' || !!n.incidente;
     const fotosH = (n.fotos || []).map(f =>
-      `<img src="${f}" style="width:120px;height:90px;object-fit:cover;border-radius:4px;border:1px solid #ddd;margin:3px;">`).join('');
+      `<img src="${escAttr(f)}" style="width:120px;height:90px;object-fit:cover;border-radius:4px;border:1px solid #ddd;margin:3px;">`).join('');
     const tagsH = n.tags && n.tags.length
       ? `<div style="margin-top:5px;">${n.tags.map(t =>
-          `<span style="font-size:9px;background:#f0f0f0;border-radius:20px;padding:2px 8px;margin:2px;font-family:monospace;">${t}</span>`
+          `<span style="font-size:9px;background:#f0f0f0;border-radius:20px;padding:2px 8px;margin:2px;font-family:monospace;">${esc(t)}</span>`
         ).join('')}</div>` : '';
     const inc = n.incidente || null;
     const incidenteH = inc ? `

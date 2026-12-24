@@ -15,7 +15,7 @@ self.addEventListener('notificationclick',event=>{
  event.notification.close();
  event.waitUntil((async()=>{
    const notes=event.notification.data?.module==='bitacora';
-   const url=new URL(notes?'bitacora.html?abrir=buzon&v=190':'programa.html?v=190',ROOT).href;
+   const url=new URL(notes?'bitacora.html?abrir=buzon&v=1100':'programa.html?v=190',ROOT).href;
    for(const c of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
      if((!notes||new URL(c.url).searchParams.get('abrir')==='buzon')&&c.url.startsWith(ROOT)&&new URL(c.url).pathname===new URL(url).pathname){await c.focus();return}
    }

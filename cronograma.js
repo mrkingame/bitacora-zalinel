@@ -2,7 +2,7 @@
 (()=>{
 const $=id=>document.getElementById(id);
 const main=document.querySelector('main');
-const colors={Vencida:'#ff7b86',Pendiente:'#ffc368',Programada:'#73bbff',Ejecutada:'#51deac',Cancelada:'#9aa8bc','Evento OP':'#c6aaff'};
+const colors={Vencida:'#ff7b86',Pendiente:'#ffc368',Programada:'#73bbff',Ejecutada:'#51deac',Cancelada:'#9aa8bc','Evento OP':'#c6aaff','En evento':'#efb054'};
 const types={'PM-limpieza':'Limpieza','PM-ajuste':'Ajuste','PM-lubricacion':'Lubricación',inspeccion:'Inspección','evento-op-suite':'Evento OP','cambio-molde':'Cambio de molde',admin:'Administrativa'};
 const kind=t=>types[cal.normalizeTaskType(t.tipo)]||cal.normalizeTaskType(t.tipo);
 const asList=v=>Array.isArray(v)?v:[];
@@ -88,8 +88,9 @@ function activate(src,keep){
 const period=e=>e.endIso&&e.endIso!==e.dateIso?short(e.dateIso)+' – '+short(e.endIso):short(e.dateIso);
 function state(t,iso){
   if(cal.isOperationSuiteEventTask(t)||t.origen==='operation_suite_evento_programado')return 'Evento OP';
-  if(t.estado==='cancelado')return 'Cancelada';
   if(cal.isOccurrenceDone(t,iso))return 'Ejecutada';
+  if(t.estado==='cancelado')return 'Cancelada';
+  if(cal.activeEvent(t,iso))return 'En evento';
   if(cal.isOverdueTask(t)&&iso===cal.taskScheduleDate(t))return 'Vencida';
   return iso>renderDay?'Programada':'Pendiente';
 }
@@ -208,6 +209,7 @@ function detail(e){
         ['Acción',r.accion_derivada],['Seguimiento',r.requiere_seguimiento==null?'':r.requiere_seguimiento?'Sí':'No']]);
     }
   }
+  if(cal.activeEvent(e.sourceTask,e.dateIso))add(info,'p','Evento en curso en Operation Suite. La ejecución se confirmará allí cuando se cierre la intervención.','hint');
   if(canExecute&&writable(loaded)&&eligible(e)){
     const action=button(info,'✓ Registrar ejecución',()=>openExecution(e));
     action.id='open-exec';action.className='execute';
@@ -266,7 +268,7 @@ let account,canExecute=false,loaded,chosen,busy=false,noticeTimer;
 const stopVoice=executionVoice();
 function eligible(e){
   const t=e.sourceTask;
-  if(!e.dateIso||!['programado','pendiente','diferido'].includes(t.estado)||!cal.isPendingLikeTask(t)||cal.isOperationSuiteEventTask(t)||t.origen==='operation_suite_evento_programado'||
+  if(!e.dateIso||cal.activeEvent(t,e.dateIso)||!['programado','pendiente','diferido'].includes(t.estado)||!cal.isPendingLikeTask(t)||cal.isOperationSuiteEventTask(t)||t.origen==='operation_suite_evento_programado'||
      cal.isOccurrenceDone(t,e.dateIso)||cal.hasTaskExecutionOnDate(t,renderDay))return false;
   if(cal.isOverdueTask(t))return cal.taskScheduleDate(t)===e.dateIso;
   return e.dateIso===renderDay || (e.dateIso<renderDay&&renderDay<=e.endIso&&
@@ -280,7 +282,7 @@ function record(e,now,note){
     throw Error('El historial requiere revisión desde la Suite.');
   const day=cal.isoDate(now),hhmm=now.toTimeString().slice(0,5);
   const who=account.nombre;
-  if(day!==renderDay||!task||!eligible(e))throw Error('Actualiza la agenda y revisa la fecha de la tarea.');
+  if(day!==renderDay||!task||cal.activeEvent(task,e.dateIso)||!eligible(e))throw Error('Actualiza la agenda y revisa la fecha de la tarea.');
   const id='EXEC-'+task.id+'-'+day.replaceAll('-','')+'-'+hhmm.replace(':','');
   const stamp=now.toISOString(),month=day.slice(0,7);
   const slug=String(cron.source?.equipo||scope.activo_id).replace(/[^a-z0-9._-]+/gi,'');
@@ -312,6 +314,7 @@ function record(e,now,note){
   return doc;
 }
 function openExecution(e){
+  if(!eligible(e))return;
   chosen=e;
   $('exec-title').textContent=e.task.componente||e.task.descripcion||e.task.id;
   $('exec-meta').textContent=account.asset.name+' · '+e.task.id+' · '+kind(e.task);

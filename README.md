@@ -109,6 +109,7 @@ Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas
 
 ## Historial de Terreno
 
+- 1.10.3 - 24/12/2026 18:23 (Santiago de Chile). Cronograma: omitir una ocurrencia no cancela repeticiones futuras; proyecciones canceladas corregidas. Reconoce reprogramaciones puntuales y estado En evento, con ejecución bloqueada mientras Operation Suite mantiene el evento abierto. Conserva historial, contexto y revisión Dropbox. Sin cambios de sesión, permisos ni Worker.
 - 1.10.2 - 24/12/2026 15:45 (Santiago de Chile). Configuración centralizada, campana e iconos horizontales, Dropbox y sesión personal en Configuración. Selector rápido de activos autorizados con filtros por cliente, planta, área y proceso. Sin cambios de permisos, datos ni Worker servidor.
 - 1.10.1 — 24/12/2026 09:39 (Santiago de Chile). Tarjetas guardadas de Bitácora: tipo y hora, clasificación en filas adaptables y acciones táctiles de editar/eliminar visibles sin desplazamiento horizontal. Sin cambios en captura, borradores, permisos, contratos, avisos, datos ni Worker servidor.
 - 1.10.0 — Publicada el 24/12/2026 07:28 (Santiago de Chile). Bitácora prioriza la redacción, selector de siete tipos con descripción, clasificación opcional sin criticidad preasignada y cabecera simplificada. Conserva contratos y permisos; exporta etiquetas como texto escapado y conserva borradores entre modalidades sin guardar metadatos ocultos. Sin cambios del Worker servidor, ni de almacenamiento. Pendiente validación Android física.

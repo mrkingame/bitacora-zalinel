@@ -84,13 +84,15 @@ function scheduled(task,day){
   const diff=(current-first)/86400000;
   return diff>=0 && diff%FREQ_DAYS[freq]===0;
 }
+const sourceException=(task,day)=>safeArray(task.programaciones_puntuales).some(m=>m?.fecha===day&&m.estado==='omitida'&&['omision_base','reprogramacion_base'].includes(m.origen));
+const activeEvent=(task,day)=>safeArray(task?.eventos_asociados).find(v=>v.estado==='en_curso'&&v.fecha_programada===day);
 function occurrence(task,day,days){
   const manual=safeArray(task.programaciones_puntuales).map(m=>typeof m==='string'?{fecha:m}:m)
     .find(m=>m?.fecha===day && !['omitida','cancelada','ejecutada','realizada'].includes(m.estado));
   const single=task.frecuencia==='unica'||['correctivo','correctivo-programado'].includes(task.tipo);
   const closed=single && ['ejecutado','realizado'].includes(task.estado) && !manual;
   const done=days.has(day);
-  const pending=task.estado!=='cancelado' && !done && !closed && (!!manual||scheduled(task,day));
+  const pending=task.estado!=='cancelado' && !done && !closed && (!!manual||(!sourceException(task,day)&&scheduled(task,day)));
   return {done,pending,hour:manual?.hora_inicio||task.hora_inicio||''};
 }
 // Tareas de varios días: la ocurrencia sigue siendo su día de inicio; duracion_dias dice cuántos días corridos ocupa.
@@ -139,7 +141,7 @@ function agenda(task,a,b){
 function isOverdueTask(t,today=isoDate(new Date())){
   if(isOperationSuiteEventTask(t)) return false;
   const date = taskScheduleDate(t);
-  return isPendingLikeTask(t) && !!date && !isOccurrenceDone(t,date) && addDays(date,spanDays(t,date)-1)<today;
+  return isPendingLikeTask(t) && !!date && !activeEvent(t,date) && !isOccurrenceDone(t,date) && addDays(date,spanDays(t,date)-1)<today;
 }
 function timeToMinutes(hhmm){
   const m = String(hhmm||'').match(/^(\d{1,2}):(\d{2})$/);
@@ -213,63 +215,12 @@ function completedDays(task){
   if(!completedByTask.has(task)) completedByTask.set(task,executionDays(task,EXEC_DOC?.ejecuciones));
   return completedByTask.get(task);
 }
-function taskDatesInRange(task, start, end){
-  const dates=[];
-  const addDate = (date)=>{
-    if(!(date instanceof Date) || Number.isNaN(date.getTime())) return;
-    if(date < start || date > end) return;
-    const key = isoDate(date);
-    if(!dates.some(existing => isoDate(existing) === key)) dates.push(new Date(date));
-  };
-  if(!isOperationSuiteEventTask(task)){
-    for(const day of completedDays(task)) addDate(new Date(day+'T12:00:00'));
-  }
-  pendingManualScheduleDates(task).forEach(dateIso => addDate(new Date(dateIso+'T12:00:00')));
-  const freq=task.frecuencia;
-  if(freq==='unica'||normalizeTaskType(task.tipo)==='correctivo'){
-    if(task.fecha_programada){
-      addDate(new Date(task.fecha_programada+'T12:00:00'));
-    }
-    return dates;
-  }
-  if(freq==='condicional'){
-    if(task.fecha_programada){
-      addDate(new Date(task.fecha_programada+'T12:00:00'));
-    }
-    return dates;
-  }
-  const pattern = task.dia_semana || '';
-  const first = task.fecha_programada ? new Date(task.fecha_programada+'T12:00:00') : new Date(start.getFullYear(), start.getMonth(), 1, 12, 0, 0);
-  if(freq==='por_ciclos'){
-    if(task.fecha_programada){
-      addDate(new Date(task.fecha_programada+'T12:00:00'));
-    }
-    return dates;
-  }
-  if(freq==='diaria'){
-    const cursor = new Date(first > start ? first : start);
-    cursor.setHours(12,0,0,0);
-    const limit = new Date(end);
-    limit.setHours(12,0,0,0);
-    let guard=0;
-    while(cursor <= limit && guard < 1200){
-      if(matchesDayPattern(cursor, pattern)) addDate(new Date(cursor));
-      cursor.setDate(cursor.getDate()+1);
-      guard++;
-    }
-    return dates;
-  }
-  let step = FREQ_DAYS[freq] || 7;
-  let cursor = alignDateToPattern(new Date(first), pattern);
-  cursor.setHours(12,0,0,0);
-  const limit = new Date(end);
-  limit.setHours(12,0,0,0);
-  let count = 0;
-  while(cursor < start && count < 900){ cursor.setDate(cursor.getDate()+step); count++; }
-  while(cursor <= limit && count < 900){
-    if(matchesDayPattern(cursor, pattern)) addDate(new Date(cursor));
-    cursor.setDate(cursor.getDate()+step);
-    count++;
+function taskDatesInRange(task,start,end){
+  const dates=[],days=completedDays(task);
+  const cursor=new Date(start);cursor.setHours(12,0,0,0);
+  for(;cursor<=end;cursor.setDate(cursor.getDate()+1)){
+    const day=isoDate(cursor),item=occurrence(task,day,days);
+    if(item.done||item.pending)dates.push(new Date(cursor));
   }
   return dates;
 }
@@ -357,5 +308,5 @@ function markManualScheduleDate(task, dateIso, estado='ejecutada'){
   return changed;
 }
 return {agenda,spanDays,spans,covering,completedDays,computeNextIntervention,markManualScheduleDate,hasTaskExecutionOnDate,isoDate,taskDatesInRange,buildScheduleEntry,compareScheduleEntries,isOccurrenceDone,
-  isOperationSuiteEventTask,isOverdueTask,taskScheduleDate,isPendingLikeTask,normalizeTaskType};
+  isOperationSuiteEventTask,isOverdueTask,taskScheduleDate,isPendingLikeTask,normalizeTaskType,activeEvent};
 }

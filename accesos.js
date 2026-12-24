@@ -30,10 +30,15 @@ window.AccesosTerreno = (() => {
       if(!parent||fields.slice(0,4).some(k=>parent[k]!==a[k]))throw Error('Contexto incompatible con '+id);
       if(!['activo','experimental'].includes(parent.estado))continue;
       const names=['cliente','planta'].map(k=>ctx[k+'s'].find(c=>c[k+'_id']===a[k+'_id'])?.nombre||a[k+'_id']);
+      const hierarchyLabels={};
+      for(const [i,kind] of ['cliente','planta','area','proceso'].entries()){
+        const row=(ctx[kind+'s']||[]).find(c=>c[kind+'_id']===a[kind+'_id']&&fields.slice(0,i).every(k=>c[k]===undefined||c[k]===a[k]));
+        hierarchyLabels[kind]=row?.nombre||a[kind+'_id'];
+      }
       const scope={...Object.fromEntries(fields.map(k=>[k,a[k]])),nivel:'activo'};
       const allowed=Object.keys(modulos).filter(k=>['bitacora','cronograma'].includes(k)?
         a.modulos_habilitados.includes(k):same(scope,legacy)&&a.modulos_habilitados.includes('operation_suite'));
-      if(allowed.length)result.push({id,scope,allowed,site:names.join(' · '),name:(a.nombre||id)+(a.estado==='experimental'?' · Experimental':'')});
+      if(allowed.length)result.push({id,scope,allowed,hierarchyLabels,site:names.join(' · '),name:(a.nombre||id)+(a.estado==='experimental'?' · Experimental':'')});
     }
     if(!result.length)throw Error('No hay activos habilitados para Terreno.');
     return result;

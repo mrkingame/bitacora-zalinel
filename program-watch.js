@@ -15,7 +15,7 @@
  const state=()=>{try{return JSON.parse(localStorage.getItem(key)||'null')||{initialized:false,files:{},pending:[],startedAt:new Date().toISOString()}}catch{throw Error('No se pudo leer el estado de avisos.')}};
  function save(s){localStorage.setItem(key,JSON.stringify(s))}
  const button=(parent,label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;parent.append(b);return b};
- let bell,panel,badge,diagnosis,check,signature='',serial=0;
+ let bell,panel,badge,diagnosis,check,prefsHost,signature='',serial=0;
  function ensureUI(){
    if(!bell){
      panel=document.createElement('dialog');
@@ -23,6 +23,7 @@
      const close=button(panel,'×',()=>panel.close());
      close.className='zp-close';close.setAttribute('aria-label','Cerrar avisos');
      host=document.createElement('div');panel.append(host);
+     prefsHost=document.getElementById('settings-notices')||document.createElement('div');
      bell=button(document.body,'',()=>{render();if(!bell.hidden&&!panel.open){panel.showModal();bell.setAttribute('aria-expanded','true')}});
      bell.className='zp-bell';bell.setAttribute('aria-haspopup','dialog');bell.setAttribute('aria-controls',panel.id);
      bell.setAttribute('aria-expanded','false');
@@ -31,8 +32,9 @@
      badge=bell.lastElementChild;
    }
    const reader=document.querySelector('#reader[open]');
-   const bar=reader?.querySelector('.terreno-bar')||document.querySelector('#home-tools,.terreno-bar:not(#noteBar)')||document.body;
-   if(bell.parentNode!==bar)bar.append(bell);
+   const home=document.getElementById('home-controls');
+   const bar=reader?.querySelector('.terreno-bar')||document.querySelector('#noteBar:not([hidden])')||(home&&!home.closest('.topbar').hidden?home:null)||document.querySelector('.terreno-bar:not(#noteBar)')||document.querySelector('#home-tools')||document.body;
+   if(bell.parentNode!==bar){if(bar===home)bar.insertBefore(bell,document.getElementById('open-config'));else bar.append(bell);}
    if(panel.parentNode!==(reader||document.body))(reader||document.body).append(panel);
  }
  async function diagnose(count){
@@ -60,6 +62,7 @@
    if(!active)return;
    if(!permitted(localUser())||key!==userKey(localUser())){stop();return}
    ensureUI();bell.hidden=host.hidden=false;
+   if(prefsHost.isConnected){prefsHost.hidden=false;const empty=document.getElementById('settings-notices-empty');if(empty)empty.hidden=true;}
    let s;try{s=state()}catch(e){error=e.message;s={pending:[]}}
    const list=allowedAt&&channels.programa&&local(localUser(),'programa')?s.pending||[]:[],tones=list.map(e=>C.tone(e.action));const tone=['red','amber','blue'].find(t=>tones.includes(t))||'';
    const count=list.length?String(list.length):error?'!':'';
@@ -67,9 +70,9 @@
    bell.dataset.tone=panel.dataset.tone=tone;
    diagnose(list.length);
    const next=JSON.stringify([list,error,pushMessage,pushBusy,!!allowedAt,!!Push.device(),channels,Push.device()?.prefs,g.Notification?.permission]);
-   if(signature===next||host.querySelector('dialog[open]'))return;
+   if(signature===next||prefsHost.querySelector('dialog[open]'))return;
    signature=next;
-   host.replaceChildren();
+   const advancedOpen=!!prefsHost.querySelector('.zp-advanced')?.open;host.replaceChildren();prefsHost.replaceChildren();
    const title=document.createElement('h3');title.textContent=list.length?'Programa · '+list.length+(list.length===1?' cambio pendiente':' cambios pendientes'):'Avisos de Terreno';host.append(title);
    if(list.length){
      const ul=document.createElement('ul');
@@ -89,12 +92,14 @@
        }catch{error='No se guardó la revisión local. Vuelve a intentarlo.';render()}
      });
      host.append(actions);
-   }else{const p=document.createElement('small');p.textContent='Los avisos push se configuran por módulo.';host.append(p)}
-   if(pushMessage){const msg=document.createElement('p');msg.setAttribute('role','status');msg.textContent=pushMessage;host.append(msg)}
+   }else{const p=document.createElement('small');p.textContent='No tienes cambios pendientes.';host.append(p)}
+   const config=document.createElement('a');config.textContent='Configuración de avisos';config.href='index.html#configuracion';config.className='zp-config-link';if(document.getElementById('open-config'))config.onclick=e=>{e.preventDefault();panel.close();g.dispatchEvent(new Event('zalinel:open-settings'))};else{config.target='_blank';config.rel='noopener'}host.append(config);
+   if(pushMessage){const msg=document.createElement('p');msg.setAttribute('role','status');msg.textContent=pushMessage;prefsHost.append(msg)}
    if(error){const p=document.createElement('p');p.textContent=error;host.append(p)}
    {
-     diagnosis=document.createElement('p');diagnosis.className='zp-info';host.append(diagnosis);
-     const actions=document.createElement('div');actions.className='zpa-actions';
+     const advanced=document.createElement('details');advanced.className='zp-advanced';advanced.open=advancedOpen;const summary=document.createElement('summary');summary.textContent='Diagnóstico y pruebas';advanced.append(summary);
+     diagnosis=document.createElement('p');diagnosis.className='zp-info';advanced.append(diagnosis);
+     const actions=document.createElement('div');actions.className='zpa-actions';const extra=document.createElement('div');extra.className='zpa-actions';
      const d=Push.device();
      if(d){
        const prefs=d.prefs||{programa:true,bitacora:false};
@@ -112,14 +117,14 @@
          toggle.disabled=pushBusy||!allowedAt;
          toggle.setAttribute('aria-pressed',String(!!prefs[module]));
        }
-       const b=button(actions,'Desactivar todo',async()=>{if(pushBusy)return;const run=cycle;pushBusy=true;pushMessage='Desactivando avisos…';render();try{const result=await Push.disable();if(cycle===run)pushMessage=result}catch(err){if(cycle===run)pushMessage=err.message}finally{pushBusy=false;render()}});b.disabled=pushBusy;
+       const b=button(extra,'Desactivar todo',async()=>{if(pushBusy)return;const run=cycle;pushBusy=true;pushMessage='Desactivando avisos…';render();try{const result=await Push.disable();if(cycle===run)pushMessage=result}catch(err){if(cycle===run)pushMessage=err.message}finally{pushBusy=false;render()}});b.disabled=pushBusy;
      }else{
        const denied=g.Notification?.permission==='denied';
        const label=denied?'Permiso bloqueado':!Push.configured()?'Avisos con la app cerrada · Inactivos':!Push.supported()?'Push no disponible':'Activar avisos';
        const b=button(actions,label,()=>openEnroll());b.disabled=denied||!allowedAt||!Push.configured()||!Push.supported()||pushBusy;
      }
-     check=button(actions,'Prueba local',tryLocal);check.disabled=true;
-     host.append(actions);
+     check=button(extra,'Prueba local',tryLocal);check.disabled=true;
+     advanced.append(extra);prefsHost.append(actions,advanced);
    }
  }
  function openEnroll(){
@@ -134,7 +139,7 @@
      catch(err){p.textContent=err.message}
      finally{pushBusy=false;input.value='';input.disabled=submit.disabled=cancel.disabled=false;render()}
    };
-   dlg.addEventListener('close',()=>{dlg.remove();render()});dlg.addEventListener('cancel',e=>{if(pushBusy)e.preventDefault()});dlg.setAttribute('aria-label','Activar avisos');dlg.append(form);host.append(dlg);dlg.showModal();input.focus();
+   dlg.addEventListener('close',()=>{dlg.remove();render()});dlg.addEventListener('cancel',e=>{if(pushBusy)e.preventDefault()});dlg.setAttribute('aria-label','Activar avisos');dlg.append(form);prefsHost.append(dlg);dlg.showModal();input.focus();
  }
  async function locked(fn,skip=false){
    const scope=key;if(!scope)return;
@@ -190,7 +195,7 @@
    catch{error='No se pudieron comprobar los cambios de Programa; se reintentará.'}
    finally{busy=false;render()}
  }
- function stop(){channels={};pushMessage='';cycle++;if(timer)clearInterval(timer);timer=null;active=null;key='';allowedAt=0;error='';signature='';serial++;if(host){bell.hidden=true;panel.close();host.querySelector('dialog[open]')?.close();host.replaceChildren();host.hidden=true}}
+ function stop(){channels={};pushMessage='';cycle++;if(timer)clearInterval(timer);timer=null;active=null;key='';allowedAt=0;error='';signature='';serial++;if(host){bell.hidden=true;panel.close();prefsHost.querySelector('dialog[open]')?.close();prefsHost.replaceChildren();if(prefsHost.isConnected){prefsHost.hidden=true;const empty=document.getElementById('settings-notices-empty');if(empty)empty.hidden=false;}host.replaceChildren();host.hidden=true}}
  function start(user){
    if(Push.device()&&(!Push.sameUser(user)||!db.hasSession()||(user?.asset&&A.same(user.asset.scope,C.CTX)&&!permitted(user))))Push.disable().catch(()=>{});
    if(!permitted(user)){stop();return}

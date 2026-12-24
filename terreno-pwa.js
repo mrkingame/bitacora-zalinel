@@ -5,7 +5,8 @@
  const get=id=>document.getElementById(id);
  function update(){
    const b=get('install-app');
-   if(b)b.hidden=installed||mode.matches||!!navigator.standalone;
+   const done=installed||mode.matches||!!navigator.standalone;if(b)b.hidden=done;
+   if(get('install-state'))get('install-state').textContent=done?'Terreno ya está instalado en este dispositivo.':'Instala Terreno para abrirlo como aplicación.';
  }
  window.addEventListener('beforeinstallprompt',e=>{
    e.preventDefault();pending=e;update();

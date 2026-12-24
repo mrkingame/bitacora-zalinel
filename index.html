@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="ZALINEL">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e1117">
-<script src="terreno-pwa.js?v=190"></script>
+<script src="terreno-pwa.js?v=1102"></script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -124,12 +124,36 @@ h1{
 #adminStatus{font-size:14px;color:#ffd18a;margin:12px 0}
 @media(max-width:360px){#permissions{grid-template-columns:1fr}}
 #assetBox{display:grid;gap:4px;padding:10px 14px;background:#171f2c;border:1px solid #364358;border-left:3px solid var(--accent);border-radius:10px;margin-bottom:12px;min-width:0}
-#activeAsset{width:100%;min-width:0;min-height:36px;background:#171f2c;color:#fff;border:none;font:700 20px var(--cond)}
+#activeAsset{width:100%;min-width:0;min-height:44px;display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:8px;align-items:center;text-align:left;background:transparent;color:#fff;border:none;font:700 20px var(--cond);cursor:pointer}
+#activeAsset:disabled{cursor:default}
+#activeAsset:disabled .asset-chevron{visibility:hidden}
+#activeAsset:focus-visible,#assetDialog button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#assetName,#site{overflow-wrap:anywhere}
+.asset-chevron{color:var(--accent);justify-self:center}
+#assetDialog{position:fixed;inset:0;margin:auto;width:min(92vw,420px);max-height:86dvh;overflow:auto;overscroll-behavior:contain;padding:16px;background:#141d2b;color:#edf3ff;border:1px solid #42516b;border-radius:16px;font:14px/1.4 system-ui}
+#assetDialog::backdrop{background:#040812c4}
+#assetDialog p{color:#b9c8de;font-size:13px;margin-bottom:12px}
+#assetChoices{display:grid;gap:8px}
+#assetViewToggle{width:100%;min-height:44px;padding:8px 12px;margin-bottom:12px;border:1px solid #526683;border-radius:9px;background:#243449;color:#edf3ff;font:600 13px system-ui;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#assetHierarchy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;padding:10px;border:1px solid #35455e;border-radius:10px;background:#182131}
+#assetHierarchy label{display:grid;align-content:start;gap:4px;min-width:0;font-size:11px;color:#b9c8de;font-weight:700}
+#assetHierarchy select{width:100%;min-width:0;min-height:44px;background:#101723;color:#edf3ff;border:1px solid #526683;border-radius:8px;padding:7px;font:600 14px system-ui}
+#assetHierarchy select:focus-visible{outline:2px solid #f0a500;outline-offset:1px}
+#assetResult{margin:0 0 8px;color:#b9c8de;font-size:12px}
+@media(max-width:350px){#assetHierarchy{grid-template-columns:1fr}}
+
+.asset-option{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;width:100%;min-height:62px;padding:10px 12px;border:1px solid #42516b;border-radius:10px;background:#1d293a;color:#edf3ff;cursor:pointer;font:inherit}
+.asset-option strong,.asset-option small{display:block;overflow-wrap:anywhere}
+.asset-option strong{font-size:16px}
+.asset-option small{font-size:12px;color:#b9c8de;margin-top:3px}
+.asset-option[aria-pressed=true]{border-color:#f0a500;background:#292b29}
+.asset-state{font-size:11px;font-weight:700;color:#f3bd57;white-space:nowrap}
+
 #assetBox .kicker{margin:0;color:#aebed3}
 #permissions{display:block}#permissions button{padding:8px;width:auto;font-size:14px}
 .main,.hero{min-width:0}
 </style>
-<link rel="stylesheet" href="avisos.css?v=190">
+<link rel="stylesheet" href="avisos.css?v=1102">
 <link rel="stylesheet" href="cabecera.css?v=141">
 </head>
 <body>
@@ -144,32 +168,38 @@ h1{
         <div class="brand-sub">Terreno</div>
       </div>
     </div>
-    <div id="dbx">
-      <button id="connect" disabled>Dropbox</button>
-    </div>
+    <div id="home-controls"><button id="open-config" class="settings-gear" type="button" aria-label="Configuración" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5Z"/><path d="m9.6 3-.5 2.1-1.8 1-2.1-.6-2.4 4.1 1.6 1.6v2l-1.6 1.6 2.4 4.1 2.1-.6 1.8 1 .5 2.1h4.8l.5-2.1 1.8-1 2.1.6 2.4-4.1-1.6-1.6v-2l1.6-1.6-2.4-4.1-2.1.6-1.8-1-.5-2.1Z"/></svg></button></div>
    </div>
    <div id="home-tools">
      <div id="feedback" role="status"></div>
-     <button id="install-app" type="button" hidden aria-label="Instalar aplicación"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Instalar</button>
+
    </div>
    <dialog id="install-help" aria-labelledby="install-title">
      <h3 id="install-title">Instalar ZALINEL</h3>
-     <p id="install-guide"></p><p>Los avisos se activan por separado en la campana.</p>
+     <p id="install-guide"></p><p>Los avisos se activan en Configuración.</p>
      <form method="dialog"><button>Cerrar</button></form>
    </dialog>
-   <div id="actions" hidden>
-     <button id="retry">Actualizar acceso</button>
-     <button id="renew">Volver a enlazar</button>
-     <button id="disconnect">Desconectar</button>
-   </div>
+
   </div>
 
   <main class="main">
     <section class="hero">
-      <label id="assetBox" hidden>
+      <div id="assetBox" hidden>
         <span class="kicker" id="site">Activo de trabajo</span>
-        <select id="activeAsset" aria-label="Activo de trabajo"></select>
-      </label>
+        <button id="activeAsset" type="button" aria-label="Seleccionar activo de trabajo" aria-haspopup="dialog" aria-controls="assetDialog" aria-expanded="false"><span id="assetName">Seleccionar activo</span><svg class="asset-chevron" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div>
+      <dialog id="assetDialog" aria-labelledby="assetTitle">
+        <div class="settings-head"><div><div class="settings-kicker">ZALINEL · TERRENO</div><h2 id="assetTitle">Seleccionar activo</h2></div><button id="closeAssets" class="settings-icon" type="button" aria-label="Cerrar selector">×</button></div>
+        <p id="assetHint"></p>
+        <button id="assetViewToggle" type="button" aria-controls="assetHierarchy" aria-expanded="false"><span>Por jerarquía</span><span aria-hidden="true">›</span></button>
+        <div id="assetHierarchy" hidden>
+          <label>Cliente<select id="assetFilterCliente"></select></label>
+          <label>Planta<select id="assetFilterPlanta"></select></label>
+          <label>Área<select id="assetFilterArea"></select></label>
+          <label>Proceso<select id="assetFilterProceso"></select></label>
+        </div>
+        <div id="assetResult" role="status" hidden></div><div id="assetChoices"></div>
+      </dialog>
       <h1 id="headline">Terreno</h1>
     </section>
 
@@ -224,14 +254,26 @@ h1{
       </a>
 
     </section>
-    <button hidden id="exit">Cerrar sesión personal</button>
+
   </main>
 
   <footer class="footer">
-    <div class="footer-brand">ZALINEL SpA · Mobile Suite · <strong>v1.10.1</strong></div>
-    Último cambio · <time datetime="2026-12-24T09:39-03:00">24/12/2026 · 09:39 (Chile)</time>
+    <div class="footer-brand">ZALINEL SpA · Mobile Suite · <strong>v1.10.2</strong></div>
+    Última actualización · <time datetime="2026-12-24T15:45-03:00">24/12/2026 · 15:45 (Chile)</time>
   </footer>
 </div>
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="settings-head"><div><div class="settings-kicker">ZALINEL · TERRENO</div><h2 id="settings-title">Configuración</h2></div><button id="close-config" class="settings-icon" type="button" aria-label="Cerrar configuración">×</button></div>
+  <p id="config-feedback" class="settings-feedback" role="status"></p>
+  <details class="settings-section" id="notice-settings" open><summary><span class="settings-symbol" aria-hidden="true"><i data-lucide="bell"></i></span><span><strong>Avisos</strong><small>Notificaciones por módulo</small></span><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-content"><p class="settings-muted" id="settings-notices-empty">Los avisos requieren acceso personal a Programa o Bitácora.</p><div id="settings-notices" hidden></div></div></details>
+  <details class="settings-section" id="connection-settings"><summary><span class="settings-symbol" aria-hidden="true"><i data-lucide="database"></i></span><span><strong>Almacenamiento</strong><small id="connection-summary">Dropbox</small></span><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-content"><p class="settings-muted">Conexión con los registros de ZALINEL.</p><div id="dbx"><button id="connect" disabled>Dropbox</button></div>   <div id="actions" hidden>
+     <button id="retry">Actualizar acceso</button>
+     <button id="renew">Volver a enlazar</button>
+     <button id="disconnect">Desconectar</button>
+   </div></div></details>
+  <details class="settings-section" id="device-settings"><summary><span class="settings-symbol" aria-hidden="true"><i data-lucide="smartphone"></i></span><span><strong>Aplicación</strong><small>Instalación en este dispositivo</small></span><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-content"><p id="install-state" class="settings-muted">Instala Terreno para abrirlo como aplicación.</p>     <button id="install-app" type="button" hidden aria-label="Instalar aplicación"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Instalar</button></div></details>
+  <details class="settings-section" id="account-settings"><summary><span class="settings-symbol" aria-hidden="true"><i data-lucide="user-round"></i></span><span><strong>Mi sesión</strong><small id="account-summary">Acceso personal</small></span><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-content"><p id="account-detail" class="settings-muted"></p>    <button hidden id="exit">Cerrar sesión personal</button></div></details>
+</dialog>
 <dialog id="alta" aria-labelledby="altaTitle">
   <div class="kicker">Administración · Terreno</div>
   <h2 id="altaTitle">Crear usuario</h2>
@@ -255,7 +297,7 @@ h1{
 </dialog>
 <script src="lucide.js"></script>
 <script>window.lucide?.createIcons()</script>
-<script src="accesos.js?v=110"></script><script src="dropbox-core.js?v=190"></script><script src="program-alert-core.js?v=190"></script><script src="program-push-config.js?v=190"></script><script src="program-push.js?v=190"></script><script src="program-watch.js?v=190"></script>
+<script src="accesos.js?v=1102"></script><script src="dropbox-core.js?v=190"></script><script src="program-alert-core.js?v=190"></script><script src="program-push-config.js?v=190"></script><script src="program-push.js?v=190"></script><script src="program-watch.js?v=1102"></script>
 <script>
 const dbx=window.ZalinelDropbox,A=window.AccesosTerreno,el=id=>document.getElementById(id);
 const grid=document.querySelector('.module-grid'),form=el('login'),feedback=el('feedback');
@@ -316,6 +358,24 @@ create.onsubmit=e=>{
 };
 let generation=0;
 let currentUser=null;
+const settings=el('settings'),gear=el('open-config');
+function openConfig(section){
+  if(section&&el(section))el(section).open=true;
+  if(!settings.open&&typeof settings.showModal==='function'){settings.showModal();gear.setAttribute('aria-expanded','true');}
+}
+gear.onclick=()=>openConfig();
+el('close-config').onclick=()=>settings.close();
+settings.addEventListener('close',()=>{gear.setAttribute('aria-expanded','false');if(location.hash==='#configuracion')history.replaceState(null,'',location.pathname+location.search);if(!gear.closest('.topbar').hidden)gear.focus()});
+window.addEventListener('zalinel:open-settings',()=>openConfig('notice-settings'));
+new MutationObserver(()=>{const identity=currentUser?currentUser.nombre+' · '+currentUser.usuario:'';el('config-feedback').textContent=feedback.textContent===identity?'':feedback.textContent}).observe(feedback,{childList:true,characterData:true,subtree:true});
+function mirrorSettings(u,linked){
+  el('connection-summary').textContent=linked?'Dropbox enlazado':'Dropbox sin enlazar';
+  el('account-summary').textContent=u?u.nombre:'Sin sesión personal';
+  el('account-detail').textContent=u?u.nombre+' · '+u.usuario:'Inicia sesión desde el inicio.';
+  if(!linked){el('actions').hidden=true;el('connect').textContent='Enlazar Dropbox'}
+  if(location.hash==='#configuracion'&&!settings.open)openConfig('notice-settings');
+}
+
 function showNoteMenu(){
   const level=A.nivel(currentUser,'bitacora');
   const open=location.hash==='#bitacora'&&level!=='Sin acceso';
@@ -325,10 +385,11 @@ function showNoteMenu(){
   grid.hidden=!currentUser?.asset||open;
   el('exit').hidden=!currentUser||open;
   el('assetBox').hidden=!currentUser?.assets?.length;
-  el('activeAsset').disabled=open||currentUser?.assets?.length===1;
+  el('activeAsset').disabled=open||!currentUser?.assets?.length;
+  if(open&&el('assetDialog').open)el('assetDialog').close();
   if(currentUser)el('headline').textContent=open?'Bitácora':'Operación en terreno';
 }
-window.addEventListener('hashchange',showNoteMenu);
+window.addEventListener('hashchange',()=>{showNoteMenu();if(currentUser)window.ZalinelProgramWatch?.start(currentUser);if(location.hash==='#configuracion')openConfig('notice-settings')});
 el('noteCreate').onclick=event=>{
   event.preventDefault();
   if(el('noteMenu').hidden||el('noteCreate').hidden||!currentUser)return;
@@ -347,7 +408,7 @@ function display(user,message=''){
   grid.hidden=!user;
   form.hidden=!linked||!!user;
   el('actions').hidden=true;
-  el('connect').disabled=false;el('connect').hidden=!linked;
+  el('connect').disabled=false;el('connect').hidden=false;
   el('connect').textContent=linked?'Dropbox enlazado':'Enlazar Dropbox';
   el('connect').classList.toggle('verified',linked);
   el('exit').hidden=!user;
@@ -357,19 +418,13 @@ function display(user,message=''){
   el('explain').textContent=linked?'Usa tu usuario y contraseña de Terreno.':'Vincula la cuenta de Operaciones una vez en este celular.';
   el('link').hidden=linked;
   feedback.textContent=message||(user?user.nombre+' · '+user.usuario:'');
-  currentUser=user;
+  currentUser=user;mirrorSettings(user,linked);
   window.ZalinelProgramWatch?.start(user);
-  const select=el('activeAsset');
-  select.replaceChildren();
-  if(user){
-    const sites=new Set(user.assets.map(a=>a.site));
-    if(!user.asset){select.add(new Option('Selecciona un activo','',true,true));select.options[0].disabled=true}
-    for(const a of user.assets)select.add(new Option((sites.size>1?a.site+' · ':'')+a.name,a.id));
-    select.value=user.asset?.id||'';
-    select.disabled=user.assets.length===1;
-    el('site').textContent=user.asset?.site||'Activo de trabajo';
-    if(!user.assets.length)feedback.textContent='Sin activos disponibles. Revisa Usuarios y permisos.';
-  }
+  if(el('assetDialog').open)el('assetDialog').close();
+  el('assetChoices').replaceChildren();
+  el('assetName').textContent=user?.asset?.name||'Seleccionar activo';
+  el('site').textContent=user?.asset?.site||'Activo de trabajo';
+  if(user&&!user.assets.length)feedback.textContent='Sin activos disponibles. Revisa Usuarios y permisos.';
   showNoteMenu();
   if(!user)return;
   for(const card of grid.children){
@@ -380,14 +435,97 @@ function display(user,message=''){
       (A.nivel(user,'pulse')==='Lectura'?'Turnos · Indicadores · Tendencias':'Visor de turnos'):key==='cronograma'?(level==='Ejecución'?'Mantención · Ejecución':'Mantención · Solo lectura'):level;
   }
 }
-el('activeAsset').onchange=e=>{
-  if(!currentUser||!e.target.value)return;
+const assetDialog=el('assetDialog');
+function closeAssetDialog(){if(assetDialog.open)assetDialog.close()}
+el('closeAssets').onclick=closeAssetDialog;
+assetDialog.addEventListener('close',()=>{
+  el('activeAsset').setAttribute('aria-expanded','false');
+  if(!el('assetBox').hidden&&!el('activeAsset').disabled)el('activeAsset').focus();
+});
+async function selectAsset(id){
+  if(!currentUser||!currentUser.assets.some(a=>a.id===id))return;
   const saved=A.sesion();
+  closeAssetDialog();
   if(!saved||saved.id!==currentUser.id||saved.revision!==currentUser.revision)return start();
-  display(A.choose(saved,e.target.value));
+  if(!saved.assets?.some(a=>a.id===id)){display(saved,'El acceso a ese activo cambió.');return}
+  if(saved.asset?.id===id){display(saved);return}
+  try{display(A.choose(saved,id))}catch(e){feedback.textContent=e.message}
+}
+const hierarchyLevels=[
+  ['cliente','Cliente','assetFilterCliente'],['planta','Planta','assetFilterPlanta'],
+  ['area','Área','assetFilterArea'],['proceso','Proceso','assetFilterProceso']
+];
+let hierarchyMode=false;
+function prettyScope(value){return String(value||'').replace(/[_-]+/g,' ').replace(/^./,ch=>ch.toUpperCase())}
+function labelFor(a,kind){
+  const name=a.hierarchyLabels?.[kind];
+  if(name)return String(name);
+  const i=['cliente','planta'].indexOf(kind);
+  return (i>=0&&String(a.site||'').split(' · ')[i])||prettyScope(a.scope?.[kind+'_id'])||'Sin nombre';
+}
+function pathKey(a,index){return JSON.stringify(hierarchyLevels.slice(0,index+1).map(([kind])=>a.scope?.[kind+'_id']||''))}
+function renderAssetRows(assets){
+  const host=el('assetChoices');host.replaceChildren();
+  for(const a of assets){
+    const selected=a.id===currentUser?.asset?.id;
+    const button=document.createElement('button');button.type='button';button.className='asset-option';
+    button.dataset.asset=a.id;button.setAttribute('aria-pressed',String(selected));
+    const label=document.createElement('span'),name=document.createElement('strong'),site=document.createElement('small');
+    name.textContent=a.name;site.textContent=hierarchyMode?hierarchyLevels.map(([kind])=>labelFor(a,kind)).join(' · '):a.site;
+    label.append(name,site);
+    const state=document.createElement('span');state.className='asset-state';state.textContent=selected?'✓ Actual':'Elegir';
+    button.append(label,state);button.onclick=()=>selectAsset(a.id);host.append(button);
+  }
+}
+function renderHierarchy(){
+  // Only the user's existing asset assignments are a source for branch options.
+  let assets=currentUser?.assets||[];
+  for(const [index,[kind,label,id]] of hierarchyLevels.entries()){
+    const select=el(id),prev=select.value,options=new Map();
+    for(const a of assets){
+      if(!a.scope?.[kind+'_id'])continue;
+      const key=pathKey(a,index);
+      if(!options.has(key)){
+        const caption=labelFor(a,kind);
+        // With an unfiltered ancestor, duplicate names need their parent path.
+        const parent=hierarchyLevels.slice(0,index).map(([k])=>labelFor(a,k)).join(' / ');
+        options.set(key,{caption,parent});
+      }
+    }
+    const duplicate=new Map();for(const opt of options.values())duplicate.set(opt.caption,(duplicate.get(opt.caption)||0)+1);
+    select.replaceChildren(new Option('Todos los permitidos',''));
+    for(const [key,opt] of [...options].sort((a,b)=>a[1].caption.localeCompare(b[1].caption,'es'))){
+      select.add(new Option(duplicate.get(opt.caption)>1&&opt.parent?opt.caption+' · '+opt.parent:opt.caption,key));
+    }
+    select.value=options.has(prev)?prev:'';
+    if(select.value)assets=assets.filter(a=>pathKey(a,index)===select.value);
+  }
+  el('assetResult').textContent=assets.length===1?'1 activo disponible':assets.length+' activos disponibles';
+  renderAssetRows(assets);
+}
+function switchAssetView(mode){
+  hierarchyMode=mode;
+  el('assetTitle').textContent=mode?'Seleccionar por jerarquía':'Seleccionar activo';
+  el('assetViewToggle').firstElementChild.textContent=mode?'Volver a lista rápida':'Por jerarquía';
+  el('assetViewToggle').lastElementChild.textContent=mode?'‹':'›';
+  el('assetViewToggle').setAttribute('aria-expanded',String(mode));
+  el('assetHierarchy').hidden=el('assetResult').hidden=!mode;
+  el('assetHint').textContent=mode?'Filtra por ubicación y selecciona un activo autorizado.':currentUser?.assets?.length===1?'Es el único activo asignado a tu sesión.':'Elige el activo donde vas a trabajar.';
+  if(mode){for(const [,,id] of hierarchyLevels)el(id).value='';renderHierarchy()}
+  else renderAssetRows(currentUser?.assets||[]);
+}
+el('assetViewToggle').onclick=()=>{if(assetDialog.open)switchAssetView(!hierarchyMode)};
+for(const [index,[,,id]] of hierarchyLevels.entries())el(id).onchange=()=>{
+  for(const [,,next] of hierarchyLevels.slice(index+1))el(next).value='';
+  renderHierarchy();
+};
+el('activeAsset').onclick=()=>{
+  if(!currentUser?.assets?.length||el('activeAsset').disabled||settings.open||assetDialog.open)return;
+  switchAssetView(false);assetDialog.showModal();el('activeAsset').setAttribute('aria-expanded','true');
 };
 async function start(callback=false,force=false){
   if(alta.open)alta.close();
+  closeAssetDialog();
   const run=++generation;
   form.reset();
   currentUser=null;
@@ -430,10 +568,10 @@ async function link(){
 el('link').onclick=el('renew').onclick=link;
 el('connect').onclick=()=>{if(!dbx.hasSession())return link();el('actions').hidden=!el('actions').hidden};
 el('noteRefresh').onclick=el('retry').onclick=()=>start(false,true);
-el('exit').onclick=()=>{generation++;A.salir();form.reset();display(null)};
+el('exit').onclick=()=>{generation++;A.salir();form.reset();settings.close();display(null)};
 el('disconnect').onclick=()=>{
   if(confirm('¿Desconectar Dropbox y cerrar la sesión de Terreno en este dispositivo?')){
-    generation++;dbx.unlink();form.reset();display(null);
+    generation++;dbx.unlink();form.reset();settings.close();display(null);
   }
 };
 window.addEventListener('storage',e=>{

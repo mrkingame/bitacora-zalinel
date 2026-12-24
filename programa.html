@@ -21,7 +21,7 @@
 @media(max-width:360px){.month-panel{padding:5px}.month-grid{gap:2px}.month-grid .month-cell{padding:4px 1px}.month-cell .chip{font-size:9px}}
 @media(max-width:360px){.order{font-size:14px;gap:4px}.order small{font-size:10px}}
 </style>
-<link rel="stylesheet" href="avisos.css?v=190">
+<link rel="stylesheet" href="avisos.css?v=1102">
 <link rel="stylesheet" href="cabecera.css?v=141"><main><header class="terreno-bar"><a class="bar-key" href="./?v=190" aria-label="Volver al inicio">‹</a><div><small class="brand-line">ZALINEL · TERRENO</small><h1 class="module-title">Programa</h1></div><button class="bar-key" type="button" id="refresh" aria-label="Actualizar desde Dropbox">↻</button></header>
 <small data-active-asset></small>
 <div class="bar"><button id="weekly">Semana</button><button id="monthly">Mes</button><button id="today">Hoy</button></div>
@@ -38,7 +38,7 @@
 <section id="reason"><label for="why">¿Por qué cambia?</label><div id="causes"></div><textarea id="why" rows="2" maxlength="500" placeholder="Otra causa o detalle breve"></textarea></section>
 <p id="summary" role="status"></p><p role="alert" id="error"></p><button id="save" class="primary"></button><button type="button" id="cancel" hidden>Anular pedido</button><button type="button" id="delete" hidden><i data-lucide="trash-2"></i>Eliminar pedido</button></form></dialog>
 <dialog id="history"><div class="line"><h2>Historial de cambios</h2><button aria-label="Cerrar" onclick="this.closest('dialog').close()"><i data-lucide="x"></i></button></div><div id="changes"></div></dialog>
-<script src="lucide.js"></script><script src="gateway-core.js"></script><script src="operation-programa.js?v=130"></script><script src="accesos.js?v=100"></script><script src="dropbox-core.js?v=190"></script><script src="program-alert-core.js?v=190"></script><script src="program-push-config.js?v=190"></script><script src="program-push.js?v=190"></script><script src="program-watch.js?v=190"></script><script src="entrada.js?v=190"></script><script src="program-data.js?v=100"></script><script>
+<script src="lucide.js"></script><script src="gateway-core.js"></script><script src="operation-programa.js?v=130"></script><script src="accesos.js?v=1102"></script><script src="dropbox-core.js?v=190"></script><script src="program-alert-core.js?v=190"></script><script src="program-push-config.js?v=190"></script><script src="program-push.js?v=190"></script><script src="program-watch.js?v=1102"></script><script src="entrada.js?v=190"></script><script src="program-data.js?v=100"></script><script>
 const $=id=>document.getElementById(id);
 let pickedDay='',memory=new Map(),busy=false,loaded=false,anchor=today,view='semana',base,chosen,fmt;
 const date=d=>new Date(d+'T12:00'),short=d=>date(d).toLocaleDateString('es-CL',{day:'numeric',month:'short'}),desc=r=>short(r.fecha)+' · '+r.formato+' · '+r.cantidad+' mangas';

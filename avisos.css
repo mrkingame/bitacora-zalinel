@@ -32,3 +32,31 @@ dialog.zpa button:disabled{opacity:.6;cursor:default}
 dialog.zpa input{display:block;box-sizing:border-box;width:100%;min-height:44px;font-size:16px;margin-top:8px}
 dialog.zpa form button+button{margin-left:8px}
 @media(max-width:390px){header.terreno-bar .module-title{font-size:15px}header.terreno-bar{gap:4px}}
+
+/* Inicio minimalista y configuración en un único lugar; sin cambios al contrato push. */
+.settings-gear,.settings-icon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:12px;background:#182131;color:#d6e5f9;border:1px solid #35455e;font:700 23px system-ui;cursor:pointer}
+.settings-gear{margin-left:auto}
+#settings{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(94vw,440px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:16px;border:1px solid #42516b;border-radius:16px;background:#141d2b;color:#edf3ff;font:14px/1.45 system-ui}
+#settings::backdrop{background:#040812c4}
+.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}.settings-head h2{font-size:23px;line-height:1.15;margin:2px 0;color:#fff}.settings-kicker{font-size:10px;letter-spacing:.12em;font-weight:700;color:#e5ad51}
+.settings-section{border:1px solid #35455e;background:#182131;border-radius:11px;margin:8px 0;overflow:hidden}
+.settings-section summary{list-style:none;display:grid;grid-template-columns:30px minmax(0,1fr) 20px;align-items:center;gap:8px;padding:12px;cursor:pointer;min-height:56px}.settings-section summary::-webkit-details-marker{display:none}
+.settings-section summary strong{display:block;color:#edf3ff;font-size:15px}.settings-section summary small{display:block;color:#aebdd0;font-size:12px}.settings-symbol{font-size:22px;color:#edbd70;text-align:center}.settings-chevron{color:#aebdd0;font-size:18px}.settings-section[open] .settings-chevron{transform:rotate(180deg)}
+.settings-content{padding:0 12px 12px;display:grid;gap:8px}.settings-muted,.settings-feedback{font-size:13px;color:#b9c8de;overflow-wrap:anywhere}.settings-feedback{margin-bottom:8px}.settings-feedback:empty{display:none}
+#settings button:not(.settings-icon),#settings #dbx button,#settings a{background:#243449;border:1px solid #526683;color:#edf3ff;border-radius:9px;min-height:44px;padding:9px 11px;font:600 13px/1.4 system-ui;cursor:pointer;max-width:100%}
+#settings button:disabled{opacity:.55;cursor:default}#settings button:focus-visible,#settings summary:focus-visible,.settings-gear:focus-visible{outline:2px solid #f0a500;outline-offset:2px}
+#settings #actions{justify-content:stretch;margin-top:0}#settings #actions button{flex:1 1 auto}#settings #dbx{margin:0;text-align:left}#settings #dbx button.verified{color:#4ae097;border-color:#4ae097}#settings #exit{color:#f3bc64;width:100%}
+#settings #settings-notices .zp-info{white-space:pre-line;font-size:12px;line-height:1.5;color:#b9c8de;margin:3px 0 10px}#settings .zpa-actions{display:flex;flex-wrap:wrap;gap:7px}#settings .zpa-actions button{flex:1 1 auto}#settings .zpa-actions button[aria-pressed=true]{border-color:#4ae097;color:#4ae097}
+#settings dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:16px;width:min(92vw,396px);max-height:85dvh;overflow:auto;border-radius:16px;border:1px solid #42516b;background:#141d2b;color:#edf3ff}#settings dialog::backdrop{background:#040812be}#settings dialog input{display:block;width:100%;min-height:44px;font:16px system-ui;background:#101723;color:#fff;border:1px solid #526683;border-radius:8px;margin:10px 0;padding:9px}
+.zpa .zp-config-link{display:inline-block;margin-top:12px}.settings-gear[hidden],#settings [hidden]{display:none!important}
+#settings #install-app{width:100%;justify-content:center}
+
+#settings .zp-advanced{margin-top:10px;border-top:1px solid #35455e;padding:6px 0 0}
+#settings .zp-advanced summary{display:block;font:600 13px system-ui;color:#b9c8de;padding:8px 0;min-height:36px;cursor:pointer}
+#settings .zp-advanced summary::before{content:'▸';margin-right:6px;color:#edbd70}#settings .zp-advanced[open] summary::before{content:'▾'}
+
+/* Iconos del inicio alineados en una sola fila. */
+.topbar{flex-wrap:nowrap;gap:8px}.topbar .brand{flex:1;min-width:0;gap:8px}.topbar .brand img{flex:none}.topbar .brand>div{min-width:0}.topbar .brand-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home-controls{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:none;margin-left:auto}
+#home-controls .settings-gear,#home-controls .zp-bell{width:44px;height:44px;padding:0;margin:0;flex:none}
+@media(max-width:350px){.topbar .brand img{width:38px;height:38px}.topbar .brand-title{font-size:21px;letter-spacing:.08em}}

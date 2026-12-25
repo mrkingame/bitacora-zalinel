@@ -1,0 +1,34 @@
+<!doctype html><html lang="es" class="verificando"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e1117"><title>Centro de Comunicaciones · ZALINEL Terreno</title><link rel="stylesheet" href="cabecera.css?v=141"><link rel="stylesheet" href="centro-comunicaciones.css?v=1110"><link rel="stylesheet" href="avisos.css?v=1102"><link rel="icon" href="icon-192.png"></head><body>
+<header class="terreno-bar"><a class="bar-key" href="./?v=1110" aria-label="Volver al inicio">‹</a><div><small class="brand-line">ZALINEL · TERRENO</small><h1 class="module-title">Centro de Comunicaciones</h1></div><button class="bar-key" type="button" id="centro-refresh" aria-label="Actualizar comunicaciones">↻</button></header>
+<main id="centro-main" hidden>
+<details class="scope-box"><summary><small>Activo de trabajo</small> <strong data-active-asset>Validando acceso</strong></summary><div class="context-detail"><div id="centro-hierarchy"></div><a href="./?v=1110" class="small-link">Cambiar activo desde Inicio</a></div></details>
+<nav class="main-tabs" aria-label="Centro de Comunicaciones"><button type="button" data-view="temas" aria-pressed="false">◈ Tópicos</button><button type="button" data-view="bandeja" aria-pressed="true">✉ Bandeja</button><button type="button" data-view="canales" aria-pressed="false"># Canales</button></nav>
+<p id="centro-status" role="status" aria-live="polite"></p>
+<section id="centro-temas" hidden><div class="section-head"><h2>Tópicos</h2></div><div class="activation"><strong>Pendiente de activación</strong><p>Las discusiones estarán disponibles cuando se habiliten los permisos personales de comunicaciones. Por ahora puedes seguir registrando y leyendo Bitácora.</p><button type="button" data-view="bandeja">Ir a Bandeja</button></div></section>
+<section id="centro-bandeja"><div class="section-head"><h2>Bandeja</h2></div><nav class="inbox-tabs" aria-label="Contenido de Bandeja"><button type="button" data-inbox="mensajes" aria-pressed="false">Mensajes</button><button type="button" data-inbox="bitacora" aria-pressed="true">Bitácora</button></nav>
+<section id="centro-mensajes" hidden class="activation"><strong>Mensajería pendiente de activación</strong><p>Se habilitará con la verificación individual de usuarios y permisos.</p></section>
+<section id="reader" data-embedded="true" aria-label="Historial de Bitácora">
+<div id="reader-tools"><button type="button" id="reader-close" hidden aria-label="Volver al buzón">‹ Volver a notas</button><button type="button" id="reader-refresh" aria-label="Actualizar desde Dropbox">↻</button></div>
+  <div id="reader-files"><details id="reader-filters"><summary id="reader-selection">Filtrar por tipo, criticidad e impacto</summary>
+      <nav><select id="reader-month" aria-label="Mes"><option value="">Todos los meses</option></select></nav>
+      <input type="search" id="reader-search" placeholder="Buscar en mensajes cargados" aria-label="Buscar en mensajes cargados">
+
+      <div id="reader-criteria"></div>
+      <button type="button" id="reader-clear">Limpiar filtros y búsqueda</button>
+    </details>
+    <p role="status" id="reader-status"></p>
+    <div id="reader-list"></div>
+    <button id="reader-more" hidden>Ver más</button>
+  </div>
+  <div id="reader-detail" hidden>
+    <p role="status" id="reader-count"></p>
+    <div id="reader-notes"></div>
+  </div>
+</section>
+<dialog id="reader-photo" aria-label="Foto ampliada"><button>Cerrar foto</button><img alt="Evidencia de Bitácora"></dialog>
+
+</section>
+<section id="centro-canales" hidden><div class="section-head"><h2>Canales</h2></div><div class="activation"><strong>Pendiente de activación</strong><p>Los canales privados solo se habilitarán para integrantes autorizados.</p></div></section>
+</main>
+<div class="note-dock" hidden id="centro-note-dock"><button type="button" id="centro-note" aria-label="Crear nota en Bitácora" title="Crear nota en Bitácora"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19h9 M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4L16.5 3.5z"/></svg><span>Nota</span></button></div>
+<script src="accesos.js?v=1102"></script><script src="dropbox-core.js?v=190"></script><script src="program-alert-core.js?v=190"></script><script src="program-push-config.js?v=190"></script><script src="program-push.js?v=190"></script><script src="program-watch.js?v=1102"></script><script src="entrada.js?v=190"></script><script src="lector.js?v=1110" defer></script><script src="centro-comunicaciones.js?v=1110" defer></script></body></html>

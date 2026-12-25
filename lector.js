@@ -2,7 +2,7 @@
 const db = window.ZalinelDropbox;
 const el = id => document.getElementById('reader'+(id?'-'+id:''));
 const dialog=el(), month=el('month'), search=el('search'), more=el('more');
-let files=[], queue=[], messages=[], failed=[], job, scroll=0;
+const embedded=dialog.dataset.embedded==='true';let files=[], queue=[], messages=[], failed=[], job, scroll=0;
 function append(parent,tag,text,cls) {
   const node=document.createElement(tag);
   if(cls) node.className=cls;
@@ -36,7 +36,7 @@ const groups=[
 });
 function updateFilters(){
   const chosen=groups.flatMap(g=>[...g.selected].map(key=>g.values.get(key)));
-  el('selection').textContent=chosen.length?'Filtros · '+chosen.join(' · '):'Filtrar por tipo, criticidad e impacto';
+  el('selection').textContent=chosen.length?'Filtros · '+chosen.join(' · '):embedded?'Filtros de notas · mes, búsqueda y tipo':'Filtrar por tipo, criticidad e impacto';
   if(!search.disabled)render();
 }
 el('clear').onclick=()=>{
@@ -136,12 +136,14 @@ function render() {
 let currentMessage;
 async function detail(n) {
   currentMessage=n;
+  if(embedded)el('close').hidden=false;
   el('close').setAttribute('aria-label','Volver al buzón');
   const signal=begin();
   if(el('detail').hidden)scroll=dialog.scrollTop;
   el('files').hidden=true;
   el('detail').hidden=false;
   dialog.scrollTop=0;
+  if(embedded)dialog.scrollIntoView({block:'start'});
   const body=el('notes');
   body.replaceChildren();
   heading(body,n);
@@ -235,6 +237,7 @@ async function load(selected=currentMonth()) {
 dialog.addEventListener('buzon:abrir',()=>load(),{once:true});
 function backToInbox(){
   currentMessage=null;
+  if(embedded)el('close').hidden=true;
   el('close').setAttribute('aria-label','Volver a Bitácora');
   job?.abort();
   el('detail').hidden=true;
@@ -243,7 +246,7 @@ function backToInbox(){
   dialog.scrollTop=scroll;
 };
 dialog.oncancel=e=>{if(!el('detail').hidden){e.preventDefault();backToInbox();}};
-el('close').onclick=()=>currentMessage?backToInbox():dialog.close();
+el('close').onclick=()=>currentMessage?backToInbox():!embedded?dialog.close():undefined;
 dialog.onclose=()=>{
   backToInbox();
   files=[];messages=[];failed=[];queue=[];

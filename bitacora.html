@@ -744,10 +744,10 @@ function noteKey(key){
 }
 // El enlace antiguo y las recargas vuelven al selector. La elección se consume una sola vez.
 const noteParams=new URLSearchParams(location.search);
-const inboxMode=noteParams.get('abrir')==='buzon';
+const inboxMode=noteParams.get('abrir')==='buzon';const fromCenter=noteParams.get('origen')==='centro';
 function returnToMenu(){
   document.documentElement.classList.add('verificando');
-  location.replace('./?v=1101#bitacora');
+  location.replace(fromCenter?'centro-comunicaciones.html?v=1110':'./?v=1101#bitacora');
 }
 function selectedCreate(){
   const key='zalinel_terreno_prod_crear_nota_v1';
@@ -760,7 +760,7 @@ function selectedCreate(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
   if(!inboxMode&&!selectedCreate()){returnToMenu();return}
-  if(!inboxMode)history.replaceState(null,'',location.pathname+'?v=1101');
+  if(!inboxMode)history.replaceState(null,'',location.pathname+(fromCenter?'?v=1110&origen=centro':'?v=1101'));if(fromCenter){const a=document.querySelector('#hdr .bar-key');a.href='centro-comunicaciones.html?v=1110';a.setAttribute('aria-label','Volver al Centro de Comunicaciones')}
   entrarTerreno('bitacora',initBitacora);
 });
 function initBitacora({usuario,level}){

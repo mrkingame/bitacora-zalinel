@@ -7,7 +7,8 @@ Aplicacion movil HTML asociada a `ZALINEL SUITE`.
 La version operativa vigente se toma desde:
 
 - `index.html` como inicio movil de ZALINEL Terreno
-- `bitacora.html` como modulo Bitacora Terreno
+- `centro-comunicaciones.html` como Centro de Comunicaciones (etapa 1)
+- `bitacora.html` como redactor Bitacora Terreno
 
 ## Seleccionar activo
 
@@ -43,6 +44,10 @@ turnos.html consulta en modo lectura /ZALINEL SUITE/data/produccion.
 Lista metadatos de produccion_turno_*.json y descarga el registro elegido bajo demanda.
 La fecha del listado es orientativa. El detalle usa payload.fecha y el contexto del JSON.
 No se incluyen datos de produccion ni credenciales en el repositorio.
+
+## Centro de Comunicaciones — etapa 1
+
+Centro reemplaza el acceso principal Bitácora; Bandeja/Bitácora abre el lector existente y Nota flotante abre el registro original solo para Registro o Total. Conserva la cabecera común, permisos por activo, rutas antiguas, avisos y borradores. Tópicos, Mensajes y Canales permanecen pendientes de activación con identidad individual y permisos de servidor. No se desplegó un servicio de comunicaciones.
 
 ## Bitacora
 
@@ -109,6 +114,7 @@ Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas
 
 ## Historial de Terreno
 
+- 1.11.0 · 25/12/2026 17:55 (Santiago de Chile). Centro de Comunicaciones, primera etapa: lector Bitácora integrado en Bandeja, registro original mediante botón Nota y cabecera común. Comunicaciones cerradas hasta alta individual. Validación Edge con datos y perfiles ficticios; sin cambios de sesión, almacenamiento, avisos ni archivos de datos. Pendiente Android físico.
 - 1.10.3 - 24/12/2026 18:23 (Santiago de Chile). Cronograma: omitir una ocurrencia no cancela repeticiones futuras; proyecciones canceladas corregidas. Reconoce reprogramaciones puntuales y estado En evento, con ejecución bloqueada mientras Operation Suite mantiene el evento abierto. Conserva historial, contexto y revisión Dropbox. Sin cambios de sesión, permisos ni Worker.
 - 1.10.2 - 24/12/2026 15:45 (Santiago de Chile). Configuración centralizada, campana e iconos horizontales, Dropbox y sesión personal en Configuración. Selector rápido de activos autorizados con filtros por cliente, planta, área y proceso. Sin cambios de permisos, datos ni Worker servidor.
 - 1.10.1 — 24/12/2026 09:39 (Santiago de Chile). Tarjetas guardadas de Bitácora: tipo y hora, clasificación en filas adaptables y acciones táctiles de editar/eliminar visibles sin desplazamiento horizontal. Sin cambios en captura, borradores, permisos, contratos, avisos, datos ni Worker servidor.

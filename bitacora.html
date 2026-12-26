@@ -665,7 +665,7 @@ body:has(#reader[open]){overflow:hidden}
     <nav><select id="reader-month" aria-label="Mes"><option value="">Todos los meses</option></select></nav>
     <input type="search" id="reader-search" placeholder="Buscar en mensajes cargados" aria-label="Buscar en mensajes cargados">
     <details id="reader-filters">
-      <summary id="reader-selection">Filtrar por tipo, criticidad e impacto</summary>
+      <summary id="reader-selection">Filtrar por fecha, tipo, criticidad e impacto</summary>
       <div id="reader-criteria"></div>
       <button type="button" id="reader-clear">Limpiar filtros y búsqueda</button>
     </details>
@@ -680,7 +680,7 @@ body:has(#reader[open]){overflow:hidden}
 </dialog>
 <dialog id="reader-photo" aria-label="Foto ampliada"><button>Cerrar foto</button><img alt="Evidencia de Bitácora"></dialog>
 <script src="accesos.js?v=1102"></script><script src="dropbox-core.js?v=190"></script><script src="program-alert-core.js?v=190"></script><script src="program-push-config.js?v=190"></script><script src="program-push.js?v=190"></script><script src="program-watch.js?v=1102"></script><script src="entrada.js?v=190"></script>
-<script src="lector.js?v=141" defer></script>
+<script src="lector.js?v=1111" defer></script>
 <script>
 // ── PROTECCIÓN CONTRA SALIDA ACCIDENTAL ──
 function normalDraft(){
@@ -747,7 +747,7 @@ const noteParams=new URLSearchParams(location.search);
 const inboxMode=noteParams.get('abrir')==='buzon';const fromCenter=noteParams.get('origen')==='centro';
 function returnToMenu(){
   document.documentElement.classList.add('verificando');
-  location.replace(fromCenter?'centro-comunicaciones.html?v=1110':'./?v=1101#bitacora');
+  location.replace(fromCenter?'centro-comunicaciones.html?v=1111':'./?v=1101#bitacora');
 }
 function selectedCreate(){
   const key='zalinel_terreno_prod_crear_nota_v1';
@@ -760,7 +760,7 @@ function selectedCreate(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
   if(!inboxMode&&!selectedCreate()){returnToMenu();return}
-  if(!inboxMode)history.replaceState(null,'',location.pathname+(fromCenter?'?v=1110&origen=centro':'?v=1101'));if(fromCenter){const a=document.querySelector('#hdr .bar-key');a.href='centro-comunicaciones.html?v=1110';a.setAttribute('aria-label','Volver al Centro de Comunicaciones')}
+  if(!inboxMode)history.replaceState(null,'',location.pathname+(fromCenter?'?v=1111&origen=centro':'?v=1101'));if(fromCenter){const a=document.querySelector('#hdr .bar-key');a.href='centro-comunicaciones.html?v=1111';a.setAttribute('aria-label','Volver al Centro de Comunicaciones')}
   entrarTerreno('bitacora',initBitacora);
 });
 function initBitacora({usuario,level}){

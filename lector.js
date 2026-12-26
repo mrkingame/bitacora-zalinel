@@ -36,7 +36,7 @@ const groups=[
 });
 function updateFilters(){
   const chosen=groups.flatMap(g=>[...g.selected].map(key=>g.values.get(key)));
-  el('selection').textContent=chosen.length?'Filtros · '+chosen.join(' · '):embedded?'Filtros de notas · mes, búsqueda y tipo':'Filtrar por tipo, criticidad e impacto';
+  el('selection').textContent=chosen.length?'Filtros · '+chosen.join(' · '):'Filtrar por fecha, tipo, criticidad e impacto';
   if(!search.disabled)render();
 }
 el('clear').onclick=()=>{

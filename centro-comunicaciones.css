@@ -61,3 +61,7 @@ body:has(input:focus) .note-dock,body:has(dialog[open]) .note-dock{visibility:hi
 @media(max-width:340px){.main-tabs button,.inbox-tabs button{font-size:12px}}
 
 #reader[data-embedded] #reader-tools:has(#reader-close[hidden]){display:none}#reader[data-embedded] #reader-filters{margin:0 0 8px}#reader[data-embedded] #reader-filters>nav{padding:0 9px}#reader[data-embedded] #reader-search{width:calc(100% - 18px);margin:8px 9px}#reader[data-embedded]{scroll-margin-top:112px}
+
+/* Keep the dock inside the visible Android viewport after returning from the editor. */
+body{height:min(100dvh,var(--centro-visible-height,100dvh))}
+.note-dock{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}

@@ -155,3 +155,5 @@ Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas
 
 `ZALINEL TERRENO` sigue siendo una aplicacion separada, pero forma parte del ecosistema operativo de ZALINEL y
 debe mantenerse coherente con la arquitectura de `ZALINEL SUITE`.
+
+- 1.11.1 - 26-12-2026 08:00 (Santiago de Chile). Correccion del boton Nota al regresar del editor: ajuste del area visible en Android/PWA y margen inferior seguro. Filtro de Bitacora: fecha primero, tipo, criticidad e impacto. Pruebas Edge con navegacion y viewport reducido simulado; pendiente Android fisico. Sin cambios de datos ni avisos.

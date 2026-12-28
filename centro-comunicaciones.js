@@ -40,7 +40,7 @@
  el('centro-refresh').onclick=async()=>{
   if(!user||refreshing)return;refreshing=true;el('centro-refresh').disabled=true;status('Verificando acceso…');
   try{const a=await db.checkAccess('bitacora');if(!permittedCurrent()||a.level!==level)throw Error('Cambió el acceso.');
-    if(view==='bandeja'&&inbox==='bitacora'){el('reader-refresh').click();status('')}else status('Acceso verificado. La mensajería aún no está habilitada.')}
+    if(view==='bandeja'&&inbox==='bitacora'){el('reader-refresh').click();status('')}else status('Acceso local verificado. General y Directo se abren en el portal protegido.')}
   catch{user=null;level=null;el('centro-main').hidden=true;el('centro-note-dock').hidden=true;status('');location.replace('./?v=1111')}
   finally{refreshing=false;el('centro-refresh').disabled=false}
  };

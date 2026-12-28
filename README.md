@@ -7,7 +7,7 @@ Aplicacion movil HTML asociada a `ZALINEL SUITE`.
 La version operativa vigente se toma desde:
 
 - `index.html` como inicio movil de ZALINEL Terreno
-- `centro-comunicaciones.html` como Centro de Comunicaciones (etapa 2)
+- `centro-comunicaciones.html` como Centro de Comunicaciones (etapa 3)
 - `bitacora.html` como redactor Bitacora Terreno
 
 ## Seleccionar activo
@@ -45,9 +45,9 @@ Lista metadatos de produccion_turno_*.json y descarga el registro elegido bajo d
 La fecha del listado es orientativa. El detalle usa payload.fecha y el contexto del JSON.
 No se incluyen datos de produccion ni credenciales en el repositorio.
 
-## Centro de Comunicaciones — etapa 2
+## Centro de Comunicaciones — etapa 3
 
-Centro reemplaza el acceso principal Bitácora; Bandeja/Bitácora abre el lector existente y Nota flotante abre el registro original solo para Registro o Total. Conserva la cabecera común, permisos por activo, rutas antiguas, avisos y borradores. General del activo y Directo con destinatarios explícitos se abren en el portal HTTPS protegido por Access. D1 verifica los permisos por activo. Visibilidad de 30 días sin poda automática. Con un solo perfil autorizado no hay destinatarios. Canales privados, tópicos y avisos de mensajes siguen deshabilitados.
+El Centro abre los últimos tópicos del activo en el portal protegido por Access. Los tópicos generales y privados conservan su historial. El chat desplegable permite entrar a General, Directo y canales privados según permisos. Se muestran hasta 100 mensajes por conversación autorizada sin borrar el historial. +Nota, lector y filtros de Bitácora siguen disponibles.
 
 ## Bitacora
 
@@ -161,3 +161,5 @@ debe mantenerse coherente con la arquitectura de `ZALINEL SUITE`.
 - 1.12.0 - 28-12-2026 01:37 (Santiago de Chile). Mi sesion central abre perfil HTTPS verificado; conserva sesion operativa, Dropbox y permisos vigentes. Sin modificar avisos ni datos. Comunicaciones reales aun deshabilitadas.
 
 - 1.13.0 - 28-12-2026 10:15 (Santiago de Chile). General y Directo desde Canales en una pestaña protegida. Se conservan la sesión local, Bitácora y los avisos existentes. Pruebas en Edge con datos ficticios. Pendiente Android físico.
+
+- 1.14.0 - 28-12-2026 10:57 (Santiago de Chile). Tópicos, canales privados y chat desplegable. Se conserva la sesión y la cabecera del módulo. Pendiente validar Android físico.

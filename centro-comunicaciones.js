@@ -1,7 +1,7 @@
 'use strict';
 (() => {
  const el=id=>document.getElementById(id),A=window.AccesosTerreno,db=window.ZalinelDropbox;
- let user=null,level=null,view='bandeja',inbox='bitacora',readerOpened=false,refreshing=false;
+ let user=null,level=null,view='temas',inbox='bitacora',readerOpened=false,refreshing=false;
  // Android/PWA can restore a stale layout viewport after navigation or the keyboard.
  // Fit the entire flex layout, not just the button, inside the actual visible height.
  const viewport=window.visualViewport;

@@ -157,3 +157,5 @@ Hoy y Semana cuentan las actividades del calendario (lunes a domingo), incluidas
 debe mantenerse coherente con la arquitectura de `ZALINEL SUITE`.
 
 - 1.11.1 - 26-12-2026 08:00 (Santiago de Chile). Correccion del boton Nota al regresar del editor: ajuste del area visible en Android/PWA y margen inferior seguro. Filtro de Bitacora: fecha primero, tipo, criticidad e impacto. Pruebas Edge con navegacion y viewport reducido simulado; pendiente Android fisico. Sin cambios de datos ni avisos.
+
+- 1.12.0 - 28-12-2026 01:37 (Santiago de Chile). Mi sesion central abre perfil HTTPS verificado; conserva sesion operativa, Dropbox y permisos vigentes. Sin modificar avisos ni datos. Comunicaciones reales aun deshabilitadas.

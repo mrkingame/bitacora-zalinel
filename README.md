@@ -2,6 +2,10 @@
 
 Aplicacion movil HTML asociada a `ZALINEL SUITE`.
 
+## 1.16.0 · 29/12/2026 06:33 (Chile)
+
+Centro de Comunicaciones y avisos en la campana existente. Tópicos críticos, filtros y contadores por ámbito, compromiso de fecha por lectores autorizados y cierre exclusivo del autor con permiso vigente. Carga paralela de temas y tópicos, contactos bajo demanda. Nexo verifica identidad personal y audiencia. Recuento de no leídos por página solo en el portal. D1 007 y 008 aditivas, sin avisos retroactivos ni altas individuales.
+
 ## Fuente actual
 
 La version operativa vigente se toma desde:

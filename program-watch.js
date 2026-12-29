@@ -22,7 +22,7 @@
      panel.className='zpa';panel.id='program-notices';panel.setAttribute('aria-label','Avisos de Terreno');
      const close=button(panel,'×',()=>panel.close());
      close.className='zp-close';close.setAttribute('aria-label','Cerrar avisos');
-     host=document.createElement('div');panel.append(host);
+     host=document.createElement('div');const nexoLink=document.createElement('a');nexoLink.textContent='Comunicaciones ›';nexoLink.href='https://zalinel-identidad.terreno-push-cloudflare.workers.dev/avisos';nexoLink.style.color='#91cfff';nexoLink.target='_blank';nexoLink.rel='noopener noreferrer';panel.append(nexoLink,host);
      prefsHost=document.getElementById('settings-notices')||document.createElement('div');
      bell=button(document.body,'',()=>{render();if(!bell.hidden&&!panel.open){panel.showModal();bell.setAttribute('aria-expanded','true')}});
      bell.className='zp-bell';bell.setAttribute('aria-haspopup','dialog');bell.setAttribute('aria-controls',panel.id);

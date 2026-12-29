@@ -165,3 +165,5 @@ debe mantenerse coherente con la arquitectura de `ZALINEL SUITE`.
 - 1.14.0 - 28-12-2026 10:57 (Santiago de Chile). Tópicos, canales privados y chat desplegable. Se conserva la sesión y la cabecera del módulo. Pendiente validar Android físico.
 
 - 1.15.0 - 28-12-2026 20:16 (Santiago de Chile). Centro de Comunicaciones: diseño de Claude para escritorio y móvil con cabeceras institucionales distintas. Jerarquía autorizada, temas, foro con respuestas vinculadas y estados, fecha comprometida en resolución y conclusión; chat General, Canales y Privados. Se muestran los últimos 100 mensajes por conversación sin borrar historial. Bitácora histórica en Suite de solo lectura y nota rápida en Terreno. D1 005/006 aditivas; fotos deshabilitadas y permisos superiores sin concesiones. Pruebas locales Edge/Miniflare; pendiente validación física y dos usuarios reales.
+
+- 1.15.1 - 28-12-2026 21:45 (Santiago de Chile). Centro abre directamente el foro protegido en otra pestaña. Bitácora conserva el selector para crear notas y leer el buzón. Sin cambios de sesión, permisos ni almacenamiento.

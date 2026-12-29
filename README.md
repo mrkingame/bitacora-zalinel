@@ -2,6 +2,10 @@
 
 Aplicacion movil HTML asociada a `ZALINEL SUITE`.
 
+## 1.17.0 · 29/12/2026 20:00 (Chile)
+
+Programa identifica los pedidos pendientes en gris y los reprogramados en azul por día y formato. El cumplimiento figura como «No confirmado» mientras no haya producción verificada. Sin cierre automático ni cambios de sesión o permisos.
+
 ## 1.16.0 · 29/12/2026 06:33 (Chile)
 
 Centro de Comunicaciones y avisos en la campana existente. Tópicos críticos, filtros y contadores por ámbito, compromiso de fecha por lectores autorizados y cierre exclusivo del autor con permiso vigente. Carga paralela de temas y tópicos, contactos bajo demanda. Nexo verifica identidad personal y audiencia. Recuento de no leídos por página solo en el portal. D1 007 y 008 aditivas, sin avisos retroactivos ni altas individuales.
